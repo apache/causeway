@@ -24,12 +24,12 @@ import java.util.List;
 
 import org.apache.wicket.markup.html.form.upload.FileUpload;
 import org.apache.wicket.model.IModel;
-import org.apache.wicket.request.resource.ByteArrayResource;
 import org.apache.wicket.request.resource.IResource;
 
 import org.apache.causeway.applib.value.Clob;
 import org.apache.causeway.viewer.wicket.model.models.FileUploadModels;
 import org.apache.causeway.viewer.wicket.model.models.ScalarModel;
+import org.apache.causeway.viewer.wicket.ui.util.Wkt;
 
 /**
  * Panel for rendering scalars of type {@link Clob}.
@@ -54,8 +54,15 @@ public class CausewayClobPanel extends CausewayBlobOrClobPanelAbstract<Clob> {
 
     @Override
     protected IResource newResource(final Clob clob) {
+        return downloadResourceFor(clob);
+    }
+
+    /**
+     * The resource served by this panel's download link (visible for testing).
+     */
+    static IResource downloadResourceFor(final Clob clob) {
     	var blob = clob.toBlobUtf8();
-    	return new ByteArrayResource(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
+    	return Wkt.byteArrayResourceNoCache(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
     	//[CAUSEWAY-3958] has issues with CSV files
         //return new CharSequenceResource(clob.mimeType().getBaseType(), clob.chars(), clob.name());
     }

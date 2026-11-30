@@ -23,12 +23,12 @@ import java.util.List;
 
 import org.apache.wicket.markup.html.form.upload.FileUpload;
 import org.apache.wicket.model.IModel;
-import org.apache.wicket.request.resource.ByteArrayResource;
 import org.apache.wicket.request.resource.IResource;
 
 import org.apache.causeway.applib.value.Blob;
 import org.apache.causeway.viewer.wicket.model.models.FileUploadModels;
 import org.apache.causeway.viewer.wicket.model.models.ScalarModel;
+import org.apache.causeway.viewer.wicket.ui.util.Wkt;
 
 /**
  * Panel for rendering scalars of type {@link org.apache.causeway.applib.value.Blob Causeway' applib.Blob}.
@@ -48,7 +48,14 @@ public class CausewayBlobPanel extends CausewayBlobOrClobPanelAbstract<Blob> {
 
     @Override
     protected IResource newResource(final Blob blob) {
-        return new ByteArrayResource(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
+        return downloadResourceFor(blob);
+    }
+
+    /**
+     * The resource served by this panel's download link (visible for testing).
+     */
+    static IResource downloadResourceFor(final Blob blob) {
+        return Wkt.byteArrayResourceNoCache(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
     }
 
 }

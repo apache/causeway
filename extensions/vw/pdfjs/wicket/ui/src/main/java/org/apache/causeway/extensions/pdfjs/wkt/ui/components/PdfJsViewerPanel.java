@@ -303,20 +303,21 @@ implements IRequestListener {
         return (Blob) MmUnwrapUtils.single(scalarModel().getObject());
     }
 
+    /**
+     * For the download links (an attachment named after the blob).
+     * <p>
+     * Not cacheable: download links are page-instance URLs, so a cached response could otherwise
+     * be served for a different object's download that reuses the same URL in a later session.
+     */
     private static ByteArrayResource asBlobResource(final @NonNull Blob blob) {
-        return new ByteArrayResource(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
+        return Wkt.byteArrayResourceNoCache(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
     }
 
+    /**
+     * For the document fetched by the inline viewer (no file name, hence inline).
+     */
     private static ByteArrayResource asBlobResourceNoCache(final @NonNull Blob blob) {
-        final byte[] bytes = blob.bytes();
-        return new ByteArrayResource("application/pdf", bytes) {
-            private static final long serialVersionUID = 1L;
-            @Override protected void configureResponse(
-                    final ResourceResponse response, final Attributes attributes) {
-                super.configureResponse(response, attributes);
-                response.disableCaching();
-            }
-        };
+        return Wkt.byteArrayResourceNoCache("application/pdf", blob.bytes(), null);
     }
 
     private MarkupContainer createToolbarComponent(final String id, final PdfJsPanel pdfJsPanel) {

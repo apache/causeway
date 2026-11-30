@@ -18,6 +18,7 @@
  */
 package org.apache.causeway.viewer.wicket.viewer.integration;
 
+import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -144,9 +145,36 @@ implements
         return Optional.ofNullable(cachedSessionId);
     }
 
+    /**
+     * Allocates this session's page ids, starting from the session's creation time;
+     * see {@link #nextPageId()}.
+     */
+    private final PageIdSequence pageIdSequence;
+
     public AuthenticatedWebSessionForCauseway(final Request request) {
+        this(request, PageIdSequence.startingAt(Clock.systemUTC()));
+    }
+
+    /**
+     * Visible for testing, to seed the page ids deterministically.
+     */
+    AuthenticatedWebSessionForCauseway(final Request request, final @NonNull PageIdSequence pageIdSequence) {
         super(request);
         sessionGuid = UUID.randomUUID();
+        this.pageIdSequence = pageIdSequence;
+    }
+
+    /**
+     * Replaces Wicket's per-session counter (which starts every session at 0) with one seeded
+     * from the session's creation time, so that page-instance URLs (eg blob download links)
+     * from a browser's earlier session are not reused, with different content, in a later one.
+     * <p>
+     * Marks the session dirty, as {@link Session#nextPageId()} does.
+     */
+    @Override
+    public int nextPageId() {
+        dirty(false);
+        return pageIdSequence.next();
     }
 
     @Override
