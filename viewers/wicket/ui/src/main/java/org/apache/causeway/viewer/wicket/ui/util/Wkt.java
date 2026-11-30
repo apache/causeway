@@ -78,6 +78,7 @@ import org.apache.wicket.request.IRequestCycle;
 import org.apache.wicket.request.cycle.RequestCycle;
 import org.apache.wicket.request.handler.resource.ResourceStreamRequestHandler;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
+import org.apache.wicket.request.resource.ByteArrayResource;
 import org.apache.wicket.request.resource.ContentDisposition;
 import org.apache.wicket.request.resource.CssResourceReference;
 import org.apache.wicket.request.resource.IResource;
@@ -612,6 +613,27 @@ public class Wkt {
 
     public ResourceLinkVolatile downloadLinkNoCache(final String id, final IResource resourceModel) {
         return new ResourceLinkVolatile(id, resourceModel);
+    }
+
+    /**
+     * A {@link ByteArrayResource} whose response disables HTTP caching, for use with
+     * {@link #downloadLinkNoCache(String, IResource)}.
+     * <p>
+     * Download links are page-instance URLs ({@code wicket/page?<pageId>--<path>}), which identify
+     * a page only within the current session. Without this, {@link ByteArrayResource} would let the
+     * browser cache the response for a year, and serve it for a different object's download that
+     * reuses the same URL in a later session.
+     */
+    public ByteArrayResource byteArrayResourceNoCache(
+            final String mimeType, final byte[] bytes, final @Nullable String filename) {
+        return new ByteArrayResource(mimeType, bytes, filename) {
+            private static final long serialVersionUID = 1L;
+            @Override
+            protected void configureResponse(final ResourceResponse response, final Attributes attributes) {
+                super.configureResponse(response, attributes);
+                response.disableCaching();
+            }
+        };
     }
 
     // -- DROPDOWN CHOICE
