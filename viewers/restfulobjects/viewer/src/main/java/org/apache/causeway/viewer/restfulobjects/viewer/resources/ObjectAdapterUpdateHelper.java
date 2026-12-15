@@ -98,8 +98,14 @@ public record ObjectAdapterUpdateHelper(
             return false;
         }
 
-        return handler.validateAndSet(valueAdapter, veto->
+        try {
+            handler.validateAndSet(valueAdapter, veto->
                 propertyRepr.mapPutString("invalidReason", veto.reasonAsString().orElse(null)));
+            return true;
+        } catch(IllegalArgumentException ex) {
+            propertyRepr.mapPutString("invalidReason", ex.getMessage());
+            return false;
+        }
     }
 
 }

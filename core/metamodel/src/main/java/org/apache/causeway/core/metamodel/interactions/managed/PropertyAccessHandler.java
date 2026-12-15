@@ -23,7 +23,6 @@ import java.util.function.Consumer;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.internal.base._Lazy;
-import org.apache.causeway.commons.internal.base._Strings;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.Consent.Veto;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
@@ -103,17 +102,13 @@ public record PropertyAccessHandler(
 
         // check if the proposed value is valid
         final Consent validity = validity(value);
-        if (validity.isAllowed()) {
-            try {
-                prop.set(mo, value, initiatedBy());
-                return true;
-            } catch (final IllegalArgumentException ex) {
-                onVeto.accept(new Veto(_Strings.nullToEmpty(ex.getMessage())));
-                return false;
-            }
+        if (validity.isVetoed()) {
+            onVeto.accept((Veto)validity);
+            return false;
         }
-        onVeto.accept((Veto)validity);
-        return false;
+
+        prop.set(mo, value, initiatedBy()); // potentially throws
+        return true;
     }
 
 }
