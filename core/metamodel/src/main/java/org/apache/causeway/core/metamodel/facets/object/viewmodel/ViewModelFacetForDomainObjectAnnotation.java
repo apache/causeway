@@ -22,6 +22,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.NonNull;
+
 import org.apache.causeway.applib.annotation.DomainObject;
 import org.apache.causeway.applib.services.metamodel.BeanSort;
 import org.apache.causeway.commons.internal.base._Casts;
@@ -34,7 +36,6 @@ import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.metamodel.util.hmac.Memento;
 import org.apache.causeway.core.metamodel.util.hmac.MementoHmacContext;
-import org.jspecify.annotations.NonNull;
 
 public final class ViewModelFacetForDomainObjectAnnotation
 extends SecureViewModelFacet {

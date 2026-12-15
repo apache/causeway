@@ -18,6 +18,7 @@
  */
 package org.apache.causeway.core.metamodel.interactions.managed;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import org.apache.causeway.applib.annotation.Where;
@@ -30,7 +31,7 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 /**
- * Guards property updates against unauthorized access.
+ * Guards property access against unauthorized access.
  *
  * Similar to {@link ManagedProperty}, but provides better support for imperative code flow.
  */
@@ -48,16 +49,41 @@ public record PropertyAccessHandler(
         final InteractionInitiatedBy initiatedBy,
         final Where where){
         this(mo, prop, initiatedBy, where,
-                _Lazy.threadSafe(()->prop.isVisible(mo, initiatedBy, where)),
-                _Lazy.threadSafe(()->prop.isUsable(mo, initiatedBy, where)));
+                _Lazy.threadSafe(()->initiatedBy.isPassThrough()
+                        ? Consent.Allow.DEFAULT
+                        : prop.isVisible(mo, initiatedBy, where)),
+                _Lazy.threadSafe(()->initiatedBy.isPassThrough()
+                        ? Consent.Allow.DEFAULT
+                        : prop.isUsable(mo, initiatedBy, where)));
     }
 
     public Consent visibility() {
         return visibilityLazy.get();
     }
+
     public Consent usability() {
         return usabilityLazy.get();
     }
+
+    // result not memoized
+    public Consent validity(final ManagedObject valueAdapter) {
+        return prop.isAssociationValid(mo, valueAdapter, initiatedBy());
+    }
+
+    /**
+     * Optionally the outcome of get operation based on succeeded.
+     * (Will not attempt, if hidden.)
+     */
+    public Optional<ManagedObject> get(final Consumer<Veto> onVeto) {
+
+        if(visibility().isVetoed()) {
+            onVeto.accept((Veto)visibility());
+            return Optional.empty();
+        }
+
+        return Optional.of(prop.get(mo, initiatedBy()));
+    }
+
     /**
      * Whether set operation succeeded. (Will not attempt, if hidden or not usable or not valid.)
      */
@@ -89,7 +115,5 @@ public record PropertyAccessHandler(
         onVeto.accept((Veto)validity);
         return false;
     }
-    private Consent validity(final ManagedObject valueAdapter) {
-        return prop.isAssociationValid(mo, valueAdapter, initiatedBy());
-    }
+
 }
