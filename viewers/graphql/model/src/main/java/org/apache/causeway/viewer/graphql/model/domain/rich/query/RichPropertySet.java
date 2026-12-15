@@ -26,6 +26,7 @@ import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
@@ -64,9 +65,8 @@ public class RichPropertySet extends Element {
 
         var sourcePojoClass = sourcePojo.getClass();
         var objectSpecification = context.specificationLoader.loadSpecification(sourcePojoClass);
-        if (objectSpecification == null) {
+        if (objectSpecification == null)
             return null;
-        }
 
         var otoa = propertyInteractor.getObjectMember();
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
@@ -75,22 +75,19 @@ public class RichPropertySet extends Element {
         Object argumentValue = arguments.get(otoa.asciiId());
         ManagedObject argumentManagedObject = ManagedObject.adaptProperty(otoa, argumentValue);
 
-        var visibleConsent = otoa.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (visibleConsent.isVetoed()) {
+        var handler = new PropertyAccessHandler(managedObject, otoa, InteractionInitiatedBy.USER, Where.ANYWHERE);
+
+        var visibleConsent = handler.visibility();
+        if (visibleConsent.isVetoed())
             throw new HiddenException(otoa.getFeatureIdentifier());
-        }
 
-        var usableConsent = otoa.isUsable(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (usableConsent.isVetoed()) {
+        var usableConsent = handler.usability();
+        if (usableConsent.isVetoed())
             throw new DisabledException(otoa.getFeatureIdentifier());
-        }
 
-        var validityConsent = otoa.isAssociationValid(managedObject, argumentManagedObject, InteractionInitiatedBy.USER);
-        if (validityConsent.isVetoed()) {
-            throw new InvalidException(validityConsent);
-        }
-
-        otoa.set(managedObject, argumentManagedObject, InteractionInitiatedBy.USER);
+        handler.validateAndSet(argumentManagedObject, veto->{
+            throw new InvalidException(veto);
+        });
 
         return managedObject; // return the original object because setters return void
     }

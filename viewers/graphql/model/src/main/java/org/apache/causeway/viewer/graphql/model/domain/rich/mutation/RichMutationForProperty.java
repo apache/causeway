@@ -27,12 +27,13 @@ import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
-import org.apache.causeway.viewer.graphql.model.domain.Environment;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
+import org.apache.causeway.viewer.graphql.model.domain.Environment;
 import org.apache.causeway.viewer.graphql.model.domain.SchemaType;
 import org.apache.causeway.viewer.graphql.model.domain.TypeNames;
 import org.apache.causeway.viewer.graphql.model.domain.common.query.ObjectFeatureUtils;
@@ -47,7 +48,7 @@ public class RichMutationForProperty extends Element {
 
     private final ObjectSpecification objectSpec;
     private final OneToOneAssociation oneToOneAssociation;
-    private String argumentName;
+    private final String argumentName;
 
     public RichMutationForProperty(
             final ObjectSpecification objectSpec,
@@ -85,15 +86,15 @@ public class RichMutationForProperty extends Element {
         var sourcePojo = ObjectFeatureUtils.requirePojo(objectSpec, target, environment, context);
         var managedObject = ManagedObject.adaptSingular(objectSpec, sourcePojo);
 
-        var visibleConsent = oneToOneAssociation.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (visibleConsent.isVetoed()) {
-            throw new HiddenException(oneToOneAssociation.getFeatureIdentifier());
-        }
+        var handler = new PropertyAccessHandler(managedObject, oneToOneAssociation, InteractionInitiatedBy.USER, Where.ANYWHERE);
 
-        var usableConsent = oneToOneAssociation.isUsable(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (usableConsent.isVetoed()) {
+        var visibleConsent = handler.visibility();
+        if (visibleConsent.isVetoed())
+            throw new HiddenException(oneToOneAssociation.getFeatureIdentifier());
+
+        var usableConsent = handler.usability();
+        if (usableConsent.isVetoed())
             throw new DisabledException(oneToOneAssociation.getFeatureIdentifier());
-        }
 
         var argumentValue = dataFetchingEnvironment.getArgument(oneToOneAssociation.asciiId());
         var argumentPojo = ObjectFeatureUtils.unmarshalValue(
@@ -102,18 +103,14 @@ public class RichMutationForProperty extends Element {
                 environment,
                 context);
         ResourceValueTypes.validateFileAccept(oneToOneAssociation, argumentPojo);
-        if (!oneToOneAssociation.getElementType().isPojoCompatible(argumentPojo)) {
+        if (!oneToOneAssociation.getElementType().isPojoCompatible(argumentPojo))
             throw new IllegalArgumentException(
                     "GraphQL input cannot be converted to the declared property type.");
-        }
         var argumentManagedObject = ManagedObject.adaptProperty(oneToOneAssociation, argumentPojo);
 
-        var validityConsent = oneToOneAssociation.isAssociationValid(managedObject, argumentManagedObject, InteractionInitiatedBy.USER);
-        if (validityConsent.isVetoed()) {
-            throw new InvalidException(validityConsent);
-        }
-
-        oneToOneAssociation.set(managedObject, argumentManagedObject, InteractionInitiatedBy.USER);
+        handler.validateAndSet(argumentManagedObject, veto->{
+            throw new InvalidException(veto);
+        });
 
         return managedObject.getPojo(); // setters return void, so return authoritative post-mutation state
     }

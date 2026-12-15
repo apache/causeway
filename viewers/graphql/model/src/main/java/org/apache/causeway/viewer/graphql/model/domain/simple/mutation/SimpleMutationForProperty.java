@@ -18,14 +18,20 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.simple.mutation;
 
-import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
-
 import java.util.Map;
 import java.util.Optional;
+
+import graphql.schema.DataFetchingEnvironment;
+import graphql.schema.GraphQLArgument;
+import graphql.schema.GraphQLFieldDefinition;
+import graphql.schema.GraphQLOutputType;
+
+import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -38,14 +44,9 @@ import org.apache.causeway.viewer.graphql.model.domain.common.query.ObjectFeatur
 import org.apache.causeway.viewer.graphql.model.exceptions.DisabledException;
 import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.exceptions.InvalidException;
-import org.apache.causeway.viewer.graphql.model.types.ResourceValueTypes;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
+import org.apache.causeway.viewer.graphql.model.types.ResourceValueTypes;
 import org.apache.causeway.viewer.graphql.model.types.TypeMapper;
-
-import graphql.schema.DataFetchingEnvironment;
-import graphql.schema.GraphQLArgument;
-import graphql.schema.GraphQLFieldDefinition;
-import graphql.schema.GraphQLOutputType;
 
 //@Slf4j
 public class SimpleMutationForProperty extends Element {
@@ -128,19 +129,19 @@ public class SimpleMutationForProperty extends Element {
         ResourceValueTypes.validateFileAccept(oneToOneAssociation, argumentPojo);
         ManagedObject argumentManagedObject = ManagedObject.adaptProperty(oneToOneAssociation, argumentPojo);
 
-        var visibleConsent = oneToOneAssociation.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var handler = new PropertyAccessHandler(managedObject, oneToOneAssociation, InteractionInitiatedBy.USER, Where.ANYWHERE);
+
+        var visibleConsent = handler.visibility();
         if (visibleConsent.isVetoed())
 			throw new HiddenException(oneToOneAssociation.getFeatureIdentifier());
 
-        var usableConsent = oneToOneAssociation.isUsable(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var usableConsent = handler.usability();
         if (usableConsent.isVetoed())
 			throw new DisabledException(oneToOneAssociation.getFeatureIdentifier());
 
-        var validityConsent = oneToOneAssociation.isAssociationValid(managedObject, argumentManagedObject, InteractionInitiatedBy.USER);
-        if (validityConsent.isVetoed())
-			throw new InvalidException(validityConsent);
-
-        oneToOneAssociation.set(managedObject, argumentManagedObject, InteractionInitiatedBy.USER);
+        handler.validateAndSet(argumentManagedObject, veto->{
+            throw new InvalidException(veto);
+        });
 
         return managedObject; // return the original object because setters return void
     }
