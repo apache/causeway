@@ -18,6 +18,12 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.simple.query;
 
+import graphql.schema.DataFetchingEnvironment;
+import graphql.schema.FieldCoordinates;
+import graphql.schema.GraphQLFieldDefinition;
+import graphql.schema.GraphQLObjectType;
+import graphql.schema.GraphQLOutputType;
+
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 import static graphql.schema.GraphQLObjectType.newObject;
 
@@ -26,6 +32,7 @@ import org.apache.causeway.applib.value.Blob;
 import org.apache.causeway.applib.value.Clob;
 import org.apache.causeway.core.config.CausewayConfiguration;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -39,11 +46,6 @@ import org.apache.causeway.viewer.graphql.model.domain.common.interactors.Object
 import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 
-import graphql.schema.DataFetchingEnvironment;
-import graphql.schema.FieldCoordinates;
-import graphql.schema.GraphQLFieldDefinition;
-import graphql.schema.GraphQLObjectType;
-import graphql.schema.GraphQLOutputType;
 import lombok.Getter;
 
 public class SimpleProperty
@@ -173,19 +175,20 @@ public class SimpleProperty
 			// not expected
             return null;
 
-        var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
+        var handler = new PropertyAccessHandler(
+                ManagedObject.adaptSingular(objectSpecification, sourcePojo),
+                prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
 
-        var visibleConsent = prop.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var visibleConsent = handler.visibility();
         if (visibleConsent.isVetoed())
 			throw new HiddenException(prop.getFeatureIdentifier());
 
         if(isBlobOrClob(prop))
 			return BookmarkedPojo.sourceFrom(dataFetchingEnvironment, context);
 
-        var resultManagedObject = prop.get(managedObject);
-        return resultManagedObject != null
-                ? resultManagedObject.getPojo()
-                : null;
+        return handler.get(veto->{/*unexpected code reach*/})
+                .map(ManagedObject::getPojo)
+                .orElse(null);
     }
 
     private static boolean isValueContentEnabled(final Context context) {
