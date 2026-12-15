@@ -70,7 +70,7 @@ public record PropertyAccessHandler(
     }
 
     /**
-     * Optionally the outcome of get operation based on succeeded.
+     * Optionally the outcome of get operation based on success.
      * (Will not attempt, if hidden.)
      */
     public Optional<ManagedObject> get(final Consumer<Veto> onVeto) {

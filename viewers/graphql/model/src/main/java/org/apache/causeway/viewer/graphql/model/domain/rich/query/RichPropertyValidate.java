@@ -24,6 +24,7 @@ import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
@@ -66,11 +67,13 @@ public class RichPropertyValidate extends Element {
         var otoa = holder.getObjectMember();
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
-        var visibleConsent = otoa.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var handler = new PropertyAccessHandler(managedObject, otoa, InteractionInitiatedBy.USER, Where.ANYWHERE);
+
+        var visibleConsent = handler.visibility();
         if (visibleConsent.isVetoed()) {
             throw new HiddenException(otoa.getFeatureIdentifier());
         }
-        var usableConsent = otoa.isUsable(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var usableConsent = handler.usability();
         if (usableConsent.isVetoed()) {
             throw new DisabledException(otoa.getFeatureIdentifier());
         }
@@ -84,7 +87,7 @@ public class RichPropertyValidate extends Element {
         ResourceValueTypes.validateFileAccept(otoa, argumentValue);
         var argumentManagedObject = ManagedObject.adaptProperty(otoa, argumentValue);
 
-        var valid = otoa.isAssociationValid(managedObject, argumentManagedObject, InteractionInitiatedBy.USER);
+        var valid = handler.validity(argumentManagedObject);
         return valid.isVetoed() ? valid.reasonAsString().orElse("invalid") : null;
     }
 
