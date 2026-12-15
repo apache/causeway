@@ -18,6 +18,12 @@
  */
 package org.apache.causeway.viewer.restfulobjects.viewer.resources;
 
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,12 +32,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import java.util.Optional;
-import java.util.stream.Stream;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.Consent;
@@ -96,7 +96,7 @@ class ObjectAdapterUpdateHelper_Test {
     void persisting_new_should_not_apply_hidden_property() {
 
         final var property = property(/*visible*/ false, /*usable*/ true);
-        when(ownerSpec.streamAssociations(MixedIn.EXCLUDED)).thenReturn(Stream.of(property));
+        when(ownerSpec.streamProperties(MixedIn.EXCLUDED)).thenReturn(Stream.of(property));
 
         final var helper = new ObjectAdapterUpdateHelper(resourceContext, ownerAdapter);
         final boolean allOk = helper.copyOverProperties(membersMap());
@@ -110,7 +110,7 @@ class ObjectAdapterUpdateHelper_Test {
     void persisting_new_should_not_apply_disabled_property() {
 
         final var property = property(/*visible*/ true, /*usable*/ false);
-        when(ownerSpec.streamAssociations(MixedIn.EXCLUDED)).thenReturn(Stream.of(property));
+        when(ownerSpec.streamProperties(MixedIn.EXCLUDED)).thenReturn(Stream.of(property));
 
         final var helper = new ObjectAdapterUpdateHelper(resourceContext, ownerAdapter);
         final boolean allOk = helper.copyOverProperties(membersMap());
@@ -124,7 +124,7 @@ class ObjectAdapterUpdateHelper_Test {
     void persisting_new_should_apply_visible_and_enabled_property() {
 
         final var property = property(/*visible*/ true, /*usable*/ true);
-        when(ownerSpec.streamAssociations(MixedIn.EXCLUDED)).thenReturn(Stream.of(property));
+        when(ownerSpec.streamProperties(MixedIn.EXCLUDED)).thenReturn(Stream.of(property));
 
         final var helper = new ObjectAdapterUpdateHelper(resourceContext, ownerAdapter);
         final boolean allOk = helper.copyOverProperties(membersMap());

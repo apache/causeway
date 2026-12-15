@@ -18,135 +18,88 @@
  */
 package org.apache.causeway.viewer.restfulobjects.viewer.resources;
 
-import org.apache.causeway.commons.internal.base._Refs;
-import org.apache.causeway.core.metamodel.consent.Consent;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.commons.internal.base._Strings;
+import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
-import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.restfulobjects.applib.JsonRepresentation;
 import org.apache.causeway.viewer.restfulobjects.rendering.context.ResourceContext;
 
 /**
- * Utility class that encapsulates the logic for updating an
+ * Helper that encapsulates the logic for updating an
  * {@link ManagedObject}'s with the
  * values of a {@link org.apache.causeway.viewer.restfulobjects.applib.JsonRepresentation}.
  *
- * <p>
- *     Used in persist or multi-property update
- * </p>
+ * <p> Used in persist or multi-property update
  */
-public class ObjectAdapterUpdateHelper {
-
-    private final ManagedObject objectAdapter;
-    private final ResourceContext resourceContext;
-
-    public ObjectAdapterUpdateHelper(
-            final ResourceContext resourceContext,
-            final ManagedObject objectAdapter) {
-        this.objectAdapter = objectAdapter;
-        this.resourceContext = resourceContext;
-    }
+public record ObjectAdapterUpdateHelper(
+        ResourceContext resourceContext,
+        ManagedObject mo) {
 
     boolean copyOverProperties(
             final JsonRepresentation propertiesMap) {
-
-        var allOk = _Refs.booleanRef(true); // simply a non-thread-safe boolean reference
-
-        objectAdapter.objSpec().streamAssociations(MixedIn.EXCLUDED)
-        .filter(ObjectAssociation.Predicates.PROPERTIES) // properties only
-        .forEach(association-> allOk.update(ok->ok &= copyOverProperty(association, propertiesMap)));
-
-        return allOk.isTrue();
+        return mo.objSpec().streamProperties(MixedIn.EXCLUDED)
+            .map(prop->checkAccess(prop, propertiesMap))
+            .reduce(Boolean.TRUE, Boolean::logicalAnd);
     }
 
-    private boolean copyOverProperty(
-            final ObjectAssociation association,
+    // -- HELPER
+
+    private ManagedObject valueAdapter(final OneToOneAssociation prop, final JsonRepresentation propertyRepr) {
+        return new JsonParserHelper(resourceContext, prop.getElementType())
+                .objectAdapterFor(propertyRepr);
+    }
+
+    private boolean checkAccess(
+            final OneToOneAssociation prop,
             final JsonRepresentation propertiesMap) {
 
-        boolean allOk = true;
+        final boolean OK = true;
 
-        final OneToOneAssociation property = (OneToOneAssociation) association;
-        final ObjectSpecification propertySpec = property.getElementType();
-        final String id = property.getId();
-        final JsonRepresentation propertyRepr = propertiesMap.getRepresentation(id);
-        final Consent visibility = property.isVisible(
-                objectAdapter,
-                resourceContext.interactionInitiatedBy(),
-                resourceContext.where());
-        final Consent usability = property.isUsable(
-                objectAdapter,
-                resourceContext.interactionInitiatedBy(),
-                resourceContext.where()
-                );
+        final var handler = new PropertyAccessHandler(mo, prop, resourceContext.interactionInitiatedBy(), resourceContext.where());
+        final var propertyRepr = propertiesMap.getRepresentation(handler.prop().getId());
 
-        final boolean invisible = visibility.isVetoed();
-        final boolean disabled = usability.isVetoed();
-        final boolean valueProvided = propertyRepr != null;
+        // value has been provided
+        if (handler.visibility().isVetoed())
+            // silently ignore; don't want to acknowledge the
+            // existence of this property to the caller
+            return OK;
 
-        if(!valueProvided) {
-
+        if(propertyRepr == null) {
             // no value provided
-            if(invisible || disabled)
+            if(handler.usability().isVetoed())
                 // cannot be provided anyway, so not a problem
-                return allOk;
-            if (!property.isMandatory())
+                return OK;
+            if (!handler.prop().isMandatory())
                 // optional, so also not a problem
-                return allOk;
+                return OK;
 
             // otherwise, is an error.
-            final String invalidReason = propertiesMap.getString("x-ro-invalidReason");
-            if(invalidReason != null) {
-                propertiesMap.mapPutString("x-ro-invalidReason", invalidReason + "; " + property.getFriendlyName(objectAdapter));
-            } else {
-                propertiesMap.mapPutString("x-ro-invalidReason", "Mandatory field(s) missing: " + property.getFriendlyName(objectAdapter));
-            }
-            allOk = false;
-            return allOk;
-
-        } else {
-
-            // value has been provided
-            if (invisible)
-                // silently ignore; don't want to acknowledge the
-                // existence of this property to the caller
-                return allOk;
-            if (disabled) {
-                // not allowed to update
-                propertyRepr.mapPutString("invalidReason", usability.reasonAsString().orElse(null));
-                allOk = false;
-                return allOk;
-            }
-
-            // ok, we have a value, and the property is not invisible, and is not disabled
-            final ManagedObject valueAdapter;
-            try {
-                valueAdapter = new JsonParserHelper(resourceContext, propertySpec).objectAdapterFor(propertyRepr);
-            } catch(IllegalArgumentException ex) {
-                propertyRepr.mapPutString("invalidReason", ex.getMessage());
-                allOk = false;
-                return allOk;
-            }
-            // check if the proposed value is valid
-            final Consent validity = property.isAssociationValid(objectAdapter, valueAdapter,
-                    InteractionInitiatedBy.USER);
-            if (validity.isAllowed()) {
-                try {
-                    property.set(
-                            objectAdapter, valueAdapter,
-                            resourceContext.interactionInitiatedBy());
-                } catch (final IllegalArgumentException ex) {
-                    propertyRepr.mapPutString("invalidReason", ex.getMessage());
-                    allOk = false;
-                }
-            } else {
-                propertyRepr.mapPutString("invalidReason", validity.reasonAsString().orElse(null));
-                allOk = false;
-            }
+            final String template = _Strings.nonEmpty(propertiesMap.getString("x-ro-invalidReason"))
+                    .map(s->s + "; %s")
+                    .orElse("Mandatory field(s) missing: %s");
+            propertiesMap.mapPutString("x-ro-invalidReason", template.formatted(handler.prop().getFriendlyName(mo)));
+            return false;
         }
-        return allOk;
+
+        if (handler.usability().isVetoed()) {
+            // not allowed to update
+            propertyRepr.mapPutString("invalidReason", handler.usability().reasonAsString().orElse(null));
+            return false;
+        }
+
+        // ok, we have a value, and the property is not invisible, and is not disabled
+        final ManagedObject valueAdapter;
+        try {
+            valueAdapter = valueAdapter(handler.prop(), propertyRepr);
+        } catch(IllegalArgumentException ex) {
+            propertyRepr.mapPutString("invalidReason", ex.getMessage());
+            return false;
+        }
+
+        return handler.validateAndSet(valueAdapter, veto->
+                propertyRepr.mapPutString("invalidReason", veto.reasonAsString().orElse(null)));
     }
 
 }
