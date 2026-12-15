@@ -18,12 +18,16 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.simple.query;
 
-import java.util.Optional;
 import java.util.function.Function;
+
+import graphql.Scalars;
+import graphql.schema.DataFetchingEnvironment;
+import graphql.schema.GraphQLFieldDefinition;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.value.NamedWithMimeType;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
@@ -31,10 +35,6 @@ import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.MemberInteractor;
 import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
-
-import graphql.Scalars;
-import graphql.schema.DataFetchingEnvironment;
-import graphql.schema.GraphQLFieldDefinition;
 
 public abstract class SimplePropertyLobAbstract extends Element {
 
@@ -53,26 +53,20 @@ public abstract class SimplePropertyLobAbstract extends Element {
                     .build());
     }
 
-    protected Object fetchDataFromLob(DataFetchingEnvironment environment, Function<NamedWithMimeType, ?> mapper) {
+    protected Object fetchDataFromLob(final DataFetchingEnvironment environment, final Function<NamedWithMimeType, ?> mapper) {
         var sourcePojo = BookmarkedPojo.sourceFrom(environment);
 
         var sourcePojoClass = sourcePojo.getClass();
         var objectSpecification = context.specificationLoader.loadSpecification(sourcePojoClass);
-        if (objectSpecification == null) {
-            // not expected
+        if (objectSpecification == null)
             return null;
-        }
 
-        var association = memberInteractor.getObjectMember();
-        var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
+        var prop = memberInteractor.getObjectMember();
+        var handler = new PropertyAccessHandler(
+                ManagedObject.adaptSingular(objectSpecification, sourcePojo),
+                prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
 
-        var visibleConsent = association.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (visibleConsent.isVetoed())
-            throw new HiddenException(association.getFeatureIdentifier());
-
-        var resultManagedObject = association.get(managedObject);
-
-        return Optional.ofNullable(resultManagedObject)
+        return handler.get(veto->{ throw new HiddenException(prop.getFeatureIdentifier()); })
                 .map(ManagedObject::getPojo)
                 .filter(NamedWithMimeType.class::isInstance)
                 .map(NamedWithMimeType.class::cast)
