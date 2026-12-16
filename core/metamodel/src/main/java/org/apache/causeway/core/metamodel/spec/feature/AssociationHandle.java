@@ -39,12 +39,12 @@ public sealed interface AssociationHandle
 permits PropertyHandle, CollectionHandle{
 
     /**
-     * The visibility consent for this collection.
+     * The visibility consent for this property or collection.
      */
     Consent visibility();
 
     /**
-     * Gets the collection contents, if visible.
+     * Gets the property value or collection contents, if visible.
      *
      * @param onVeto callback invoked if access is denied
      * @return Optional containing the collection, or empty if hidden
