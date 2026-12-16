@@ -54,8 +54,8 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 import lombok.Getter;
@@ -154,9 +154,10 @@ implements OneToOneAssociation, Serializable {
     public ManagedObject get(final Capability capability) {
         Objects.requireNonNull(capability, () -> "missing capability to grant access");
 
-        var propertyOrCollectionAccessorFacet = lookupFacet(PropertyOrCollectionAccessorFacet.class).orElseThrow();
         var referencedPojo =
-                propertyOrCollectionAccessorFacet.getAssociationValueAsPojo(capability.mo(), capability.initiatedBy());
+                lookupFacet(PropertyOrCollectionAccessorFacet.class)
+                .orElseThrow()
+                .getAssociationValueAsPojo(capability.mo(), capability.initiatedBy());
 
         if (referencedPojo == null)
             // TODO: perhaps this should instead return ManagedObject.empty(getSpecification()) ?

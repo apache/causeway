@@ -20,6 +20,8 @@ package org.apache.causeway.core.metamodel.facets.properties.accessor;
 
 import java.util.function.BiConsumer;
 
+import org.jspecify.annotations.NonNull;
+
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.internal.reflection._GenericResolver.ResolvedMethod;
 import org.apache.causeway.commons.internal.reflection._MethodFacades.MethodFacade;
@@ -33,7 +35,6 @@ import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 
 import lombok.Getter;
-import org.jspecify.annotations.NonNull;
 
 public class PropertyAccessorFacetViaAccessor
 extends PropertyOrCollectionAccessorFacetAbstract
@@ -57,19 +58,18 @@ implements ImperativeFacet {
 
     @Override
     public Object getAssociationValueAsPojo(
-            final ManagedObject owningAdapter,
-            final InteractionInitiatedBy interactionInitiatedBy) {
+            final ManagedObject mo,
+            final InteractionInitiatedBy initiatedBy) {
         var method = methods.getFirstElseFail().asMethodElseFail(); // expected regular
-        final Object referencedObject = MmInvokeUtils.invokeNoArg(method.method(), owningAdapter);
-        if(referencedObject == null) return null;
+        final Object referencedPojo = MmInvokeUtils.invokeNoArg(method.method(), mo);
+        if(referencedPojo == null)
+            return null;
 
-        if(isConfiguredToFilterForVisibility()) {
-            final ManagedObject referencedAdapter = getObjectManager().adapt(referencedObject);
-            final boolean visible = MmVisibilityUtils
-                    .isVisible(referencedAdapter, interactionInitiatedBy);
-            if (!visible) return null;
-        }
-        return referencedObject;
+        if(isConfiguredToFilterForVisibility()
+                && !MmVisibilityUtils.isVisible(getObjectManager().adapt(referencedPojo), initiatedBy))
+            return null;
+
+        return referencedPojo;
     }
 
     @Override

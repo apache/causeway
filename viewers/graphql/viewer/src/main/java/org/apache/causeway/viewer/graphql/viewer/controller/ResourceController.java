@@ -258,8 +258,7 @@ public record ResourceController(
             final OneToOneAssociation prop,
             final ManagedObject mo) {
         var propHandle = new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        return prop.isVisible(mo, InteractionInitiatedBy.FRAMEWORK, Where.ANYWHERE).isAllowed()
-                    && propHandle.visibility().isAllowed()
+        return propHandle.visibility().isAllowed()
                 ? propHandle.get(veto->{/*unexpected code reach*/})
                 : Optional.empty();
     }
@@ -268,9 +267,7 @@ public record ResourceController(
         try {
             return bookmarkService.lookup(Bookmark.forLogicalTypeNameAndIdentifier(logicalTypeName, id))
                     .map(objectManager::adapt)
-                    .filter(managedObject -> MmVisibilityUtils.isVisible(
-                            managedObject,
-                            InteractionInitiatedBy.FRAMEWORK))
+                    // note: only USER-initiated checks enforce visibility; FRAMEWORK would bypass them (see MmVisibilityUtils#isVisible)
                     .filter(managedObject -> MmVisibilityUtils.isVisible(
                             managedObject,
                             InteractionInitiatedBy.USER));
