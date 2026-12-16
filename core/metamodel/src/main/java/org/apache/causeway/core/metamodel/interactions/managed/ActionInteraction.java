@@ -110,7 +110,7 @@ implements MemberInteraction<ManagedAction, ActionInteraction> {
                 // (maybe improve programming model so this cannot happen)
                 && propertyOwner.objSpec().getAction(memberId, MixedIn.INCLUDED).isEmpty()) {
 
-            var compositeValueNullable = AssociationHandle.Unsafe.get(propertyOwner, prop, InteractionInitiatedBy.FRAMEWORK);
+            var compositeValueNullable = AssociationHandle.Unsafe.get(propertyOwner, prop, InteractionInitiatedBy.USER);
             var compositeValue =
                     ManagedObjects.nullOrEmptyToDefault(elementType, compositeValueNullable, ()->
                         valueFacet.selectDefaultsProviderForAttribute(prop)

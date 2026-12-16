@@ -56,6 +56,6 @@ extends ProjectionFacetAbstract {
 
     @Override
     public ManagedObject projected(final ManagedObject mo) {
-        return AssociationHandle.Unsafe.get(mo, projectingProperty, InteractionInitiatedBy.FRAMEWORK);
+        return AssociationHandle.Unsafe.get(mo, projectingProperty, InteractionInitiatedBy.USER);
     }
 }
