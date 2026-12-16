@@ -18,6 +18,8 @@
  */
 package org.apache.causeway.core.metamodel.spec.impl;
 
+import java.util.Objects;
+
 import org.apache.causeway.applib.Identifier;
 import org.apache.causeway.applib.annotation.Collection;
 import org.apache.causeway.applib.annotation.CollectionLayout;
@@ -38,6 +40,8 @@ import org.apache.causeway.core.metamodel.interactions.vis.CollectionVisibilityC
 import org.apache.causeway.core.metamodel.interactions.vis.VisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.CollectionHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.util.Facets;
 
@@ -100,13 +104,18 @@ implements OneToManyAssociation {
 
     @Override
     public ManagedObject get(
-            final ManagedObject ownerAdapter,
-            final InteractionInitiatedBy interactionInitiatedBy) {
+            final ManagedObject mo,
+            final InteractionInitiatedBy initiatedBy) {
+        return get(new CollectionHandle(mo, this, initiatedBy, Where.NOT_SPECIFIED /*not used for get*/));
+    }
 
+    @Override
+    public ManagedObject get(final AssociationHandle capability) {
+        Objects.requireNonNull(capability, () -> "missing capability to grant access");
         var accessor = lookupFacet(PropertyOrCollectionAccessorFacet.class).orElseThrow();
-        var collection = accessor.getAssociationValueAsPojo(ownerAdapter, interactionInitiatedBy);
+        var collection = accessor.getAssociationValueAsPojo(capability.mo(), capability.initiatedBy());
         if (collection == null)
-        	return null;
+            return null;
 
         return getObjectManager().adapt(collection, this::getElementType);
     }

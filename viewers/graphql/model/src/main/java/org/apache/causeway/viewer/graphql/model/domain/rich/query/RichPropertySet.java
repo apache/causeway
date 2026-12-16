@@ -26,8 +26,8 @@ import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
-import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.SchemaType;
@@ -68,28 +68,28 @@ public class RichPropertySet extends Element {
         if (objectSpecification == null)
             return null;
 
-        var otoa = propertyInteractor.getObjectMember();
-        var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
+        var prop = propertyInteractor.getObjectMember();
+        var mo = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
         Map<String, Object> arguments = dataFetchingEnvironment.getArguments();
-        Object argumentValue = arguments.get(otoa.asciiId());
-        ManagedObject argumentManagedObject = ManagedObject.adaptProperty(otoa, argumentValue);
+        Object argumentValue = arguments.get(prop.asciiId());
+        ManagedObject argumentManagedObject = ManagedObject.adaptProperty(prop, argumentValue);
 
-        var handler = new PropertyAccessHandler(managedObject, otoa, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var propHandle = new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
 
-        var visibleConsent = handler.visibility();
+        var visibleConsent = propHandle.visibility();
         if (visibleConsent.isVetoed())
-            throw new HiddenException(otoa.getFeatureIdentifier());
+            throw new HiddenException(prop.getFeatureIdentifier());
 
-        var usableConsent = handler.usability();
+        var usableConsent = propHandle.usability();
         if (usableConsent.isVetoed())
-            throw new DisabledException(otoa.getFeatureIdentifier());
+            throw new DisabledException(prop.getFeatureIdentifier());
 
-        handler.validateAndSet(argumentManagedObject, veto->{
+        propHandle.validateAndSet(argumentManagedObject, veto->{
             throw new InvalidException(veto);
         });
 
-        return managedObject; // return the original object because setters return void
+        return mo; // return the original object because setters return void
     }
 
 }
