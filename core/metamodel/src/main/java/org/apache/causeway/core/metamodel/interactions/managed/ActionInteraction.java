@@ -28,9 +28,11 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.functional.Railway;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.object.value.ValueFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
@@ -84,7 +86,7 @@ implements MemberInteraction<ManagedAction, ActionInteraction> {
 
         return new ActionInteraction(
                 actionId,
-                managedAction.map(x->x.getAction()),
+                managedAction.map(ManagedAction::getAction),
                 railway);
     }
 
@@ -108,7 +110,8 @@ implements MemberInteraction<ManagedAction, ActionInteraction> {
                 // (maybe improve programming model so this cannot happen)
                 && propertyOwner.objSpec().getAction(memberId, MixedIn.INCLUDED).isEmpty()) {
 
-            var compositeValueNullable = prop.get(propertyOwner);
+            var handle = new SerializationHandle(propertyOwner, prop, InteractionInitiatedBy.FRAMEWORK);
+            var compositeValueNullable = handle.get();
             var compositeValue =
                     ManagedObjects.nullOrEmptyToDefault(elementType, compositeValueNullable, ()->
                         valueFacet.selectDefaultsProviderForAttribute(prop)

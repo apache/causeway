@@ -28,6 +28,7 @@ import org.apache.causeway.core.metamodel.facets.param.choices.ActionParameterCh
 import org.apache.causeway.core.metamodel.interactions.managed.ActionInteractionHead;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 
 public class ActionParameterChoicesFacetFromParentedCollection
@@ -49,7 +50,7 @@ extends ActionParameterChoicesFacetAbstract {
             final Can<ManagedObject> pendingArgs,
             final InteractionInitiatedBy interactionInitiatedBy) {
 
-        var collectionAsObject = coll.get(head.owner(), interactionInitiatedBy);
+        var collectionAsObject = new SerializationHandle(head.owner(), coll, interactionInitiatedBy).get();
         return CollectionFacet.streamAdapters(collectionAsObject).collect(Can.toCan());
     }
 

@@ -136,15 +136,7 @@ implements MixedInMember {
         return new DisabledFacetForContributee(VetoReason.mixedinCollection(), this);
     }
 
-    @Override
-    public ManagedObject get(
-            final ManagedObject ownerAdapter,
-            final InteractionInitiatedBy interactionInitiatedBy) {
-
-        return executionPublisher().withPublishingSuppressed(
-                () -> mixinAction.executeInternal(
-                        headFor(ownerAdapter), Can.empty(), interactionInitiatedBy));
-    }
+    // Removed: deprecated get(ManagedObject, InteractionInitiatedBy) method
 
     @Override
     public ObjectSpecification getDeclaringType() {

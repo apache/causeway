@@ -25,6 +25,7 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedProperty;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.metamodel.util.Facets;
 import org.apache.causeway.viewer.restfulobjects.applib.JsonRepresentation;
@@ -76,7 +77,8 @@ extends AbstractObjectMemberReprRenderer<OneToOneAssociation> {
     // -- VALUE
 
     private void addValue(final LinkFollowSpecs linkFollower) {
-        var valueAdapterIfAny = objectMember.get(objectAdapter, getInteractionInitiatedBy());
+        var valueAdapterIfAny =
+                AssociationHandle.Unsafe.get(objectAdapter, objectMember, getInteractionInitiatedBy());
 
         // use the runtime type if we have a value, otherwise fallback to the compile time type of the member
         var valueAdapter = ManagedObjects.isSpecified(valueAdapterIfAny)

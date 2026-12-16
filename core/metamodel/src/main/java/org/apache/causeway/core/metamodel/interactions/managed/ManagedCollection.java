@@ -27,6 +27,7 @@ import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.collections.CollectionFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.tabular.DataTableInteractive;
@@ -82,7 +83,8 @@ public final class ManagedCollection extends ManagedMember {
     }
 
     public ManagedObject getCollectionValue() {
-        return Optional.ofNullable(getCollection().get(getOwner(), InteractionInitiatedBy.USER))
+        var handle = new SerializationHandle(getOwner(), getCollection(), InteractionInitiatedBy.USER);
+        return Optional.ofNullable(handle.get())
                 .orElse(ManagedObject.empty(getElementType()));
     }
 
@@ -94,7 +96,8 @@ public final class ManagedCollection extends ManagedMember {
      * @return Stream of this collection's element values as to be used by the UI for representation
      */
     public Stream<ManagedObject> streamElements(final InteractionInitiatedBy interactionInitiatedBy) {
-        var valueAdapter = getCollection().get(getOwner(), interactionInitiatedBy);
+        var handle = new SerializationHandle(getOwner(), getCollection(), interactionInitiatedBy);
+        var valueAdapter = handle.get();
         return CollectionFacet.streamAdapters(valueAdapter);
     }
 

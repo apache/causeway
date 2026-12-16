@@ -102,19 +102,15 @@ public class RichPropertyGetClob
 
     @Override
     protected Object fetchData(final DataFetchingEnvironment dataFetchingEnvironment) {
-        var association = memberInteractor.getObjectMember();
-        var managedObject = RichMemberAccess.visibleSource(dataFetchingEnvironment, association, context);
-        if (managedObject == null) {
-            return null;
-        }
-        return BookmarkedPojo.sourceFrom(dataFetchingEnvironment, context);
+        return RichMemberAccess.lookupVisibleSource(dataFetchingEnvironment, memberInteractor.getObjectMember(), context)
+                .map(handle->BookmarkedPojo.sourceFrom(dataFetchingEnvironment, context))
+                .orElse(null);
     }
 
     @Override
     protected void addDataFetchersForChildren() {
-        if(clobName == null) {
+        if(clobName == null)
             return;
-        }
         clobName.addDataFetcher(this);
         clobMimeType.addDataFetcher(this);
         clobByteLength.addDataFetcher(this);

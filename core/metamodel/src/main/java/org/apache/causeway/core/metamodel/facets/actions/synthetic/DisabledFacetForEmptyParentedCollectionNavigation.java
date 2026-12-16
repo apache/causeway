@@ -26,6 +26,7 @@ import org.apache.causeway.core.metamodel.facets.collections.CollectionFacet;
 import org.apache.causeway.core.metamodel.facets.members.disabled.DisabledFacetAbstract;
 import org.apache.causeway.core.metamodel.interactions.use.UsabilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 
 import lombok.NonNull;
@@ -54,7 +55,7 @@ public class DisabledFacetForEmptyParentedCollectionNavigation
         if (ManagedObjects.isNullOrUnspecifiedOrEmpty(target)) {
             return Optional.empty();
         }
-        val collectionAdapter = collection.get(target, ic.initiatedBy());
+        val collectionAdapter = new SerializationHandle(target, collection, ic.initiatedBy()).get();
         val hasItems = CollectionFacet.streamAdapters(collectionAdapter)
                 .findAny()
                 .isPresent();

@@ -23,6 +23,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+import org.apache.wicket.Component;
+import org.apache.wicket.request.mapper.parameter.PageParameters;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 import org.apache.causeway.applib.Identifier;
 import org.apache.causeway.applib.annotation.ObjectSupport.IconSize;
 import org.apache.causeway.applib.exceptions.unrecoverable.ObjectNotFoundException;
@@ -34,6 +39,7 @@ import org.apache.causeway.core.metamodel.commons.ViewOrEditMode;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.commons.model.hints.RenderingHint;
@@ -45,10 +51,6 @@ import org.apache.causeway.viewer.wicket.model.models.interaction.HasBookmarkedO
 import org.apache.causeway.viewer.wicket.model.models.interaction.prop.PropertyInteractionWkt;
 import org.apache.causeway.viewer.wicket.model.util.ComponentHintKey;
 import org.apache.causeway.viewer.wicket.model.util.PageParameterUtils;
-import org.apache.wicket.Component;
-import org.apache.wicket.request.mapper.parameter.PageParameters;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -247,12 +249,13 @@ implements
         var candidateAdapter = this.getObject();
 
         return candidateAdapter.objSpec()
-        .streamProperties(MixedIn.EXCLUDED)
-        .map(prop->
-            ManagedObjects.bookmark(prop.get(candidateAdapter, InteractionInitiatedBy.PASS_THROUGH))
-            .orElse(null)
-        )
-        .filter(Objects::nonNull);
+            .streamProperties(MixedIn.EXCLUDED)
+            .map(prop->AssociationHandle.Unsafe.get(candidateAdapter, prop, InteractionInitiatedBy.PASS_THROUGH))
+            .map(value->
+                ManagedObjects.bookmark(value)
+                .orElse(null)
+            )
+            .filter(Objects::nonNull);
     }
 
     // -- VIEW OR EDIT

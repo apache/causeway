@@ -21,6 +21,7 @@ package org.apache.causeway.viewer.graphql.model.domain.rich.query;
 import graphql.schema.DataFetchingEnvironment;
 import graphql.schema.GraphQLOutputType;
 
+import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.MemberInteractor;
@@ -34,22 +35,17 @@ public class RichCollectionGet extends RichAssociationGet<OneToManyAssociation> 
     }
 
     @Override
-    GraphQLOutputType outputTypeFor(MemberInteractor<OneToManyAssociation> holder) {
+    GraphQLOutputType outputTypeFor(final MemberInteractor<OneToManyAssociation> holder) {
         var oneToManyAssociation = holder.getObjectMember();
         return context.typeMapper.listTypeForElementTypeOf(oneToManyAssociation, holder.getSchemaType());
     }
 
     @Override
     protected Object fetchData(final DataFetchingEnvironment environment) {
-        var association = memberInteractor.getObjectMember();
-        var managedObject = RichMemberAccess.visibleSource(environment, association, context);
-        if (managedObject == null) {
-            return null;
-        }
-        var resultManagedObject = association.get(managedObject);
-        return resultManagedObject != null
-                ? resultManagedObject.getPojo()
-                : null;
+        return RichMemberAccess.lookupVisibleSource(environment, memberInteractor.getObjectMember(), context)
+                .flatMap(handle->handle.get(veto->{/*unexpected code reach*/}))
+                .map(ManagedObject::getPojo)
+                .orElse(null);
     }
 
 }

@@ -17,14 +17,19 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.rich.query;
 
-import org.jspecify.annotations.Nullable;
+import java.util.Optional;
 
 import graphql.schema.DataFetchingEnvironment;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.CollectionHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
+import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
+import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
@@ -45,26 +50,27 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 class RichMemberAccess {
 
-    @Nullable
-    ManagedObject visibleSource(
+    Optional<AssociationHandle> lookupVisibleSource(
             final DataFetchingEnvironment environment,
             final ObjectAssociation association,
             final Context context) {
 
         var sourcePojo = BookmarkedPojo.sourceFrom(environment);
         var objectSpecification = context.specificationLoader.loadSpecification(sourcePojo.getClass());
-        if (objectSpecification == null) {
-            return null;
-        }
+        if (objectSpecification == null)
+            return Optional.empty();
 
-        var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
-        var visibleConsent = association.isVisible(
-                managedObject,
-                InteractionInitiatedBy.USER,
-                Where.ANYWHERE);
-        if (visibleConsent.isVetoed()) {
+        var mo = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
+        var associationHandle = switch (association) {
+            case OneToOneAssociation prop -> new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
+            case OneToManyAssociation prop -> new CollectionHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
+            default ->throw new IllegalArgumentException("Unexpected value: " + association);
+        };
+
+        var visibleConsent = associationHandle.visibility();
+        if (visibleConsent.isVetoed())
             throw new HiddenException(association.getFeatureIdentifier());
-        }
-        return managedObject;
+        return Optional.of(associationHandle);
     }
+
 }

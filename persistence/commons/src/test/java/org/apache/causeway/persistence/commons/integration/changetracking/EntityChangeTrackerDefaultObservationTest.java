@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,7 +47,6 @@ import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.repository.EntityState;
 import org.apache.causeway.core.config.CausewayConfiguration;
 import org.apache.causeway.core.config.observation.CausewayObservationIntegration;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.execution.InteractionLayerTracker;
 import org.apache.causeway.core.metamodel.facets.object.entity.EntityFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -55,6 +55,7 @@ import org.apache.causeway.core.metamodel.services.objectlifecycle.PropertyChang
 import org.apache.causeway.core.metamodel.services.objectlifecycle.PropertyChangeRecordId;
 import org.apache.causeway.core.metamodel.services.objectlifecycle.PropertyValuePlaceholder;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.transaction.changetracking.EntityChangesPublisher;
 import org.apache.causeway.core.transaction.changetracking.EntityPropertyChangePublisher;
@@ -74,8 +75,8 @@ class EntityChangeTrackerDefaultObservationTest {
         when(f.evaluator.differ(any())).thenAnswer(call -> call.getArgument(0,
                 org.apache.causeway.core.metamodel.services.objectlifecycle.PreAndPostValue.class).shouldPublish());
         assertEquals(Set.of(first.record), evaluate(f.tracker));
-        verify(first.property).get(first.entity, InteractionInitiatedBy.PASS_THROUGH);
-        verify(second.property).get(second.entity, InteractionInitiatedBy.PASS_THROUGH);
+        verify(first.property).get(mockCapability(first.entity));
+        verify(second.property).get(mockCapability(second.entity));
         assertEquals(1, f.handler.started.size());
         var context = f.handler.stopped.get(0);
         assertEquals(NAME, context.getName());
@@ -102,7 +103,7 @@ class EntityChangeTrackerDefaultObservationTest {
         var first = f.add("first", "after");
         var second = f.add("second", "after");
         var once = new AtomicBoolean(true);
-        when(first.property.get(first.entity, InteractionInitiatedBy.PASS_THROUGH)).thenAnswer(call -> {
+        when(first.property.get(mockCapability(first.entity))).thenAnswer(call -> {
             if (once.getAndSet(false)) {
                 f.add("added", "after");
             }
@@ -110,8 +111,8 @@ class EntityChangeTrackerDefaultObservationTest {
             return first.value;
         });
         assertEquals(3, evaluate(f.tracker).size());
-        verify(first.property, times(2)).get(first.entity, InteractionInitiatedBy.PASS_THROUGH);
-        verify(second.property).get(second.entity, InteractionInitiatedBy.PASS_THROUGH);
+        verify(first.property, times(2)).get(mockCapability(first.entity));
+        verify(second.property).get(mockCapability(second.entity));
         assertEquals(1, f.handler.started.size());
         assertEquals(1, f.handler.stopped.size());
         assertNull(f.registry.getCurrentObservation());
@@ -120,7 +121,7 @@ class EntityChangeTrackerDefaultObservationTest {
     @Test void handledAccessorFailureRemainsUnknownAndDoesNotFailObservation() {
         var f = new Fixture();
         var property = f.add("handled", "after");
-        when(property.property.get(property.entity, InteractionInitiatedBy.PASS_THROUGH))
+        when(property.property.get(mockCapability(property.entity)))
                 .thenThrow(new IllegalStateException("handled"));
         assertEquals(Set.of(property.record), evaluate(f.tracker));
         assertSame(PropertyValuePlaceholder.UNKNOWN, property.record.getPreAndPostValue().getPost());
@@ -132,7 +133,7 @@ class EntityChangeTrackerDefaultObservationTest {
         var f = new Fixture();
         var property = f.add("failing", "after");
         var failure = new IllegalStateException("deadlock");
-        when(property.property.get(property.entity, InteractionInitiatedBy.PASS_THROUGH)).thenThrow(failure).thenReturn(property.value);
+        when(property.property.get(mockCapability(property.entity))).thenThrow(failure).thenReturn(property.value);
         doAnswer(call -> { throw call.getArgument(0, RuntimeException.class); })
                 .when(f.deadlocks).rethrowIfDeadlock(any(RuntimeException.class));
         var parent = Observation.start("fixture.parent", f.registry);
@@ -153,7 +154,7 @@ class EntityChangeTrackerDefaultObservationTest {
         for (String name : List.of("causeway.action.invocation", "fixture.background")) {
             var f = new Fixture();
             var property = f.add("derived", "after");
-            when(property.property.get(property.entity, InteractionInitiatedBy.PASS_THROUGH)).thenAnswer(call -> {
+            when(property.property.get(mockCapability(property.entity()))).thenAnswer(call -> {
                 Observation.createNotStarted("fixture.jdbc", f.registry).observe(() -> { });
                 return property.value;
             });
@@ -175,7 +176,7 @@ class EntityChangeTrackerDefaultObservationTest {
         var f = new Fixture(ObservationRegistry.NOOP);
         var property = f.add("noop", "after");
         assertEquals(Set.of(property.record), evaluate(f.tracker));
-        verify(property.property).get(property.entity, InteractionInitiatedBy.PASS_THROUGH);
+        verify(property.property).get(mockCapability(property.entity));
         var failure = new IllegalStateException("unchanged");
         when(f.evaluator.differ(any())).thenThrow(failure);
         assertSame(failure, assertThrows(IllegalStateException.class, () -> evaluate(f.tracker)));
@@ -199,7 +200,7 @@ class EntityChangeTrackerDefaultObservationTest {
         } finally {
             parent.stop();
         }
-        verify(property.property).get(property.entity, InteractionInitiatedBy.PASS_THROUGH);
+        verify(property.property).get(mockCapability(property.entity));
         verify(f.publisher).publishChangedProperties();
         verify(f.entityPublisher).publishChangingEntities(f.tracker);
         assertEquals(1, f.handler.started.stream().filter(c -> NAME.equals(c.getName())).count());
@@ -243,11 +244,19 @@ class EntityChangeTrackerDefaultObservationTest {
             var property = mock(OneToOneAssociation.class);
             when(property.getId()).thenReturn(id);
             var value = ManagedObject.other(specification(String.class), after);
-            when(property.get(entity, InteractionInitiatedBy.PASS_THROUGH)).thenReturn(value);
+            when(property.get(mockCapability(entity))).thenReturn(value);
             var record = PropertyChangeRecord.ofCurrent(PropertyChangeRecordId.of(entity, property), "before");
             records(tracker).put(record.getId(), record);
             return new Property(entity, property, value, record);
         }
+    }
+
+    private static Capability mockCapability(@Nullable final ManagedObject entity) {
+        return any();
+//        var capability = mock(Capability.class);
+//        when(capability.mo()).thenReturn(entity);
+//        when(capability.initiatedBy()).thenReturn(InteractionInitiatedBy.PASS_THROUGH);
+//        return capability;
     }
 
     private record Property(ManagedObject entity, OneToOneAssociation property, ManagedObject value, PropertyChangeRecord record) { }

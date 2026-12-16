@@ -39,6 +39,7 @@ import static graphql.schema.GraphQLObjectType.newObject;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
 import org.apache.causeway.core.metamodel.object.MmSortUtils;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.tabular.DataColumn;
 import org.apache.causeway.core.metamodel.tabular.DataTableInteractive;
@@ -119,10 +120,11 @@ public class RichCollectionWindow extends Element {
         validate(offset, size, sortBy, sortDirection, search);
 
         var association = memberInteractor.getObjectMember();
-        var managedObject = RichMemberAccess.visibleSource(environment, association, context);
-        if (managedObject == null) {
+        var managedObject = RichMemberAccess.lookupVisibleSource(environment, association, context)
+                .map(AssociationHandle::mo)
+                .orElse(null);
+        if (managedObject == null)
             return null;
-        }
 
         var table = ManagedCollection.of(managedObject, association, Where.ANYWHERE).createDataTableModel();
         var columns = table.dataColumnsObservable().getValue();
@@ -135,15 +137,13 @@ public class RichCollectionWindow extends Element {
                     .filter(index -> sortBy.equals(columns.getElseFail(index).columnId()))
                     .findFirst()
                     .orElseThrow(() -> invalid("Collection window sort member is not an accepted table column."));
-            if (!sortableMembers.contains(sortBy)) {
+            if (!sortableMembers.contains(sortBy))
                 throw invalid("Collection window sort member is not sortable.");
-            }
             table.columnSortBindable().setValue(new DataTableInteractive.ColumnSort(columnIndex, sortDirection));
         }
         if (search != null) {
-            if (!table.isSearchSupported()) {
+            if (!table.isSearchSupported())
                 throw invalid("Collection window search is not supported for this element type.");
-            }
             table.searchArgumentBindable().setValue(search);
         }
         var rows = table.dataRowsFilteredAndSortedObservable().getValue().stream()
@@ -183,33 +183,26 @@ public class RichCollectionWindow extends Element {
             final String sortBy,
             final MmSortUtils.SortDirection sortDirection,
             final String search) {
-        if (offset == null || offset < 0) {
+        if (offset == null || offset < 0)
             throw new InvalidCollectionWindowException(
                     "Collection window offset must be zero or greater.");
-        }
-        if (size == null || size < 1) {
+        if (size == null || size < 1)
             throw new InvalidCollectionWindowException(
                     "Collection window size must be greater than zero.");
-        }
-        if (size > maxWindowSize) {
+        if (size > maxWindowSize)
             throw new InvalidCollectionWindowException(
                     "Collection window size exceeds the configured maximum of " + maxWindowSize + ".");
-        }
-        if (sortBy != null && sortBy.length() > MAX_SORT_MEMBER_LENGTH) {
+        if (sortBy != null && sortBy.length() > MAX_SORT_MEMBER_LENGTH)
             throw invalid("Collection window sort member exceeds the supported length.");
-        }
-        if (sortBy != null && sortDirection == null) {
+        if (sortBy != null && sortDirection == null)
             throw invalid("Collection window sort direction is required with a sort member.");
-        }
-        if (search != null && search.length() > MAX_SEARCH_LENGTH) {
+        if (search != null && search.length() > MAX_SEARCH_LENGTH)
             throw invalid("Collection window search exceeds the supported length of " + MAX_SEARCH_LENGTH + ".");
-        }
     }
 
     private static String normalize(final String value) {
-        if (value == null || value.isBlank()) {
+        if (value == null || value.isBlank())
             return null;
-        }
         return value.trim();
     }
 

@@ -21,6 +21,9 @@ package org.apache.causeway.core.metamodel.spec.feature;
 import java.util.Optional;
 import java.util.function.Predicate;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 import org.apache.causeway.applib.annotation.Domain;
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.internal.base._Refs;
@@ -35,8 +38,6 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.util.Facets;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
@@ -45,7 +46,17 @@ import lombok.experimental.UtilityClass;
  * Analogous to {@link ObjectAssociation}.
  */
 public interface ObjectActionParameter
-extends ObjectFeature, CurrentHolder {
+extends ObjectFeature {
+
+    /**
+     * Returns the referenced {@link ManagedObject} for the owning
+     * {@link ManagedObject}.
+     *
+     * <p>
+     * For example, if this is an {@link OneToOneAssociation}, then returns the
+     * referenced object.
+     */
+    ManagedObject get(ManagedObject owner, InteractionInitiatedBy interactionInitiatedBy);
 
     /**
      * Owning {@link ObjectAction}.

@@ -18,7 +18,6 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.rich.query;
 
-import java.util.Optional;
 import java.util.function.Function;
 
 import graphql.Scalars;
@@ -58,15 +57,9 @@ public abstract class RichPropertyGetClobAbstract extends Element {
                     .build());
     }
 
-    protected Object fetchDataFromClob(DataFetchingEnvironment environment, Function<Clob, ?> mapper) {
-        var association = holder.getObjectMember();
-        var managedObject = RichMemberAccess.visibleSource(environment, association, context);
-        if (managedObject == null) {
-            return null;
-        }
-        var resultManagedObject = association.get(managedObject);
-
-        return Optional.ofNullable(resultManagedObject)
+    protected Object fetchDataFromClob(final DataFetchingEnvironment environment, final Function<Clob, ?> mapper) {
+        return RichMemberAccess.lookupVisibleSource(environment, holder.getObjectMember(), context)
+                .flatMap(handle->handle.get(veto->{/*unexpected code reach*/}))
                 .map(ManagedObject::getPojo)
                 .filter(Clob.class::isInstance)
                 .map(Clob.class::cast)

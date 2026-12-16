@@ -54,8 +54,8 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 import lombok.Getter;
@@ -151,14 +151,7 @@ implements OneToOneAssociation, Serializable {
     // -- ACCESS (get, isEmpty)
 
     @Override
-    public ManagedObject get(
-            final ManagedObject mo,
-            final InteractionInitiatedBy initiatedBy) {
-        return get(new PropertyHandle(mo, this, initiatedBy, Where.NOT_SPECIFIED /*not used for get*/));
-    }
-
-    @Override
-    public ManagedObject get(final AssociationHandle capability) {
+    public ManagedObject get(final Capability capability) {
         Objects.requireNonNull(capability, () -> "missing capability to grant access");
 
         var propertyOrCollectionAccessorFacet = lookupFacet(PropertyOrCollectionAccessorFacet.class).orElseThrow();
@@ -175,7 +168,7 @@ implements OneToOneAssociation, Serializable {
 
     @Override
     public boolean isEmpty(final ManagedObject ownerAdapter, final InteractionInitiatedBy interactionInitiatedBy) {
-        final ManagedObject referencedObject = get(ownerAdapter, interactionInitiatedBy);
+        final ManagedObject referencedObject = new SerializationHandle(ownerAdapter, this, interactionInitiatedBy).get();
         return ManagedObjects.isNullOrUnspecifiedOrEmpty(referencedObject);
     }
 
@@ -186,7 +179,7 @@ implements OneToOneAssociation, Serializable {
      * ({@link PropertySetterFacet} or {@link PropertyClearFacet}).
      */
     @Override
-    public ManagedObject set(final PropertyHandle capability, final ManagedObject _newValue) {
+    public ManagedObject set(final Capability capability, final ManagedObject _newValue) {
         Objects.requireNonNull(capability, () -> "missing capability to grant access");
 
         // null to empty

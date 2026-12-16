@@ -42,33 +42,26 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFHyperlink;
+
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
-final class _CellMarshaller {
-
-    private final CellStyle dateCellStyle;
-    private final CellStyle defaultCellStyle;
-    private final BookmarkService bookmarkService;
-
-    _CellMarshaller(
-            final BookmarkService bookmarkService,
-            final CellStyle dateCellStyle,
-            final CellStyle defaultCellStyle){
-        this.bookmarkService = bookmarkService;
-        this.dateCellStyle = dateCellStyle;
-        this.defaultCellStyle = defaultCellStyle;
-    }
+record _CellMarshaller(
+        BookmarkService bookmarkService,
+        CellStyle dateCellStyle,
+        CellStyle defaultCellStyle) {
 
     void setCellValue(
-            final ManagedObject objectAdapter,
-            final OneToOneAssociation otoa,
+            final ManagedObject mo,
+            final OneToOneAssociation prop,
             final Cell cell) {
 
-        final ManagedObject propertyAdapter = otoa.get(objectAdapter);
+        var handle = new SerializationHandle(mo, prop, null);
+        final ManagedObject propertyAdapter = handle.get();
 
         // null
         if (propertyAdapter == null) {
@@ -77,15 +70,14 @@ final class _CellMarshaller {
             return;
         }
 
-        final ObjectSpecification propertySpec = otoa.getElementType();
+        final ObjectSpecification propertySpec = prop.getElementType();
         final Object propertyAsObj = propertyAdapter.getPojo();
         final String propertyAsTitle = propertyAdapter.getTitle();
 
         // value types
         if(propertySpec.isValue()) {
-            if(setCellValue(cell, propertyAsObj)) {
+            if(setCellValue(cell, propertyAsObj))
                 return;
-            }
         }
 
         // reference types
@@ -100,11 +92,12 @@ final class _CellMarshaller {
     }
 
     void setCellValueForHyperlink(
-            final ManagedObject objectAdapter,
-            final OneToOneAssociation otoa,
+            final ManagedObject mo,
+            final OneToOneAssociation prop,
             final Cell cell) {
 
-        final ManagedObject propertyAdapter = otoa.get(objectAdapter);
+        var handle = new SerializationHandle(mo, prop, null);
+        final ManagedObject propertyAdapter = handle.get();
 
         // null
         if (propertyAdapter == null) {
@@ -129,7 +122,7 @@ final class _CellMarshaller {
 
         } else {
             // silently ignore annotation and fall back
-            setCellValue(objectAdapter, otoa, cell);
+            setCellValue(mo, prop, cell);
         }
 
     }
@@ -139,97 +132,101 @@ final class _CellMarshaller {
     }
 
     private boolean setCellValue(final Cell cell, final Object valueAsObj) {
-        if(valueAsObj == null) {
-            cell.setBlank();
-            cell.setCellStyle(defaultCellStyle);
-            return true;
-        }
+
 
         // string
-        if(valueAsObj instanceof String) {
-            String value = (String) valueAsObj;
-            setCellValueForString(cell, value, defaultCellStyle);
-            return true;
-        }
+
 
         // boolean
-        if(valueAsObj instanceof Boolean) {
-            Boolean value = (Boolean) valueAsObj;
-            cell.setCellValue(value);
-            cell.setCellStyle(defaultCellStyle);
-            return true;
-        }
+
 
         // date
-        if(valueAsObj instanceof Date) {
-            Date value = (Date) valueAsObj;
-            setCellValueForDate(cell, value, dateCellStyle);
-            return true;
+        switch (valueAsObj) {
+            case null -> {
+                cell.setBlank();
+                cell.setCellStyle(defaultCellStyle);
+                return true;
+            }
+            case String value -> {
+                setCellValueForString(cell, value, defaultCellStyle);
+                return true;
+            }
+            case Boolean value -> {
+                cell.setCellValue(value);
+                cell.setCellStyle(defaultCellStyle);
+                return true;
+            }
+            case Date value -> {
+                setCellValueForDate(cell, value, dateCellStyle);
+                return true;
+            }
+            default -> {
+            }
         }
 
         // -- TO DATE CONVERSION
 
-        if(valueAsObj instanceof LocalDate value) {
-            Date date = new java.util.Date(value.atStartOfDay().toInstant(zoneOffsetForLocalTemporals()).toEpochMilli());
-            setCellValueForDate(cell, date, dateCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof LocalDateTime value) {
-            Date date = new java.util.Date(value.toInstant(zoneOffsetForLocalTemporals()).toEpochMilli());
-            setCellValueForDate(cell, date, dateCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof ZonedDateTime value) {
-            Date date = new java.util.Date(value.toInstant().toEpochMilli());
-            setCellValueForDate(cell, date, dateCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof OffsetDateTime value) {
-            Date date = new java.util.Date(value.toInstant().toEpochMilli());
-            setCellValueForDate(cell, date, dateCellStyle);
-            return true;
+        switch (valueAsObj) {
+            case LocalDate value -> {
+                Date date = new java.util.Date(value.atStartOfDay().toInstant(zoneOffsetForLocalTemporals()).toEpochMilli());
+                setCellValueForDate(cell, date, dateCellStyle);
+                return true;
+            }
+            case LocalDateTime value -> {
+                Date date = new java.util.Date(value.toInstant(zoneOffsetForLocalTemporals()).toEpochMilli());
+                setCellValueForDate(cell, date, dateCellStyle);
+                return true;
+            }
+            case ZonedDateTime value -> {
+                Date date = new java.util.Date(value.toInstant().toEpochMilli());
+                setCellValueForDate(cell, date, dateCellStyle);
+                return true;
+            }
+            case OffsetDateTime value -> {
+                Date date = new java.util.Date(value.toInstant().toEpochMilli());
+                setCellValueForDate(cell, date, dateCellStyle);
+                return true;
+            }
+            case null, default -> {
+            }
         }
 
         // number
-        if(valueAsObj instanceof Double) {
-            Double value = (Double) valueAsObj;
-            setCellValueForDouble(cell, value, defaultCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof Float) {
-            Float value = (Float) valueAsObj;
-            setCellValueForDouble(cell, value, defaultCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof BigDecimal) {
-            BigDecimal value = (BigDecimal) valueAsObj;
-            setCellValueForDouble(cell, value.doubleValue(), defaultCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof BigInteger) {
-            BigInteger value = (BigInteger) valueAsObj;
-            setCellValueForDouble(cell, value.doubleValue(), defaultCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof Long) {
-            Long value = (Long) valueAsObj;
-            setCellValueForDouble(cell, value, defaultCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof Integer) {
-            Integer value = (Integer) valueAsObj;
-            setCellValueForDouble(cell, value, defaultCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof Short) {
-            Short value = (Short) valueAsObj;
-            setCellValueForDouble(cell, value, defaultCellStyle);
-            return true;
-        }
-        if(valueAsObj instanceof Byte) {
-            Byte value = (Byte) valueAsObj;
-            setCellValueForDouble(cell, value, defaultCellStyle);
-            return true;
+        switch (valueAsObj) {
+            case Double value -> {
+                setCellValueForDouble(cell, value, defaultCellStyle);
+                return true;
+            }
+            case Float value -> {
+                setCellValueForDouble(cell, value, defaultCellStyle);
+                return true;
+            }
+            case BigDecimal value -> {
+                setCellValueForDouble(cell, value.doubleValue(), defaultCellStyle);
+                return true;
+            }
+            case BigInteger value -> {
+                setCellValueForDouble(cell, value.doubleValue(), defaultCellStyle);
+                return true;
+            }
+            case Long value -> {
+                setCellValueForDouble(cell, value, defaultCellStyle);
+                return true;
+            }
+            case Integer value -> {
+                setCellValueForDouble(cell, value, defaultCellStyle);
+                return true;
+            }
+            case Short value -> {
+                setCellValueForDouble(cell, value, defaultCellStyle);
+                return true;
+            }
+            case Byte value -> {
+                setCellValueForDouble(cell, value, defaultCellStyle);
+                return true;
+            }
+            case null, default -> {
+            }
         }
         if(valueAsObj instanceof Enum) {
             Enum<?> value = (Enum<?>) valueAsObj;
@@ -304,22 +301,19 @@ final class _CellMarshaller {
 
         final CellType cellType = cell.getCellType();
 
-        if(cellType == CellType.BLANK) {
+        if(cellType == CellType.BLANK)
             return null;
-        }
 
         final ObjectSpecification propertySpec = otoa.getElementType();
         Class<?> requiredType = propertySpec.correspondingClass();
 
         // value types
-        if(propertySpec.isValue()) {
+        if(propertySpec.isValue())
             return getCellValue(cell, requiredType);
-        }
 
         // reference types
-        if(!propertySpec.isPlural()) {
+        if(!propertySpec.isPlural())
             return getCellComment(cell, requiredType);
-        }
 
         return null;
     }
@@ -332,9 +326,8 @@ final class _CellMarshaller {
             if(cellType == CellType.BOOLEAN) {
                 boolean booleanCellValue = cell.getBooleanCellValue();
                 return (T) Boolean.valueOf(booleanCellValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         // enum
@@ -384,78 +377,70 @@ final class _CellMarshaller {
             if(cellType == CellType.NUMERIC) {
                 double doubleValue = cell.getNumericCellValue();
                 return (T) Double.valueOf(doubleValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == float.class || requiredType == Float.class) {
             if(cellType == CellType.NUMERIC) {
                 float floatValue = (float)cell.getNumericCellValue();
                 return (T) Float.valueOf(floatValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == BigDecimal.class) {
             if(cellType == CellType.NUMERIC) {
                 double doubleValue = cell.getNumericCellValue();
                 return (T) BigDecimal.valueOf(doubleValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == BigInteger.class) {
             if(cellType == CellType.NUMERIC) {
                 long longValue = (long)cell.getNumericCellValue();
                 return (T) BigInteger.valueOf(longValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == long.class || requiredType == Long.class) {
             if(cellType == CellType.NUMERIC) {
                 long longValue = (long) cell.getNumericCellValue();
                 return (T) Long.valueOf(longValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == int.class || requiredType == Integer.class) {
             if(cellType == CellType.NUMERIC) {
                 int intValue = (int) cell.getNumericCellValue();
                 return (T) Integer.valueOf(intValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == short.class || requiredType == Short.class) {
             if(cellType == CellType.NUMERIC) {
                 short shortValue = (short) cell.getNumericCellValue();
                 return (T) Short.valueOf(shortValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == byte.class || requiredType == Byte.class) {
             if(cellType == CellType.NUMERIC) {
                 byte byteValue = (byte) cell.getNumericCellValue();
                 return (T) Byte.valueOf(byteValue);
-            } else {
+            } else
                 return null;
-            }
         }
 
         if(requiredType == String.class) {
-            if(cellType == CellType.STRING) {
+            if(cellType == CellType.STRING)
                 return (T) cell.getStringCellValue();
-            } else if(cellType == CellType.NUMERIC) {
+            else if(cellType == CellType.NUMERIC) {
             	/*
             	 * In some cases, when editing a string type cell in excel and
             	 * when the cell content is just a number excel will silently
@@ -471,13 +456,11 @@ final class _CellMarshaller {
             	 * - If the argument is NaN or an infinity or positive zero or negative zero, then the result is the same as the argument.
             	 */
             	double val = cell.getNumericCellValue();
-        		if((val == Math.floor(val)) && !Double.isInfinite(val)) {
-        			return (T) Integer.toString((int) val);
-        		}
+        		if((val == Math.floor(val)) && !Double.isInfinite(val))
+                    return (T) Integer.toString((int) val);
         		return (T) Double.toString(val);
-            } else {
-            	return null;
-            }
+            } else
+                return null;
         }
 
         return null;
@@ -485,13 +468,11 @@ final class _CellMarshaller {
 
     private Object getCellComment(final Cell cell, final Class<?> requiredType) {
         final Comment comment = cell.getCellComment();
-        if(comment == null) {
+        if(comment == null)
             return null;
-        }
         final RichTextString commentRts = comment.getString();
-        if(commentRts == null) {
+        if(commentRts == null)
             return null;
-        }
         final String bookmarkStr = commentRts.getString();
         final Bookmark bookmark = Bookmark.parse(bookmarkStr).orElse(null);
         return bookmarkService.lookup(bookmark, requiredType).orElse(null);
