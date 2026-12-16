@@ -63,14 +63,17 @@ public class RichPropertyChoices extends Element {
         var sourcePojo = BookmarkedPojo.sourceFrom(dataFetchingEnvironment);
 
         var objectSpecification = context.specificationLoader.loadSpecification(sourcePojo.getClass());
-        if (objectSpecification == null) {
+        if (objectSpecification == null)
             return null;
-        }
 
-        var association = propertyInteractor.getObjectMember();
+        var prop = propertyInteractor.getObjectMember();
+        // enforce member-level visibility (CWE-863): a member hidden from the current user
+        // must not leak via the choices resolver either; throws HiddenException when vetoed.
+        RichMemberAccess.lookupVisibleSource(dataFetchingEnvironment, prop, context);
+
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
-        var choicesManagedObject = association.getChoices(managedObject, InteractionInitiatedBy.USER);
+        var choicesManagedObject = prop.getChoices(managedObject, InteractionInitiatedBy.USER);
         return choicesManagedObject.stream()
                     .map(ManagedObject::getPojo)
                     .collect(Collectors.toList());

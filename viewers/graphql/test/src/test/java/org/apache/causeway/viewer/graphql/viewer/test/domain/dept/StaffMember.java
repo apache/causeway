@@ -20,6 +20,7 @@ package org.apache.causeway.viewer.graphql.viewer.test.domain.dept;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.persistence.AttributeOverride;
@@ -174,6 +175,29 @@ public class StaffMember extends Person implements Comparable<StaffMember> {
 
     public boolean hideHiddenName() {
         return true;
+    }
+
+    /**
+     * A property that is hidden imperatively via {@code hideXxx()}, and that additionally
+     * offers choices (automatic, from the enum type) and an explicit autoComplete support
+     * method. Used to verify that the rich-schema choices/autoComplete resolvers honour
+     * the framework's {@code isVisible()} consent (CWE-863).
+     */
+    @Property
+    public Grade getHiddenGrade() {
+        return Grade.PROFESSOR;
+    }
+
+    public boolean hideHiddenGrade() {
+        return true;
+    }
+
+    public List<Grade> choicesHiddenGrade() {
+        return List.of(Grade.PROFESSOR, Grade.LECTURER);
+    }
+
+    public List<Grade> autoCompleteHiddenGrade(final String search) {
+        return List.of(Grade.PROFESSOR);
     }
 
     @Property

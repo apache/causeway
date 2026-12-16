@@ -59,6 +59,10 @@ final class RichPropertyAutoCompleteWindow extends RichAutoCompleteWindow {
         }
 
         var association = memberInteractor.getObjectMember();
+        // enforce member-level visibility (CWE-863): a member hidden from the current user
+        // must not leak via the autoCompleteWindow resolver either; throws HiddenException when vetoed.
+        RichMemberAccess.lookupVisibleSource(environment, association, context);
+
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
         var search = environment.<String>getArgument(SEARCH_ARGUMENT);
         return association.getAutoComplete(managedObject, search, InteractionInitiatedBy.USER).stream()

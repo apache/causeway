@@ -39,6 +39,7 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.ActionParamInteractor;
+import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
  import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 import org.apache.causeway.viewer.graphql.model.types.TypeMapper;
 
@@ -85,6 +86,13 @@ import lombok.extern.slf4j.Slf4j;
 
          var objectAction = actionParamInteractor.getObjectMember();
          var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
+
+         // enforce action-level visibility (CWE-863): the autoComplete of a hidden action's parameter
+         // must not be readable; mirrors the check in RichActionInvokeResult.
+         var visibleConsent = objectAction.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+         if (visibleConsent.isVetoed()) {
+             throw new HiddenException(objectAction.getFeatureIdentifier());
+         }
 
          final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
          var objectActionParameter = objectAction.getParameterById(objectFeature.asciiId());
