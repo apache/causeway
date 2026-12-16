@@ -186,16 +186,6 @@ implements OneToOneAssociation, Serializable {
      * ({@link PropertySetterFacet} or {@link PropertyClearFacet}).
      */
     @Override
-    public final ManagedObject set(
-            final ManagedObject mo,
-            final ManagedObject newValue,
-            final InteractionInitiatedBy initiatedBy) {
-
-        return set(new PropertyHandle(mo, this, initiatedBy, Where.NOT_SPECIFIED /*not used for set*/),
-                newValue);
-    }
-
-    @Override
     public ManagedObject set(final PropertyHandle capability, final ManagedObject _newValue) {
         Objects.requireNonNull(capability, () -> "missing capability to grant access");
 

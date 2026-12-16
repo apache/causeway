@@ -18,7 +18,6 @@
  */
 package org.apache.causeway.core.metamodel.spec.feature;
 
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 
@@ -33,41 +32,6 @@ import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Propert
  * collection}s.
  */
 public interface MutableCurrentHolder extends CurrentHolder {
-
-    /**
-     * Updates the referenced {@link ManagedObject} for the owning
-     * {@link ManagedObject} with the new value provided, or clears the
-     * reference if null.
-     *
-     * <p>
-     * For example, if this is a {@link OneToOneAssociation}, then updates the
-     * object referenced .
-     * @param owner
-     * @param newValue
-     * @param interactionInitiatedBy
-     *
-     * @return the targetAdapter.  This may have been cloned if dealing with a view model.
-     * @deprecated use guarded variant instead
-     */
-    @Deprecated
-    ManagedObject set(
-            ManagedObject owner,
-            ManagedObject newValue,
-            InteractionInitiatedBy interactionInitiatedBy);
-
-    /**
-     * As per {@link #set(ManagedObject, ManagedObject, InteractionInitiatedBy)},
-     * with {@link InteractionInitiatedBy#USER}.
-     * @param owner
-     * @param newValue
-     * @deprecated use guarded variant instead
-     */
-    @Deprecated
-    default ManagedObject set(
-            final ManagedObject owner,
-            final ManagedObject newValue) {
-        return set(owner, newValue, InteractionInitiatedBy.USER);
-    }
 
     /**
      * Updates the referenced {@link ManagedObject} for the owning
