@@ -18,6 +18,15 @@ The `Authorizor` SPI has two checks:
 * `isUsable` — may the user *invoke/modify* through the feature (maps to
   SecMan's `CHANGING` permission mode)?
 
+Enforcement is layered. In addition to the interaction-time checks above, the
+metamodel exposes permission-gated capability handles
+(`AssociationHandle`): reading a property or collection, or writing a
+property, through the safe handle re-checks the same visibility/usability
+consent at member-access time and reports a `Veto` if it fails. The RESTful
+API's update path and the GraphQL viewer's member access go through these
+gated handles, so the "hidden and rejected" property holds even when a caller
+addresses a member directly on a managed object.
+
 ## Guarantee: SecMan is default-deny
 
 The reference authorizer, **SecMan** (`AuthorizorSecman`), **denies by
@@ -81,6 +90,17 @@ the corresponding SecMan features. This is by design: it means
   only — must not be enabled in production.**
 * `SimpleAuthorizor` evaluates an in-memory realm. **Development and testing
   only.**
+
+## Note: `AssociationHandle.Unsafe` (ungated escape hatch)
+
+The `AssociationHandle` API also exposes a public `Unsafe` variant whose
+`get`/`set` methods **ignore the visibility, usability, and validity
+checks**. It is intended for framework-internal use — serialization,
+snapshots, sorting, representation rendering, and code that runs inside an
+already-authorized interaction or in a framework (`PASS_THROUGH`) context.
+Application code **must not** use it to read or write member values: doing
+so bypasses the member-level re-check, although it does *not* bypass
+authentication, nor the authorization of the interaction itself.
 
 ## Anonymous access
 
