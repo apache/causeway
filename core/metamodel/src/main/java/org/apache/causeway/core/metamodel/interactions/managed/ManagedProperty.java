@@ -134,8 +134,8 @@ extends ManagedMember {
         var property = getProperty();
         var owner = getOwner();
 
-        return property.isVisible(owner, InteractionInitiatedBy.FRAMEWORK, getWhere()).isAllowed()
-                && property.isVisible(owner, InteractionInitiatedBy.USER, getWhere()).isAllowed()
+        // note: only the USER check enforces visibility/authorization; a FRAMEWORK check would always be allowed (see InteractionInitiatedBy)
+        return property.isVisible(owner, InteractionInitiatedBy.USER, getWhere()).isAllowed()
             ? AssociationHandle.Unsafe.get(owner, property, InteractionInitiatedBy.USER)
             : ManagedObject.empty(property.getElementType());
     }
