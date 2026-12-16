@@ -18,13 +18,14 @@
  */
 package org.apache.causeway.core.metamodel.spec.impl;
 
+import java.util.Objects;
+
 import org.apache.causeway.applib.Identifier;
 import org.apache.causeway.applib.annotation.Domain;
 import org.apache.causeway.applib.annotation.DomainObject;
 import org.apache.causeway.applib.id.LogicalType;
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.Consent.VetoReason;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facetapi.FacetHolder;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.facets.all.named.MemberNamedFacet;
@@ -36,6 +37,7 @@ import org.apache.causeway.core.metamodel.interactions.InteractionHead;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.services.publishing.ExecutionPublisher;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.MixedInMember;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 
@@ -136,7 +138,13 @@ implements MixedInMember {
         return new DisabledFacetForContributee(VetoReason.mixedinCollection(), this);
     }
 
-    // Removed: deprecated get(ManagedObject, InteractionInitiatedBy) method
+    @Override
+    public ManagedObject get(final Capability capability) {
+        Objects.requireNonNull(capability, () -> "missing capability to grant access");
+        return executionPublisher().withPublishingSuppressed(
+                () -> mixinAction.executeInternal(
+                        headFor(capability.mo()), Can.empty(), capability.initiatedBy()));
+    }
 
     @Override
     public ObjectSpecification getDeclaringType() {
