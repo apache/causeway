@@ -20,6 +20,8 @@ package org.apache.causeway.core.metamodel.spec.feature;
 
 import java.util.function.Predicate;
 
+import org.jspecify.annotations.Nullable;
+
 import org.apache.causeway.applib.annotation.Domain;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.collections.Can;
@@ -31,7 +33,6 @@ import org.apache.causeway.core.metamodel.facets.all.hide.HiddenFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.util.Facets;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Provides reflective access to a field on a domain object.
@@ -59,13 +60,25 @@ public interface ObjectAssociation extends ObjectMember, CurrentHolder {
      * <p>
      * For example, if this is an {@link OneToOneAssociation}, then returns the
      * referenced object.
+     * @deprecated use guarded variant instead
      */
     @Override
+    @Deprecated
     ManagedObject get(
             ManagedObject owner,
             InteractionInitiatedBy interactionInitiatedBy);
 
-    //Instance get(final Instance owner, final InteractionInitiatedBy interactionInitiatedBy);
+    /**
+     * Returns the referenced {@link ManagedObject} for the owning
+     * {@link ManagedObject}.
+     *
+     * <p> For example, if this is an {@link OneToOneAssociation}, then returns the
+     * referenced object.
+     * @param capability - the call-site that is calling; authority by presence
+     * @since 4.0
+     */
+    ManagedObject get(
+            AssociationHandle capability);
 
     /**
      * Return the default for this property.

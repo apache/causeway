@@ -19,8 +19,8 @@
 package org.apache.causeway.viewer.restfulobjects.viewer.resources;
 
 import org.apache.causeway.commons.internal.base._Strings;
-import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.restfulobjects.applib.JsonRepresentation;
@@ -57,21 +57,21 @@ public record ObjectAdapterUpdateHelper(
 
         final boolean OK = true;
 
-        final var handler = new PropertyAccessHandler(mo, prop, resourceContext.interactionInitiatedBy(), resourceContext.where());
-        final var propertyRepr = propertiesMap.getRepresentation(handler.prop().getId());
+        final var propHandle = new PropertyHandle(mo, prop, resourceContext.interactionInitiatedBy(), resourceContext.where());
+        final var propRepr = propertiesMap.getRepresentation(propHandle.prop().getId());
 
         // value has been provided
-        if (handler.visibility().isVetoed())
+        if (propHandle.visibility().isVetoed())
             // silently ignore; don't want to acknowledge the
             // existence of this property to the caller
             return OK;
 
-        if(propertyRepr == null) {
+        if(propRepr == null) {
             // no value provided
-            if(handler.usability().isVetoed())
+            if(propHandle.usability().isVetoed())
                 // cannot be provided anyway, so not a problem
                 return OK;
-            if (!handler.prop().isMandatory())
+            if (!propHandle.prop().isMandatory())
                 // optional, so also not a problem
                 return OK;
 
@@ -79,31 +79,31 @@ public record ObjectAdapterUpdateHelper(
             final String template = _Strings.nonEmpty(propertiesMap.getString("x-ro-invalidReason"))
                     .map(s->s + "; %s")
                     .orElse("Mandatory field(s) missing: %s");
-            propertiesMap.mapPutString("x-ro-invalidReason", template.formatted(handler.prop().getFriendlyName(mo)));
+            propertiesMap.mapPutString("x-ro-invalidReason", template.formatted(propHandle.prop().getFriendlyName(mo)));
             return false;
         }
 
-        if (handler.usability().isVetoed()) {
+        if (propHandle.usability().isVetoed()) {
             // not allowed to update
-            propertyRepr.mapPutString("invalidReason", handler.usability().reasonAsString().orElse(null));
+            propRepr.mapPutString("invalidReason", propHandle.usability().reasonAsString().orElse(null));
             return false;
         }
 
         // ok, we have a value, and the property is not invisible, and is not disabled
         final ManagedObject valueAdapter;
         try {
-            valueAdapter = valueAdapter(handler.prop(), propertyRepr);
+            valueAdapter = valueAdapter(propHandle.prop(), propRepr);
         } catch(IllegalArgumentException ex) {
-            propertyRepr.mapPutString("invalidReason", ex.getMessage());
+            propRepr.mapPutString("invalidReason", ex.getMessage());
             return false;
         }
 
         try {
-            handler.validateAndSet(valueAdapter, veto->
-                propertyRepr.mapPutString("invalidReason", veto.reasonAsString().orElse(null)));
+            propHandle.validateAndSet(valueAdapter, veto->
+                propRepr.mapPutString("invalidReason", veto.reasonAsString().orElse(null)));
             return true;
         } catch(IllegalArgumentException ex) {
-            propertyRepr.mapPutString("invalidReason", ex.getMessage());
+            propRepr.mapPutString("invalidReason", ex.getMessage());
             return false;
         }
     }

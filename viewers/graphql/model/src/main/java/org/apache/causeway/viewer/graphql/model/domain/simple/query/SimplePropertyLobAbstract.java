@@ -27,8 +27,8 @@ import graphql.schema.GraphQLFieldDefinition;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.value.NamedWithMimeType;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
-import org.apache.causeway.core.metamodel.interactions.managed.PropertyAccessHandler;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
@@ -62,11 +62,11 @@ public abstract class SimplePropertyLobAbstract extends Element {
             return null;
 
         var prop = memberInteractor.getObjectMember();
-        var handler = new PropertyAccessHandler(
+        var propHandle = new PropertyHandle(
                 ManagedObject.adaptSingular(objectSpecification, sourcePojo),
                 prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
 
-        return handler.get(veto->{ throw new HiddenException(prop.getFeatureIdentifier()); })
+        return propHandle.get(veto->{ throw new HiddenException(prop.getFeatureIdentifier()); })
                 .map(ManagedObject::getPojo)
                 .filter(NamedWithMimeType.class::isInstance)
                 .map(NamedWithMimeType.class::cast)

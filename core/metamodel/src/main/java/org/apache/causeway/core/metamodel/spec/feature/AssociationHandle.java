@@ -1,0 +1,237 @@
+/*
+ *  Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *        http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ */
+package org.apache.causeway.core.metamodel.spec.feature;
+
+import java.util.Optional;
+import java.util.function.Consumer;
+
+import org.apache.causeway.applib.annotation.Where;
+import org.apache.causeway.commons.internal.base._Lazy;
+import org.apache.causeway.core.metamodel.consent.Consent;
+import org.apache.causeway.core.metamodel.consent.Consent.Veto;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.CollectionHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
+
+/**
+ * Permission-gated handle for accessing a property or collection (ObjectAssociation).
+ *
+ * @since 4.0 {index}
+ */
+public sealed interface AssociationHandle
+permits PropertyHandle, CollectionHandle{
+
+    /**
+     * The visibility consent for this collection.
+     */
+    Consent visibility();
+
+    /**
+     * Gets the collection contents, if visible.
+     *
+     * @param onVeto callback invoked if access is denied
+     * @return Optional containing the collection, or empty if hidden
+     */
+    Optional<ManagedObject> get(Consumer<Veto> onVeto);
+
+    /**
+     * Who is initiating the access (USER, FRAMEWORK, PASS_THROUGH)
+     */
+    InteractionInitiatedBy initiatedBy();
+
+    /**
+     * The owning managed object.
+     */
+    ManagedObject mo();
+
+    // -- IMPL
+
+    /**
+     * Permission-gated handle for accessing a collection (OneToManyAssociation).
+     *
+     * <p>This is analogous to Java's {@link java.lang.invoke.MethodHandle}: a capability
+     * that must be acquired before accessing the underlying member. Obtained via
+     * {@link CapabilityAuthority#lookupCollectionCapability(...)}.
+     *
+     * <p>Guards against unauthorized access by checking visibility.
+     *
+     * @param mo the owning managed object
+     * @param coll the collection to access
+     * @param initiatedBy who is initiating the access (USER, FRAMEWORK, PASS_THROUGH)
+     * @param where the context of the access
+     *
+     * @since 4.0 {index}
+     */
+    public record CollectionHandle(
+            ManagedObject mo,
+            OneToManyAssociation coll,
+            InteractionInitiatedBy initiatedBy,
+            Where where,
+            _Lazy<Consent> visibilityLazy) implements AssociationHandle {
+
+        public CollectionHandle(
+            final ManagedObject mo,
+            final OneToManyAssociation coll,
+            final InteractionInitiatedBy initiatedBy,
+            final Where where){
+            this(mo, coll, initiatedBy, where,
+                    _Lazy.threadSafe(()->initiatedBy.isPassThrough()
+                            ? Consent.Allow.DEFAULT
+                            : coll.isVisible(mo, initiatedBy, where)));
+        }
+
+        @Override
+        public Consent visibility() {
+            return visibilityLazy.get();
+        }
+
+        @Override
+        public Optional<ManagedObject> get(final Consumer<Veto> onVeto) {
+
+            if(visibility().isVetoed()) {
+                onVeto.accept((Veto)visibility());
+                return Optional.empty();
+            }
+
+            return Optional.of(coll.get(this));
+        }
+
+    }
+
+    /**
+     * Permission-gated handle for accessing a property (OneToOneAssociation).
+     *
+     * <p>This is analogous to Java's {@link java.lang.invoke.MethodHandle}: a capability
+     * that must be acquired before accessing the underlying member. Obtained via
+     * {@link CapabilityAuthority#lookupPropertyCapability(...)}.
+     *
+     * <p>Guards against unauthorized access by checking:
+     * <ul>
+     *   <li>Visibility (isVisible)</li>
+     *   <li>Usability (isUsable)</li>
+     *   <li>Validity (isAssociationValid) for set operations</li>
+     * </ul>
+     *
+     * @param mo the owning managed object
+     * @param prop the property to access
+     * @param initiatedBy who is initiating the access (USER, FRAMEWORK, PASS_THROUGH)
+     * @param where the context of the access
+     *
+     * @since 4.0 {index}
+     */
+    public record PropertyHandle(
+            ManagedObject mo,
+            OneToOneAssociation prop,
+            InteractionInitiatedBy initiatedBy,
+            Where where,
+            _Lazy<Consent> visibilityLazy,
+            _Lazy<Consent> usabilityLazy) implements AssociationHandle {
+
+        public PropertyHandle(
+            final ManagedObject mo,
+            final OneToOneAssociation prop,
+            final InteractionInitiatedBy initiatedBy,
+            final Where where){
+            this(mo, prop, initiatedBy, where,
+                    _Lazy.threadSafe(()->initiatedBy.isPassThrough()
+                            ? Consent.Allow.DEFAULT
+                            : prop.isVisible(mo, initiatedBy, where)),
+                    _Lazy.threadSafe(()->initiatedBy.isPassThrough()
+                            ? Consent.Allow.DEFAULT
+                            : prop.isUsable(mo, initiatedBy, where)));
+        }
+
+        /**
+         * The visibility consent for this property. (result memoized)
+         */
+        @Override
+        public Consent visibility() {
+            return visibilityLazy.get();
+        }
+
+        /**
+         * The usability consent for this property. (result memoized)
+         */
+        public Consent usability() {
+            return usabilityLazy.get();
+        }
+
+        /**
+         * Validates a proposed value without setting it. (result not memoized)
+         *
+         * @param value the proposed value
+         * @return consent result
+         */
+        public Consent validity(final ManagedObject valueAdapter) {
+            return prop.isAssociationValid(mo, valueAdapter, initiatedBy());
+        }
+
+        /**
+         * Gets the current value, if visible.
+         *
+         * @param onVeto callback invoked if access is denied
+         * @return Optional containing the value, or empty if hidden
+         */
+        @Override
+        public Optional<ManagedObject> get(final Consumer<Veto> onVeto) {
+
+            if(visibility().isVetoed()) {
+                onVeto.accept((Veto)visibility());
+                return Optional.empty();
+            }
+
+            return Optional.of(prop.get(this));
+        }
+
+        /**
+         * Sets the value, if visible, usable, and valid.
+         *
+         * @param value the new value
+         * @param onVeto callback invoked if access is denied
+         * @return true if set succeeded, false otherwise
+         */
+        public boolean validateAndSet(
+                final ManagedObject value,
+                final Consumer<Veto> onVeto) {
+
+            if(visibility().isVetoed()) {
+                onVeto.accept((Veto)visibility());
+                return false;
+            }
+
+            if(usability().isVetoed()) {
+                onVeto.accept((Veto)usability());
+                return false;
+            }
+
+            // check if the proposed value is valid
+            final Consent validity = validity(value);
+            if (validity.isVetoed()) {
+                onVeto.accept((Veto)validity);
+                return false;
+            }
+
+            prop.set(this, value);
+            return true;
+        }
+
+    }
+
+}

@@ -20,6 +20,7 @@ package org.apache.causeway.core.metamodel.spec.feature;
 
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 
 /**
  * Mix-in interface for {@link ObjectAction}s that reference or otherwise
@@ -46,22 +47,43 @@ public interface MutableCurrentHolder extends CurrentHolder {
      * @param interactionInitiatedBy
      *
      * @return the targetAdapter.  This may have been cloned if dealing with a view model.
+     * @deprecated use guarded variant instead
      */
+    @Deprecated
     ManagedObject set(
-            final ManagedObject owner,
-            final ManagedObject newValue,
-            final InteractionInitiatedBy interactionInitiatedBy);
+            ManagedObject owner,
+            ManagedObject newValue,
+            InteractionInitiatedBy interactionInitiatedBy);
 
     /**
      * As per {@link #set(ManagedObject, ManagedObject, InteractionInitiatedBy)},
      * with {@link InteractionInitiatedBy#USER}.
      * @param owner
      * @param newValue
+     * @deprecated use guarded variant instead
      */
+    @Deprecated
     default ManagedObject set(
             final ManagedObject owner,
             final ManagedObject newValue) {
         return set(owner, newValue, InteractionInitiatedBy.USER);
     }
+
+    /**
+     * Updates the referenced {@link ManagedObject} for the owning
+     * {@link ManagedObject} with the new value provided, or clears the
+     * reference if null.
+     *
+     * <p>For example, if this is a {@link OneToOneAssociation}, then updates the
+     * object referenced .
+     * @param capability - the call-site that is calling; authority by presence
+     * @param newValue
+     *
+     * @return the targetAdapter. This may have been cloned if dealing with a view model.
+     * @since 4.0
+     */
+    ManagedObject set(
+            PropertyHandle capability,
+            ManagedObject newValue);
 
 }

@@ -19,6 +19,7 @@
 package org.apache.causeway.core.metamodel.spec.impl;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 import org.apache.causeway.applib.Identifier;
 import org.apache.causeway.applib.annotation.Property;
@@ -53,6 +54,8 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 import lombok.Getter;
@@ -149,15 +152,21 @@ implements OneToOneAssociation, Serializable {
 
     @Override
     public ManagedObject get(
-            final ManagedObject ownerAdapter,
-            final InteractionInitiatedBy interactionInitiatedBy) {
+            final ManagedObject mo,
+            final InteractionInitiatedBy initiatedBy) {
+        return get(new PropertyHandle(mo, this, initiatedBy, Where.NOT_SPECIFIED /*not used for get*/));
+    }
+
+    @Override
+    public ManagedObject get(final AssociationHandle capability) {
+        Objects.requireNonNull(capability, () -> "missing capability to grant access");
 
         var propertyOrCollectionAccessorFacet = lookupFacet(PropertyOrCollectionAccessorFacet.class).orElseThrow();
         var referencedPojo =
-                propertyOrCollectionAccessorFacet.getAssociationValueAsPojo(ownerAdapter, interactionInitiatedBy);
+                propertyOrCollectionAccessorFacet.getAssociationValueAsPojo(capability.mo(), capability.initiatedBy());
 
         if (referencedPojo == null)
-			// TODO: perhaps this should instead return ManagedObject.empty(getSpecification()) ?
+            // TODO: perhaps this should instead return ManagedObject.empty(getSpecification()) ?
             //  however, that's a far-reaching change to make.
             return null;
 
@@ -178,9 +187,17 @@ implements OneToOneAssociation, Serializable {
      */
     @Override
     public final ManagedObject set(
-            final ManagedObject ownerAdapter,
-            final ManagedObject _newValue,
-            final InteractionInitiatedBy interactionInitiatedBy) {
+            final ManagedObject mo,
+            final ManagedObject newValue,
+            final InteractionInitiatedBy initiatedBy) {
+
+        return set(new PropertyHandle(mo, this, initiatedBy, Where.NOT_SPECIFIED /*not used for set*/),
+                newValue);
+    }
+
+    @Override
+    public ManagedObject set(final PropertyHandle capability, final ManagedObject _newValue) {
+        Objects.requireNonNull(capability, () -> "missing capability to grant access");
 
         // null to empty
         var newValue = _newValue==null
@@ -188,14 +205,14 @@ implements OneToOneAssociation, Serializable {
                 : _newValue;
 
         // don't setup a command DTO, eg. when called in the context of serialization
-        if(!interactionInitiatedBy.isPassThrough()) {
-            setupCommand(InteractionHead.regular(ownerAdapter), newValue);
+        if(!capability.initiatedBy().isPassThrough()) {
+            setupCommand(InteractionHead.regular(capability.mo()), newValue);
         }
 
         if (ManagedObjects.isNullOrUnspecifiedOrEmpty(newValue))
-			return clearValue(ownerAdapter, interactionInitiatedBy);
-		else
-			return setValue(ownerAdapter, newValue, interactionInitiatedBy);
+            return clearValue(capability.mo(), capability.initiatedBy());
+        else
+            return setValue(capability.mo(), newValue, capability.initiatedBy());
     }
 
     private ManagedObject setValue(
