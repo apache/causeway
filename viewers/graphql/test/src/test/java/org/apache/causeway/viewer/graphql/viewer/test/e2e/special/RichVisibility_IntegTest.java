@@ -42,6 +42,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * ({@code RichAssociationGet}/{@code RichPropertyGetBlobAbstract}/
  * {@code RichPropertyGetClobAbstract}) do not evaluate {@code isVisible()}.
  * </p>
+ *
+ * <p>
+ * The {@code hidden*Choices}/{@code hidden*AutoComplete}/{@code hidden*Default}
+ * methods cover the CWE-863 report (dec16): the rich-schema choices/
+ * autoComplete/default resolvers for hidden properties and hidden action
+ * parameters must also honour the framework's {@code isVisible()} consent.
+ * </p>
  */
 //NOT USING @Transactional since we are running server within same transaction otherwise
 @Order(61)
@@ -73,5 +80,75 @@ public class RichVisibility_IntegTest extends Abstract_IntegTest {
         assertThat(response)
                 .doesNotContain("hidden.pdf")
                 .doesNotContain("application/pdf");
+    }
+
+    /**
+     * Rich schema: choices of a hidden property must not be readable (CWE-863,
+     * dec16 report). The property is an enum, so the choices are automatic.
+     */
+    @Test
+    void hiddenPropertyChoicesIsNotReadable() {
+        var response = submit("hiddenPropertyChoices");
+
+        assertThat(response)
+                .contains("StaffMember#hiddenGrade");
+        assertThat(response)
+                .doesNotContain("RESEARCH_ASSISTANT");
+    }
+
+    /**
+     * Rich schema: autoComplete of a hidden property must not be readable
+     * (CWE-863, dec16 report).
+     */
+    @Test
+    void hiddenPropertyAutoCompleteIsNotReadable() {
+        var response = submit("hiddenPropertyAutoComplete");
+
+        assertThat(response)
+                .contains("StaffMember#hiddenGrade");
+        assertThat(response)
+                .doesNotContain("PROFESSOR");
+    }
+
+    /**
+     * Rich schema: choices of a parameter of a hidden action must not be
+     * readable (CWE-863, dec16 report).
+     */
+    @Test
+    void hiddenActionParamChoicesIsNotReadable() {
+        var response = submit("hiddenActionParamChoices");
+
+        assertThat(response)
+                .contains("AdminMenu#hiddenAction");
+        assertThat(response)
+                .doesNotContain("SECRET_CHOICE_XYZ");
+    }
+
+    /**
+     * Rich schema: default of a parameter of a hidden action must not be
+     * readable (CWE-863, dec16 report).
+     */
+    @Test
+    void hiddenActionParamDefaultIsNotReadable() {
+        var response = submit("hiddenActionParamDefault");
+
+        assertThat(response)
+                .contains("AdminMenu#hiddenAction");
+        assertThat(response)
+                .doesNotContain("SECRET_DEFAULT_XYZ");
+    }
+
+    /**
+     * Rich schema: autoComplete of a parameter of a hidden action must not be
+     * readable (CWE-863, dec16 report).
+     */
+    @Test
+    void hiddenActionParamAutoCompleteIsNotReadable() {
+        var response = submit("hiddenActionParamAutoComplete");
+
+        assertThat(response)
+                .contains("AdminMenu#hiddenAction");
+        assertThat(response)
+                .doesNotContain("SECRET_AUTOCOMPLETE_XYZ");
     }
 }

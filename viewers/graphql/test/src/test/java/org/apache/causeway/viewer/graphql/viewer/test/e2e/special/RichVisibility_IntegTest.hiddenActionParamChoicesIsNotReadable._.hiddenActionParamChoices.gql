@@ -1,0 +1,13 @@
+{
+  rich {
+    university_admin_AdminMenu {
+      hiddenAction {
+        params {
+          secretParam {
+            choices
+          }
+        }
+      }
+    }
+  }
+}

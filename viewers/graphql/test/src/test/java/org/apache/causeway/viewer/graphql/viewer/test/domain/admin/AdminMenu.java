@@ -18,6 +18,8 @@
  */
 package org.apache.causeway.viewer.graphql.viewer.test.domain.admin;
 
+import java.util.List;
+
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -65,6 +67,26 @@ public class AdminMenu {
     }
     public boolean hide0ActionWithHiddenParam() {
         return true;
+    }
+
+    /**
+     * An action hidden via {@code @ActionLayout(hidden = Where.EVERYWHERE)}, whose
+     * parameter provides choices/default/autoComplete supporting methods.
+     * Used to verify that the rich-schema choices/default/autoComplete resolvers
+     * honour the framework's {@code isVisible()} consent (CWE-863).
+     */
+    @Action(semantics = SemanticsOf.NON_IDEMPOTENT)
+    @ActionLayout(hidden = Where.EVERYWHERE)
+    public void hiddenAction(final String secretParam) {
+    }
+    public List<String> choices0HiddenAction() {
+        return List.of("SECRET_CHOICE_XYZ");
+    }
+    public String default0HiddenAction() {
+        return "SECRET_DEFAULT_XYZ";
+    }
+    public List<String> autoComplete0HiddenAction(final String search) {
+        return List.of("SECRET_AUTOCOMPLETE_XYZ");
     }
 
 }

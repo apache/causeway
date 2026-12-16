@@ -75,6 +75,10 @@ public class RichPropertyAutoComplete extends Element {
         }
 
         var association = memberInteractor.getObjectMember();
+        // enforce member-level visibility (CWE-863): a member hidden from the current user
+        // must not leak via the autoComplete resolver either; throws HiddenException when vetoed.
+        RichMemberAccess.lookupVisibleSource(dataFetchingEnvironment, association, context);
+
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
         var searchArg = dataFetchingEnvironment.<String>getArgument(SEARCH_PARAM_NAME);

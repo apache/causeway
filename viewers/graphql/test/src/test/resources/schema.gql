@@ -99,6 +99,7 @@ type Mutation {
   university_admin_AdminMenu__actionWithDisabledParam(firstParam: String!, secondParam: String!, thirdParameter: String!): String
   university_admin_AdminMenu__actionWithHiddenParam(firstParam: String!, secondParam: String!): String
   university_admin_AdminMenu__adminAction: String
+  university_admin_AdminMenu__hiddenAction(secretParam: String!): String
   university_admin_AdminMenu__otherAdminAction: String
   university_calc_Calculator__createEditableMementoViewModel: rich__university_calc_EditableMementoViewModel
   university_calc_Calculator__createSharedViewModel: rich__university_calc_EditableMementoViewModel__gqlv_union
@@ -1987,6 +1988,8 @@ type rich__university_admin_AdminMenu {
   actionWithHiddenParam: rich__university_admin_AdminMenu__actionWithHiddenParam__gqlv_action
   "Admin Action"
   adminAction: rich__university_admin_AdminMenu__adminAction__gqlv_action
+  "Hidden Action"
+  hiddenAction: rich__university_admin_AdminMenu__hiddenAction__gqlv_action
   "Other Admin Action"
   otherAdminAction: rich__university_admin_AdminMenu__otherAdminAction__gqlv_action
 }
@@ -2111,6 +2114,60 @@ type rich__university_admin_AdminMenu__adminAction__gqlv_action {
 type rich__university_admin_AdminMenu__adminAction__gqlv_action_invoke {
   results: String
   target: String
+}
+
+type rich__university_admin_AdminMenu__hiddenAction__gqlv_action {
+  disabled: String
+  hidden: Boolean
+  invokeNonIdempotent(secretParam: String!): rich__university_admin_AdminMenu__hiddenAction__gqlv_action_invoke
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  "Parameters of this action"
+  params: rich__university_admin_AdminMenu__hiddenAction__gqlv_action_params
+  validate(secretParam: String): String
+}
+
+type rich__university_admin_AdminMenu__hiddenAction__gqlv_action_args {
+  secretParam: String
+}
+
+type rich__university_admin_AdminMenu__hiddenAction__gqlv_action_invoke {
+  "Arguments used to invoke this action"
+  args: rich__university_admin_AdminMenu__hiddenAction__gqlv_action_args
+  results: String
+  target: String
+}
+
+type rich__university_admin_AdminMenu__hiddenAction__gqlv_action_params {
+  "Secret Param"
+  secretParam: rich__university_admin_AdminMenu__hiddenAction__secretParam__gqlv_action_parameter
+}
+
+type rich__university_admin_AdminMenu__hiddenAction__secretParam__gqlv_action_parameter {
+  autoComplete(search: String!): [String]
+  "Returns a bounded response window over one authoritative autocomplete execution; the configured maximum size is 100."
+  autoCompleteWindow(offset: Int! = 0, search: String!, size: Int! = 20): rich__university_admin_AdminMenu__hiddenAction__secretParam__gqlv_action_parameter_autocomplete_window
+  choices: [String]
+  datatype: String
+  default: String
+  disabled(secretParam: String): String
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  validity(secretParam: String): String
+}
+
+"A bounded response window over one Causeway autocomplete execution."
+type rich__university_admin_AdminMenu__hiddenAction__secretParam__gqlv_action_parameter_autocomplete_window {
+  hasNext: Boolean!
+  hasPrevious: Boolean!
+  items: [String]
+  maximumSize: Int!
+  offset: Int!
+  ordering: rich__gqlv_autocomplete_window_ordering!
+  requestedSize: Int!
+  returnedCount: Int!
+  totalCount: Int!
 }
 
 type rich__university_admin_AdminMenu__otherAdminAction__gqlv_action {
@@ -6589,6 +6646,8 @@ type rich__university_dept_StaffMember {
   department: rich__university_dept_StaffMember__department__gqlv_property
   "Grade"
   grade: rich__university_dept_StaffMember__grade__gqlv_property
+  "Hidden Grade"
+  hiddenGrade: rich__university_dept_StaffMember__hiddenGrade__gqlv_property
   "Hidden Name"
   hiddenName: rich__university_dept_StaffMember__hiddenName__gqlv_property
   "Hidden Photo"
@@ -6640,6 +6699,34 @@ type rich__university_dept_StaffMember__grade__gqlv_property {
   metadata: RichMemberMetadata!
   set(grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!): rich__university_dept_StaffMember
   validate(grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum): String
+}
+
+type rich__university_dept_StaffMember__hiddenGrade__gqlv_property {
+  autoComplete(search: String!): [rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum]
+  "Returns a bounded response window over one authoritative autocomplete execution; the configured maximum size is 100."
+  autoCompleteWindow(offset: Int! = 0, search: String!, size: Int! = 20): rich__university_dept_StaffMember__hiddenGrade__gqlv_property_autocomplete_window
+  choices(hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum): [rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum]
+  datatype: String
+  disabled: String
+  get: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  set(hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!): rich__university_dept_StaffMember
+  validate(hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum): String
+}
+
+"A bounded response window over one Causeway autocomplete execution."
+type rich__university_dept_StaffMember__hiddenGrade__gqlv_property_autocomplete_window {
+  hasNext: Boolean!
+  hasPrevious: Boolean!
+  items: [rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum]
+  maximumSize: Int!
+  offset: Int!
+  ordering: rich__gqlv_autocomplete_window_ordering!
+  requestedSize: Int!
+  returnedCount: Int!
+  totalCount: Int!
 }
 
 type rich__university_dept_StaffMember__hiddenName__gqlv_property {
@@ -7340,6 +7427,8 @@ type simple__university_admin_AdminMenu {
   actionWithHiddenParam(firstParam: String!, secondParam: String!): String
   "Admin Action"
   adminAction: String
+  "Hidden Action"
+  hiddenAction(secretParam: String!): String
   "Other Admin Action"
   otherAdminAction: String
 }
@@ -7661,6 +7750,7 @@ type simple__university_dept_StaffMember {
   _meta: simple__university_dept_StaffMember__gqlv_meta
   department: simple__university_dept_Department
   grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!
+  hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!
   hiddenName: String!
   hiddenPhoto: simple__university_dept_StaffMember__hiddenPhoto__gqlv_member
   name: String!
