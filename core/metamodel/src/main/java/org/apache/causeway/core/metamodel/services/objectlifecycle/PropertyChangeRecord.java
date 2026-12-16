@@ -28,7 +28,7 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
 import org.apache.causeway.core.metamodel.services.deadlock.DeadlockRecognizer;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 import lombok.EqualsAndHashCode;
@@ -163,7 +163,7 @@ public final class PropertyChangeRecord implements Comparable<PropertyChangeReco
     // -- HELPER
 
     private Object getPropertyValue() {
-        var referencedAdapter = new SerializationHandle(getEntity(), getProperty(), InteractionInitiatedBy.PASS_THROUGH).get();
+        var referencedAdapter = AssociationHandle.Unsafe.get(getEntity(), getProperty(), InteractionInitiatedBy.PASS_THROUGH);
         return MmUnwrapUtils.single(referencedAdapter);
     }
 

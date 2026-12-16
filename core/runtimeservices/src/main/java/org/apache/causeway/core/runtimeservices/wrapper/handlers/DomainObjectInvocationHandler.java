@@ -58,7 +58,6 @@ import org.apache.causeway.core.metamodel.object.MmEntityUtils;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.MixedInMember;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
@@ -308,8 +307,7 @@ implements WrapperInvocationHandler {
                 .forProperty(InteractionHead.regular(mo), prop, argumentAdapter));
 
         return runExecutionTask(wrapperInvocation, ()->{
-            var handle = new SerializationHandle(mo, prop, getInteractionInitiatedBy(wrapperInvocation));
-            handle.set(argumentAdapter);
+            AssociationHandle.Unsafe.set(mo, prop, getInteractionInitiatedBy(wrapperInvocation), argumentAdapter);
             return null;
         }, ()->new ExceptionLogger("setter " + prop.getId(), mo));
     }
