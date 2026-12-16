@@ -22,6 +22,7 @@ import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.propcoll.memserexcl.SnapshotExcludeFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 
 /**
  * Provides reflective access to a field on a domain object that is used to
@@ -30,8 +31,24 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 public interface OneToOneAssociation
 extends
     ObjectAssociation,
-    OneToOneFeature,
-    MutableCurrentHolder {
+    OneToOneFeature {
+
+    /**
+     * Updates the referenced {@link ManagedObject} for the owning
+     * {@link ManagedObject} with the new value provided, or clears the
+     * reference if null.
+     *
+     * <p>For example, if this is a {@link OneToOneAssociation}, then updates the
+     * object referenced .
+     * @param capability - authority by possession
+     * @param newValue
+     *
+     * @return the targetAdapter. This may have been cloned if dealing with a view model.
+     * @since 4.0
+     */
+    ManagedObject set(
+            Capability capability,
+            ManagedObject newValue);
 
     /**
      * Initialise this field in the specified object with the specified

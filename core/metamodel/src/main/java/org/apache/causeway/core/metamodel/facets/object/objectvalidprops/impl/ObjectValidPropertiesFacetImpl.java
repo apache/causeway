@@ -23,6 +23,7 @@ import org.apache.causeway.core.metamodel.facetapi.FacetHolder;
 import org.apache.causeway.core.metamodel.facets.object.objectvalidprops.ObjectValidPropertiesFacetAbstract;
 import org.apache.causeway.core.metamodel.interactions.val.ObjectValidityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 
 public class ObjectValidPropertiesFacetImpl
@@ -49,7 +50,7 @@ extends ObjectValidPropertiesFacetAbstract {
         .filter(property->property.isVisible(adapter, context.initiatedBy(), where).isVetoed()) // ignore hidden properties
         .filter(property->property.isUsable(adapter, context.initiatedBy(), where).isVetoed())  // ignore disabled properties
         .forEach(property->{
-            final ManagedObject value = property.get(adapter, context.initiatedBy());
+            final ManagedObject value = new SerializationHandle(adapter, property, context.initiatedBy()).get();
             if (property.isAssociationValid(adapter, value, context.initiatedBy()).isVetoed()) {
                 if (buf.length() > 0) {
                     buf.append(", ");

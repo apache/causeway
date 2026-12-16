@@ -39,6 +39,17 @@ public sealed interface AssociationHandle
 permits PropertyHandle, CollectionHandle{
 
     /**
+     * Supports capability-gated member access.
+     * Its only (permitted) type, is package private, so only types in same package can create instances.
+     *
+     * @since 4.0
+     */
+    public sealed interface Capability permits CapabilityRecord {
+        ManagedObject mo();
+        InteractionInitiatedBy initiatedBy();
+    }
+
+    /**
      * The visibility consent for this property or collection.
      */
     Consent visibility();
@@ -110,7 +121,7 @@ permits PropertyHandle, CollectionHandle{
                 return Optional.empty();
             }
 
-            return Optional.of(coll.get(this));
+            return Optional.ofNullable(coll.get(new CapabilityRecord(mo, initiatedBy)));
         }
 
     }
@@ -197,7 +208,7 @@ permits PropertyHandle, CollectionHandle{
                 return Optional.empty();
             }
 
-            return Optional.of(prop.get(this));
+            return Optional.ofNullable(prop.get(new CapabilityRecord(mo, initiatedBy)));
         }
 
         /**
@@ -228,10 +239,64 @@ permits PropertyHandle, CollectionHandle{
                 return false;
             }
 
-            prop.set(this, value);
+            prop.set(new CapabilityRecord(mo, initiatedBy), value);
             return true;
         }
 
+    }
+
+    /**
+     * Special purpose direct accessing handle for property or collection.
+     * No questions asked.
+     *
+     * @param mo the owning managed object
+     * @param prop the property to access
+     *
+     * @since 4.0 {index}
+     */
+    public record SerializationHandle(
+            ManagedObject mo,
+            ObjectAssociation assoc,
+            InteractionInitiatedBy initiatedBy) {
+
+        /**
+         * Gets the current value, ignoring whether visible.
+         */
+        public ManagedObject get() {
+            return assoc.get(new CapabilityRecord(mo, initiatedBy));
+        }
+
+        /**
+         * Sets the value, ignoring whether visible, usable, or valid.
+         * @param value the new value
+         */
+        public ManagedObject set(
+                final ManagedObject value) {
+            // SerializationHandle.set() is only valid for OneToOneAssociation
+            if(assoc instanceof OneToOneAssociation oneToOne)
+                return oneToOne.set(new CapabilityRecord(mo, initiatedBy), value);
+            throw new UnsupportedOperationException("SerializationHandle.set() is only valid for OneToOneAssociation");
+        }
+
+    }
+
+    public static final class Unsafe {
+        /**
+         * Gets the current value, ignoring whether visible.
+         */
+        public static ManagedObject get(final ManagedObject mo, final ObjectAssociation assoc, final InteractionInitiatedBy initiatedBy) {
+            return assoc.get(new CapabilityRecord(mo, initiatedBy));
+        }
+
+        /**
+         * Sets the value ignoring whether visible, usable, or valid.
+         * @param value the new value
+         */
+        public static ManagedObject set(
+                final ManagedObject mo, final OneToOneAssociation prop, final InteractionInitiatedBy initiatedBy,
+                final ManagedObject value) {
+            return prop.set(new CapabilityRecord(mo, initiatedBy), value);
+        }
     }
 
 }

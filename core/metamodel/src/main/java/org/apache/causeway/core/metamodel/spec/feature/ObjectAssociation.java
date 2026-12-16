@@ -32,12 +32,13 @@ import org.apache.causeway.core.metamodel.facets.WhereValueFacet;
 import org.apache.causeway.core.metamodel.facets.all.hide.HiddenFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.util.Facets;
 
 /**
  * Provides reflective access to a field on a domain object.
  */
-public interface ObjectAssociation extends ObjectMember, CurrentHolder {
+public interface ObjectAssociation extends ObjectMember {
 
     /**
      * Either a singular or a plural.
@@ -47,38 +48,16 @@ public interface ObjectAssociation extends ObjectMember, CurrentHolder {
     default boolean isPlural() { return isCollection(); }
 
     /**
-     * As per {@link #get(ManagedObject, InteractionInitiatedBy)}, with {@link InteractionInitiatedBy#USER}.
-     */
-    public default ManagedObject get(final ManagedObject owner) {
-        return get(owner, InteractionInitiatedBy.USER);
-    }
-
-    /**
-     * Returns the referenced {@link ManagedObject} for the owning
-     * {@link ManagedObject}.
-     *
-     * <p>
-     * For example, if this is an {@link OneToOneAssociation}, then returns the
-     * referenced object.
-     * @deprecated use guarded variant instead
-     */
-    @Override
-    @Deprecated
-    ManagedObject get(
-            ManagedObject owner,
-            InteractionInitiatedBy interactionInitiatedBy);
-
-    /**
      * Returns the referenced {@link ManagedObject} for the owning
      * {@link ManagedObject}.
      *
      * <p> For example, if this is an {@link OneToOneAssociation}, then returns the
      * referenced object.
-     * @param capability - the call-site that is calling; authority by presence
+     * @param capability - authority by possession
      * @since 4.0
      */
     ManagedObject get(
-            AssociationHandle capability);
+            Capability capability);
 
     /**
      * Return the default for this property.

@@ -23,6 +23,7 @@ import graphql.schema.GraphQLOutputType;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
+import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
@@ -53,17 +54,10 @@ public abstract class RichAssociationGet<T extends ObjectAssociation> extends El
 
     @Override
     protected Object fetchData(final DataFetchingEnvironment environment) {
-
-        var association = memberInteractor.getObjectMember();
-        var managedObject = RichMemberAccess.visibleSource(environment, association, context);
-        if (managedObject == null) {
-            return null;
-        }
-        var resultManagedObject = association.get(managedObject);
-
-        return resultManagedObject != null
-                ? resultManagedObject.getPojo()
-                : null;
+        return RichMemberAccess.lookupVisibleSource(environment, memberInteractor.getObjectMember(), context)
+            .flatMap(handle->handle.get(veto->{/*unexpected code reach*/}))
+            .map(ManagedObject::getPojo)
+            .orElse(null);
     }
 
 }

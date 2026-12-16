@@ -28,6 +28,7 @@ import org.apache.causeway.core.metamodel.facets.collections.CollectionFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 
@@ -50,7 +51,7 @@ class ParentedCollectionNavigationMatchingUtil {
             return MatchResult.missingParent();
         }
 
-        val collectionAdapter = collection.get(parentAdapter, interactionInitiatedBy);
+        val collectionAdapter = new SerializationHandle(parentAdapter, collection, interactionInitiatedBy).get();
         val matches = CollectionFacet.streamAdapters(collectionAdapter)
                 .filter(childAdapter -> matches(childAdapter, filterProperties, argumentAdapters, interactionInitiatedBy))
                 .collect(Collectors.toList());
@@ -88,7 +89,7 @@ class ParentedCollectionNavigationMatchingUtil {
                 continue;
             }
             val property = filterProperties.getElseFail(i);
-            val propertyValue = property.get(childAdapter, interactionInitiatedBy);
+            val propertyValue = new SerializationHandle(childAdapter, property, interactionInitiatedBy).get();
             if (!matches(MmUnwrapUtils.single(propertyValue), MmUnwrapUtils.single(argumentAdapter))) {
                 return false;
             }

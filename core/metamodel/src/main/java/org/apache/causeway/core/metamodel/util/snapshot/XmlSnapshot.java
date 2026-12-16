@@ -47,6 +47,7 @@ import org.apache.causeway.core.metamodel.facets.object.value.ValueSerializer.Fo
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
@@ -474,7 +475,7 @@ public class XmlSnapshot implements Snapshot {
 
         final Place fieldPlace = new Place(object, xmlFieldElement);
 
-        if (field instanceof final OneToOneAssociation oneToOneAssociation) {
+        if (field instanceof final OneToOneAssociation prop) {
 
             if (field.getElementType().streamAssociations(MixedIn.INCLUDED).limit(1).count() == 0L) {
                 if (log.isDebugEnabled()) {
@@ -487,10 +488,9 @@ public class XmlSnapshot implements Snapshot {
                 log.debug("includeField(Pl, Vec, Str): field is 1->1");
             }
 
-            if(oneToOneAssociation.isExcludedFromSnapshots())
+            if(prop.isExcludedFromSnapshots())
 				return false;
-            final ManagedObject referencedObject = oneToOneAssociation.get(fieldPlace.getObject(),
-                    InteractionInitiatedBy.PASS_THROUGH);
+            final ManagedObject referencedObject = new SerializationHandle(fieldPlace.getObject(), prop, InteractionInitiatedBy.PASS_THROUGH).get();
 
             if (referencedObject == null)
 				return true; // not a failure if the reference was null
@@ -508,8 +508,7 @@ public class XmlSnapshot implements Snapshot {
                 log.debug("includeField(Pl, Vec, Str): field is 1->M");
             }
 
-            final ManagedObject collection = oneToManyAssociation.get(fieldPlace.getObject(),
-                    InteractionInitiatedBy.PASS_THROUGH);
+            final ManagedObject collection = new SerializationHandle(fieldPlace.getObject(), oneToManyAssociation, InteractionInitiatedBy.PASS_THROUGH).get();
 
             if (log.isDebugEnabled()) {
                 log.debug("includeField(Pl, Vec, Str): 1->M: {}",
@@ -689,7 +688,7 @@ public class XmlSnapshot implements Snapshot {
 
                 ManagedObject value;
                 try {
-                    value = valueAssociation.get(adapter, InteractionInitiatedBy.PASS_THROUGH);
+                    value = new SerializationHandle(adapter, valueAssociation, InteractionInitiatedBy.PASS_THROUGH).get();
 
                     var valueSpec = value.objSpec();
 
@@ -727,7 +726,7 @@ public class XmlSnapshot implements Snapshot {
                 ManagedObject referencedObjectAdapter;
 
                 try {
-                    referencedObjectAdapter = oneToOneAssociation.get(adapter, InteractionInitiatedBy.PASS_THROUGH);
+                    referencedObjectAdapter = new SerializationHandle(adapter, oneToOneAssociation, InteractionInitiatedBy.PASS_THROUGH).get();
 
                     // XML
                     causewayMetaModel.setAttributesForReference(xmlReferenceElement, schema.getPrefix(),
@@ -759,7 +758,7 @@ public class XmlSnapshot implements Snapshot {
 
                 ManagedObject collection;
                 try {
-                    collection = oneToManyAssociation.get(adapter, InteractionInitiatedBy.PASS_THROUGH);
+                    collection = new SerializationHandle(adapter, oneToManyAssociation, InteractionInitiatedBy.PASS_THROUGH).get();
                     final ObjectSpecification referencedTypeNos = oneToManyAssociation.getElementType();
                     final String fullyQualifiedClassName = referencedTypeNos.fullIdentifier();
 

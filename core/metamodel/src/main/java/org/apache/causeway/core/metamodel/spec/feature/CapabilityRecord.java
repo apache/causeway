@@ -20,26 +20,19 @@ package org.apache.causeway.core.metamodel.spec.feature;
 
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 
 /**
- * Mix-in interface for {@link ObjectFeature}s that reference or otherwise
- * contain a 'current' value.
+ * Only (permitted) type, that implements (sealed) {@link Capability}.
  *
- * <p>
- * Examples include {@link OneToOneAssociation properties},
- * {@link OneToManyAssociation collection}s and {@link OneToOneActionParameter
- * action parameter}s (but not {@link ObjectAction action}s themselves).
+ * Supports capability-gated member access.
+ * Package private, so only types in same package can create instances.
+ *
+ * @since 4.0
  */
-public interface CurrentHolder {
-
-    /**
-     * Returns the referenced {@link ManagedObject} for the owning
-     * {@link ManagedObject}.
-     *
-     * <p>
-     * For example, if this is an {@link OneToOneAssociation}, then returns the
-     * referenced object.
-     */
-    ManagedObject get(ManagedObject owner, InteractionInitiatedBy interactionInitiatedBy);
+record CapabilityRecord(
+        ManagedObject mo,
+        InteractionInitiatedBy initiatedBy)
+implements Capability {
 
 }

@@ -34,6 +34,7 @@ import org.apache.causeway.core.metamodel.facetapi.FacetedMethod;
 import org.apache.causeway.core.metamodel.facets.members.layout.group.LayoutGroupFacet;
 import org.apache.causeway.core.metamodel.facets.members.layout.order.LayoutOrderFacet;
 import org.apache.causeway.core.metamodel.layout.DeweyOrderSet;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectMember;
 
@@ -53,8 +54,10 @@ public class MmSortUtils {
                 : NATURAL_NULL_FIRST.reversed();
 
         return (p, q) -> {
-            var pSort = sortProperty.get(p, InteractionInitiatedBy.PASS_THROUGH);
-            var qSort = sortProperty.get(q, InteractionInitiatedBy.PASS_THROUGH);
+            var pHandle = new SerializationHandle(p, sortProperty, InteractionInitiatedBy.PASS_THROUGH);
+            var qHandle = new SerializationHandle(q, sortProperty, InteractionInitiatedBy.PASS_THROUGH);
+            var pSort = pHandle.get();
+            var qSort = qHandle.get();
             return comparator.compare(pSort, qSort);
         };
     }

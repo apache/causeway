@@ -72,6 +72,7 @@ import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.services.publishing.CommandPublisher;
 import org.apache.causeway.core.metamodel.services.schema.SchemaValueMarshaller;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -247,23 +248,22 @@ public record CommandExecutorServiceDefault(
             // in practice there is only ever one target.
             var targetOidDto = targetOidDtoList.get(0);
 
-            var targetAdapter = valueMarshaller.recoverReferenceFrom(targetOidDto);
+            var mo = valueMarshaller.recoverReferenceFrom(targetOidDto);
 
-            if (ManagedObjects.isNullOrUnspecifiedOrEmpty(targetAdapter))
+            if (ManagedObjects.isNullOrUnspecifiedOrEmpty(mo))
                 throw _Exceptions.unrecoverable("cannot recreate ManagedObject from bookmark %s",
                         Bookmark.forOidDto(targetOidDto));
 
-            var property = findOneToOneAssociation(targetAdapter, logicalMemberIdentifier);
-            var newValueAdapter = valueMarshaller.recoverPropertyFrom(propertyDto);
+            var prop = findOneToOneAssociation(mo, logicalMemberIdentifier);
+            var newValue = valueMarshaller.recoverPropertyFrom(propertyDto);
 
             applyPropertyAdvisorPolicy(
                     causewayConfiguration.core().runtimeServices().commandExecutorService().interactionAdvisorPolicy(),
-                    property,
-                    targetAdapter,
-                    newValueAdapter);
+                    prop,
+                    mo,
+                    newValue);
 
-            property.set(targetAdapter, newValueAdapter, InteractionInitiatedBy.FRAMEWORK);
-
+            AssociationHandle.Unsafe.set(mo, prop, InteractionInitiatedBy.FRAMEWORK, newValue);
             // there is no return value for property modifications.
         }
 

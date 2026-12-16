@@ -18,6 +18,12 @@
  */
 package org.apache.causeway.core.metamodel.spec.impl;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,11 +42,6 @@ import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.metamodel.specloader.SpecificationLoader;
 import org.apache.causeway.core.mmtestsupport.MetaModelContext_forTesting;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class OneToOneAssociationAbstractTest {
@@ -69,13 +70,6 @@ class OneToOneAssociationAbstractTest {
                 facetedMethod.getFeatureIdentifier(),
                 facetedMethod, objectSpecification) {
             private static final long serialVersionUID = 1L;
-
-            @Override
-            public ManagedObject get(
-                    final ManagedObject fromObject,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
 
             @Override
             public boolean isEmpty(final ManagedObject adapter, final InteractionInitiatedBy interactionInitiatedBy) {

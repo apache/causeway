@@ -57,6 +57,7 @@ import org.apache.causeway.core.metamodel.facets.object.grid.GridFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.objectmanager.ObjectManager;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 @RestController
@@ -102,9 +103,8 @@ public record ResourceController(
             final String id,
             final String propertyId) {
         var responseType = graphqlConfiguration.resources().effectiveValueContentResponseType();
-        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN) {
+        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN)
             return forbidden();
-        }
 
         return valueOfVisibleProperty(logicalTypeName, id, propertyId, Blob.class)
                 .map(blob -> resourceResponse(
@@ -131,9 +131,8 @@ public record ResourceController(
             final String id,
             final String propertyId) {
         var responseType = graphqlConfiguration.resources().effectiveValueContentResponseType();
-        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN) {
+        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN)
             return forbidden();
-        }
 
         return valueOfVisibleProperty(logicalTypeName, id, propertyId, Clob.class)
                 .map(clob -> resourceResponse(
@@ -160,12 +159,10 @@ public record ResourceController(
             final String id,
             final String _meta) {
         var responseType = graphqlConfiguration.resources().effectiveStructuralMetadataResponseType();
-        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN) {
+        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN)
             return forbidden();
-        }
-        if (!_meta.equals(graphqlConfiguration.metaData().fieldName())) {
+        if (!_meta.equals(graphqlConfiguration.metaData().fieldName()))
             return notFound();
-        }
 
         return lookupVisible(logicalTypeName, id)
                 .map(managedObject -> gridAsXml(managedObject).orElse(null))
@@ -194,12 +191,10 @@ public record ResourceController(
             final String id,
             final String _meta) {
         var responseType = graphqlConfiguration.resources().effectiveStructuralMetadataResponseType();
-        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN) {
+        if (responseType == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN)
             return forbidden();
-        }
-        if (!_meta.equals(graphqlConfiguration.metaData().fieldName())) {
+        if (!_meta.equals(graphqlConfiguration.metaData().fieldName()))
             return notFound();
-        }
 
         return lookupVisible(logicalTypeName, id)
                 .map(managedObject -> managedObject.getIcon(IconSize.MEDIUM))
@@ -224,13 +219,11 @@ public record ResourceController(
     }
 
     private UserMemento userMemento(final Principal principal) {
-        if (principal != null) {
+        if (principal != null)
             return UserMemento.builder(principal.getName()).build();
-        }
         var fallback = graphqlConfiguration.authentication().fallback();
-        if (fallback == null || fallback.username() == null) {
+        if (fallback == null || fallback.username() == null)
             return null;
-        }
         var roleNames = Optional.ofNullable(fallback.roles()).orElseGet(List::of);
         var roles = Can.ofStream(roleNames.stream()
                 .map(roleName -> RoleMemento.builder().name(roleName).build()));
@@ -252,20 +245,23 @@ public record ResourceController(
             final String id,
             final String propertyId,
             final Class<T> requiredType) {
+
         return lookupVisible(logicalTypeName, id)
-                .flatMap(managedObject -> managedObject.objSpec().getProperty(propertyId)
-                        .filter(property -> isVisible(property, managedObject))
-                        .map(property -> property.get(managedObject)))
+                .flatMap(mo -> mo.objSpec().getProperty(propertyId)
+                        .flatMap(property -> lookupVisiblePropertry(property, mo)))
                 .map(ManagedObject::getPojo)
                 .filter(requiredType::isInstance)
                 .map(requiredType::cast);
     }
 
-    private static boolean isVisible(
-            final OneToOneAssociation property,
-            final ManagedObject owningObject) {
-        return property.isVisible(owningObject, InteractionInitiatedBy.FRAMEWORK, Where.ANYWHERE).isAllowed()
-                && property.isVisible(owningObject, InteractionInitiatedBy.USER, Where.ANYWHERE).isAllowed();
+    private static Optional<ManagedObject> lookupVisiblePropertry(
+            final OneToOneAssociation prop,
+            final ManagedObject mo) {
+        var propHandle = new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        return prop.isVisible(mo, InteractionInitiatedBy.FRAMEWORK, Where.ANYWHERE).isAllowed()
+                    && propHandle.visibility().isAllowed()
+                ? propHandle.get(veto->{/*unexpected code reach*/})
+                : Optional.empty();
     }
 
     private Optional<ManagedObject> lookupVisible(final String logicalTypeName, final String id) {

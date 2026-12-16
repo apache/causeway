@@ -32,7 +32,6 @@ import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.repository.EntityState;
 import org.apache.causeway.core.config.CausewayConfiguration;
 import org.apache.causeway.core.config.observation.CausewayObservationIntegration;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.execution.InteractionLayerTracker;
 import org.apache.causeway.core.metamodel.facets.object.entity.EntityFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -40,6 +39,7 @@ import org.apache.causeway.core.metamodel.services.deadlock.DeadlockRecognizer;
 import org.apache.causeway.core.metamodel.services.objectlifecycle.PropertyChangeRecord;
 import org.apache.causeway.core.metamodel.services.objectlifecycle.PropertyChangeRecordId;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.transaction.changetracking.EntityChangesPublisher;
 import org.apache.causeway.core.transaction.changetracking.EntityPropertyChangePublisher;
@@ -111,7 +111,7 @@ public final class EntityChangeEvaluationTracingFixture {
         var property = mock(OneToOneAssociation.class);
         when(property.getId()).thenReturn(id);
         var value = ManagedObject.other(specification(String.class), "sentinel-after");
-        when(property.get(entity, InteractionInitiatedBy.PASS_THROUGH)).thenAnswer(call -> {
+        when(property.get(mockCapability(entity))).thenAnswer(call -> {
             accessor.run();
             return value;
         });
@@ -123,6 +123,11 @@ public final class EntityChangeEvaluationTracingFixture {
             records.put(record.getId(), record);
         } catch (ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
     }
+
+    private static Capability mockCapability(final ManagedObject entity) {
+        return any();
+    }
+
 
     private static ObjectSpecification specification(final Class<?> type) {
         var spec = mock(ObjectSpecification.class, RETURNS_DEEP_STUBS);

@@ -21,10 +21,12 @@ package org.apache.causeway.core.metamodel.facets.object.projection;
 import java.util.Optional;
 
 import org.apache.causeway.applib.annotation.Projecting;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facetapi.FacetHolder;
 import org.apache.causeway.core.metamodel.facets.properties.projection.ProjectingFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
@@ -53,7 +55,8 @@ extends ProjectionFacetAbstract {
     }
 
     @Override
-    public ManagedObject projected(final ManagedObject owningAdapter) {
-        return projectingProperty.get(owningAdapter);
+    public ManagedObject projected(final ManagedObject mo) {
+        return new SerializationHandle(mo, projectingProperty, InteractionInitiatedBy.FRAMEWORK)
+                .get();
     }
 }

@@ -23,6 +23,7 @@ import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 
 import org.jspecify.annotations.NonNull;
 
@@ -47,12 +48,12 @@ public record DataRow(
                         // similar to ManagedProperty#reassessPropertyValue
                     interactionInitiatedBy.isPassThrough()
                         || property.isVisible(rowElement(), interactionInitiatedBy, Where.ALL_TABLES).isAllowed()
-                                ? property.get(rowElement(), interactionInitiatedBy)
+                                ? new SerializationHandle(rowElement(), property, interactionInitiatedBy).get()
                                 : ManagedObject.empty(property.getElementType())),
                 collection-> ManagedObjects.unpack(
                     interactionInitiatedBy.isPassThrough()
                         || collection.isVisible(rowElement(), interactionInitiatedBy, Where.ALL_TABLES).isAllowed()
-                                ? collection.get(rowElement(), interactionInitiatedBy)
+                                ? new SerializationHandle(rowElement(), collection, interactionInitiatedBy).get()
                                 : null
                 ));
     }

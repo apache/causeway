@@ -25,11 +25,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.apache.wicket.markup.html.form.TextField;
+import org.apache.wicket.markup.html.list.AbstractItem;
+import org.apache.wicket.markup.repeater.RepeatingView;
+import org.apache.wicket.model.Model;
+
 import org.apache.causeway.commons.internal.collections._Lists;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -39,10 +45,6 @@ import org.apache.causeway.viewer.wicket.model.models.coll.CollectionModel;
 import org.apache.causeway.viewer.wicket.ui.components.collection.count.CollectionCountProvider;
 import org.apache.causeway.viewer.wicket.ui.panels.PanelAbstract;
 import org.apache.causeway.viewer.wicket.ui.util.Wkt;
-import org.apache.wicket.markup.html.form.TextField;
-import org.apache.wicket.markup.html.list.AbstractItem;
-import org.apache.wicket.markup.repeater.RepeatingView;
-import org.apache.wicket.model.Model;
 
 import de.agilecoders.wicket.core.markup.html.bootstrap.common.NotificationPanel;
 
@@ -129,13 +131,12 @@ implements CollectionCountProvider {
             this(null, adapters, numberAssociation);
         }
 
-        public Summary(final String propertyName, final List<ManagedObject> adapters, final ObjectAssociation numberAssociation) {
+        public Summary(final String propertyName, final List<ManagedObject> mos, final ObjectAssociation numberAssociation) {
             this.propertyName = propertyName;
             int nonNullCount = 0;
-            for (var adapter : adapters) {
-                titles.add(adapter.getTitle());
-                final ManagedObject valueAdapter =
-                        numberAssociation.get(adapter, InteractionInitiatedBy.USER);
+            for (var mo : mos) {
+                titles.add(mo.getTitle());
+                final ManagedObject valueAdapter = AssociationHandle.Unsafe.get(mo, numberAssociation, InteractionInitiatedBy.USER);
                 if (valueAdapter == null) {
                     values.add(null);
                     continue;
@@ -188,7 +189,7 @@ implements CollectionCountProvider {
     }
 
     private void addItem(final AbstractItem item, final String id, final BigDecimal amt) {
-        TextField<String> textField = new TextField<String>(id, new Model<String>(format(amt)));
+        TextField<String> textField = new TextField<>(id, new Model<>(format(amt)));
         item.add(textField);
     }
 

@@ -42,7 +42,7 @@ import org.apache.causeway.core.metamodel.interactions.use.UsabilityContext;
 import org.apache.causeway.core.metamodel.interactions.vis.VisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.specloader.SpecificationLoader;
 import org.apache.causeway.core.mmtestsupport.MetaModelContext_forTesting;
 
@@ -73,15 +73,9 @@ class ObjectAssociationAbstractTest_alwaysHidden {
                 facetedMethod.getFeatureIdentifier(),
                 facetedMethod, FeatureType.PROPERTY, mockObjectSpecification) {
             private static final long serialVersionUID = 1L;
-            @Override
-            public ManagedObject get(
-                    final ManagedObject fromObject,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
 
             @Override
-            public ManagedObject get(final AssociationHandle capability) {
+            public ManagedObject get(final Capability capability) {
                 return null;
             }
 

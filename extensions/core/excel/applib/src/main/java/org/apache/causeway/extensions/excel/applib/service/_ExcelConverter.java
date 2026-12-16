@@ -34,6 +34,18 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.CreationHelper;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.jspecify.annotations.Nullable;
+
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.applib.services.inject.ServiceInjector;
@@ -45,6 +57,7 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.objectmanager.ObjectManager;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -62,17 +75,6 @@ import org.apache.causeway.extensions.excel.applib.annotation.PivotRow;
 import org.apache.causeway.extensions.excel.applib.annotation.PivotValue;
 import org.apache.causeway.extensions.excel.applib.util.PivotUtils;
 import org.apache.causeway.extensions.excel.applib.util.SheetPivoter;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.CellType;
-import org.apache.poi.ss.usermodel.CreationHelper;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.VerticalAlignment;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.jspecify.annotations.Nullable;
 
 import lombok.ToString;
 
@@ -437,8 +439,8 @@ class _ExcelConverter {
                         final int columnIndex = cell.getColumnIndex();
                         final Property property = propertyByColumn.get(columnIndex);
                         if (property != null) {
-                            final OneToOneAssociation otoa = property.getOneToOneAssociation();
-                            final Object value = cellMarshaller.getCellValue(cell, otoa);
+                            final var prop = property.getOneToOneAssociation();
+                            final Object value = cellMarshaller.getCellValue(cell, prop);
                             if (value != null) {
                                 if (imported == null) {
                                     // copy the row into a new object
@@ -453,7 +455,8 @@ class _ExcelConverter {
                                     templateAdapter = this.objectManager.adapt(imported);
                                 }
                                 final ManagedObject valueAdapter = this.objectManager.adapt(value);
-                                otoa.set(templateAdapter, valueAdapter, InteractionInitiatedBy.PASS_THROUGH);
+                                var handle = new SerializationHandle(templateAdapter, prop, InteractionInitiatedBy.PASS_THROUGH);
+                                handle.set(valueAdapter);
                             }
                         } else {
                             // not expected; just ignore.

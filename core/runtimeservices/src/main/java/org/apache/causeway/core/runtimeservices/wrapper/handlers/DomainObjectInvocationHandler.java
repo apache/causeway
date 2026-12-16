@@ -57,6 +57,8 @@ import org.apache.causeway.core.metamodel.object.MmAssertionUtils;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.MixedInMember;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
@@ -257,97 +259,98 @@ implements WrapperInvocationHandler {
 
     private Object handleGetterMethodOnProperty(
             final WrapperInvocation wrapperInvocation,
-            final ManagedObject targetAdapter,
-            final OneToOneAssociation property) {
+            final ManagedObject mo,
+            final OneToOneAssociation prop) {
 
         zeroArgsElseThrow(wrapperInvocation.args(), "get");
 
         runValidationTask(wrapperInvocation, ()->{
-            checkVisibility(wrapperInvocation, targetAdapter, property);
+            checkVisibility(wrapperInvocation, mo, prop);
         });
 
         return runExecutionTask(wrapperInvocation, ()->{
 
             var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
-            var currentReferencedAdapter = property.get(targetAdapter, interactionInitiatedBy);
+            var currentReferencedAdapter = AssociationHandle.Unsafe.get(mo, prop, interactionInitiatedBy);
 
             var currentReferencedObj = MmUnwrapUtils.single(currentReferencedAdapter);
 
             mmc().getWrapperFactory().notifyListeners(new PropertyAccessEvent(
-                    targetAdapter.getPojo(),
-                    property.getFeatureIdentifier(),
+                    mo.getPojo(),
+                    prop.getFeatureIdentifier(),
                     currentReferencedObj));
             return currentReferencedObj;
-        }, ()->new ExceptionLogger("getter " + property.getId(), targetAdapter));
+        }, ()->new ExceptionLogger("getter " + prop.getId(), mo));
     }
 
     private Object handleSetterMethodOnProperty(
             final WrapperInvocation wrapperInvocation,
-            final ManagedObject targetAdapter,
-            final OneToOneAssociation property) {
+            final ManagedObject mo,
+            final OneToOneAssociation prop) {
 
         var singleArg = singleArgUnderlyingElseNull(wrapperInvocation.args(), "setter");
 
         runValidationTask(wrapperInvocation, ()->{
-            checkVisibility(wrapperInvocation, targetAdapter, property);
-            checkUsability(wrapperInvocation, targetAdapter, property);
+            checkVisibility(wrapperInvocation, mo, prop);
+            checkUsability(wrapperInvocation, mo, prop);
         });
 
-        var argumentAdapter = property.getObjectManager().adapt(singleArg);
+        var argumentAdapter = prop.getObjectManager().adapt(singleArg);
 
         runValidationTask(wrapperInvocation, ()->{
-            property.isAssociationValid(
-                    targetAdapter, argumentAdapter, getInteractionInitiatedBy(wrapperInvocation))
+            prop.isAssociationValid(
+                    mo, argumentAdapter, getInteractionInitiatedBy(wrapperInvocation))
                     .interactionResult()
                     .ifPresent(this::notifyListenersAndVetoIfRequired);
         });
 
         handleCommandListeners(wrapperInvocation, ()->commandRecordFactory
-                .forProperty(InteractionHead.regular(targetAdapter), property, argumentAdapter));
+                .forProperty(InteractionHead.regular(mo), prop, argumentAdapter));
 
         return runExecutionTask(wrapperInvocation, ()->{
-            property.set(targetAdapter, argumentAdapter, getInteractionInitiatedBy(wrapperInvocation));
+            var handle = new SerializationHandle(mo, prop, getInteractionInitiatedBy(wrapperInvocation));
+            handle.set(argumentAdapter);
             return null;
-        }, ()->new ExceptionLogger("setter " + property.getId(), targetAdapter));
+        }, ()->new ExceptionLogger("setter " + prop.getId(), mo));
     }
 
     private Object handleGetterMethodOnCollection(
             final WrapperInvocation wrapperInvocation,
-            final ManagedObject targetAdapter,
-            final OneToManyAssociation collection,
+            final ManagedObject mo,
+            final OneToManyAssociation coll,
             final String memberId) {
 
         zeroArgsElseThrow(wrapperInvocation.args(), "get");
 
         runValidationTask(wrapperInvocation, ()->{
-            checkVisibility(wrapperInvocation, targetAdapter, collection);
+            checkVisibility(wrapperInvocation, mo, coll);
         });
 
         return runExecutionTask(wrapperInvocation, ()->{
 
             var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
-            var currentReferencedAdapter = collection.get(targetAdapter, interactionInitiatedBy);
+            var currentReferencedAdapter = AssociationHandle.Unsafe.get(mo, coll, interactionInitiatedBy);
 
             var currentReferencedObj = MmUnwrapUtils.single(currentReferencedAdapter);
 
-            var collectionAccessEvent = new CollectionAccessEvent(currentReferencedObj, collection.getFeatureIdentifier());
+            var collectionAccessEvent = new CollectionAccessEvent(currentReferencedObj, coll.getFeatureIdentifier());
 
             if (currentReferencedObj instanceof Collection) {
                 var collectionViewObject = wrapCollection(
                         (Collection<?>) currentReferencedObj,
-                        collection);
+                        coll);
                 mmc().getWrapperFactory().notifyListeners(collectionAccessEvent);
                 return collectionViewObject;
             } else if (currentReferencedObj instanceof Map) {
                 var mapViewObject = wrapMap(
                         (Map<?, ?>) currentReferencedObj,
-                        collection);
+                        coll);
                 mmc().getWrapperFactory().notifyListeners(collectionAccessEvent);
                 return mapViewObject;
             }
 
             throw _Exceptions.illegalArgument("Collection type '%s' not supported by framework", currentReferencedObj.getClass().getName());
-        }, ()->new ExceptionLogger("getter " + collection.getId(), targetAdapter));
+        }, ()->new ExceptionLogger("getter " + coll.getId(), mo));
     }
 
     private Collection<?> wrapCollection(
@@ -465,13 +468,12 @@ implements WrapperInvocationHandler {
     private InteractionException toException(final InteractionEvent interactionEvent) {
         if (!interactionEvent.isVeto())
             throw new IllegalArgumentException("Provided interactionEvent must be a veto");
-        if (interactionEvent instanceof final ValidityEvent validityEvent)
-            return new InvalidException(validityEvent);
-        if (interactionEvent instanceof final VisibilityEvent visibilityEvent)
-            return new HiddenException(visibilityEvent);
-        if (interactionEvent instanceof final UsabilityEvent usabilityEvent)
-            return new DisabledException(usabilityEvent);
-        throw new IllegalArgumentException("Provided interactionEvent must be a VisibilityEvent, UsabilityEvent or a ValidityEvent");
+        return switch (interactionEvent) {
+            case ValidityEvent validityEvent -> new InvalidException(validityEvent);
+            case VisibilityEvent visibilityEvent -> new HiddenException(visibilityEvent);
+            case UsabilityEvent usabilityEvent -> new DisabledException(usabilityEvent);
+            case null, default -> throw new IllegalArgumentException("Provided interactionEvent must be a VisibilityEvent, UsabilityEvent or a ValidityEvent");
+        };
     }
 
     // -- HELPER

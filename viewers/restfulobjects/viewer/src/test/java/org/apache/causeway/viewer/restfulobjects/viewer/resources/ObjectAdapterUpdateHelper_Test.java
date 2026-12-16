@@ -39,7 +39,7 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.metamodel.specloader.SpecificationLoader;
@@ -103,7 +103,7 @@ class ObjectAdapterUpdateHelper_Test {
         final boolean allOk = helper.copyOverProperties(membersMap());
 
         // a hidden property must be silently ignored (never applied)
-        verify(property, never()).set((PropertyHandle)any(), any());
+        verify(property, never()).set((Capability)any(), any());
         assertTrue(allOk, "a hidden property being provided should be silently ignored, not flagged as an error");
     }
 
@@ -117,7 +117,7 @@ class ObjectAdapterUpdateHelper_Test {
         final boolean allOk = helper.copyOverProperties(membersMap());
 
         // a disabled property must be rejected (never applied)
-        verify(property, never()).set((PropertyHandle)any(), any());
+        verify(property, never()).set((Capability)any(), any());
         assertFalse(allOk, "a disabled property being provided should be rejected");
     }
 
@@ -132,7 +132,7 @@ class ObjectAdapterUpdateHelper_Test {
 
         // control: a normal (visible and enabled) property is applied
         //verify(property).set(any(), any(), any());
-        verify(property).set((PropertyHandle)any(), any());
+        verify(property).set((Capability)any(), any());
         assertTrue(allOk);
     }
 

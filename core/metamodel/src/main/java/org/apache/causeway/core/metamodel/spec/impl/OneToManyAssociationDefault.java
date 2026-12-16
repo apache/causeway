@@ -40,8 +40,8 @@ import org.apache.causeway.core.metamodel.interactions.vis.CollectionVisibilityC
 import org.apache.causeway.core.metamodel.interactions.vis.VisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.CollectionHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.SerializationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.util.Facets;
 
@@ -103,14 +103,7 @@ implements OneToManyAssociation {
     // -- get, isEmpty, add, clear
 
     @Override
-    public ManagedObject get(
-            final ManagedObject mo,
-            final InteractionInitiatedBy initiatedBy) {
-        return get(new CollectionHandle(mo, this, initiatedBy, Where.NOT_SPECIFIED /*not used for get*/));
-    }
-
-    @Override
-    public ManagedObject get(final AssociationHandle capability) {
+    public ManagedObject get(final Capability capability) {
         Objects.requireNonNull(capability, () -> "missing capability to grant access");
         var accessor = lookupFacet(PropertyOrCollectionAccessorFacet.class).orElseThrow();
         var collection = accessor.getAssociationValueAsPojo(capability.mo(), capability.initiatedBy());
@@ -126,7 +119,7 @@ implements OneToManyAssociation {
             final InteractionInitiatedBy interactionInitiatedBy) {
         // REVIEW should we be able to determine if a collection is empty
         // without loading it?
-        final ManagedObject collection = get(ownerAdapter, interactionInitiatedBy);
+        final ManagedObject collection = new SerializationHandle(ownerAdapter, this, interactionInitiatedBy).get();
         return CollectionFacet.elementCount(collection) == 0;
     }
 
