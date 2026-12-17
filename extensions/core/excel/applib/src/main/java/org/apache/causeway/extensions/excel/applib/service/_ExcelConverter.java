@@ -57,7 +57,7 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.objectmanager.ObjectManager;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -455,7 +455,7 @@ class _ExcelConverter {
                                     templateAdapter = this.objectManager.adapt(imported);
                                 }
                                 final ManagedObject valueAdapter = this.objectManager.adapt(value);
-                                AssociationHandle.Unsafe.set(templateAdapter, prop, InteractionInitiatedBy.PASS_THROUGH, valueAdapter);
+                                MemberHandle.Unsafe.set(templateAdapter, prop, InteractionInitiatedBy.PASS_THROUGH, valueAdapter);
                             }
                         } else {
                             // not expected; just ignore.

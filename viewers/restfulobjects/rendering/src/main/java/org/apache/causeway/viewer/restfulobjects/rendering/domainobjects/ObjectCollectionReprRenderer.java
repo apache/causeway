@@ -25,7 +25,7 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.facets.collections.CollectionFacet;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.util.Facets;
 import org.apache.causeway.viewer.restfulobjects.applib.JsonRepresentation;
@@ -88,7 +88,7 @@ extends AbstractObjectMemberReprRenderer<OneToManyAssociation> {
 
     private void addValue(final LinkFollowSpecs linkFollower) {
         var valueAdapter =
-                AssociationHandle.Unsafe.get(objectAdapter, objectMember, getInteractionInitiatedBy());
+                MemberHandle.Unsafe.get(objectAdapter, objectMember, getInteractionInitiatedBy());
         if (valueAdapter == null)
 			return;
 

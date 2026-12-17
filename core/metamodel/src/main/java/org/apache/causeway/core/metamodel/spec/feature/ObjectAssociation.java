@@ -31,7 +31,7 @@ import org.apache.causeway.core.metamodel.facets.WhereValueFacet;
 import org.apache.causeway.core.metamodel.facets.all.hide.HiddenFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.Capability;
 import org.apache.causeway.core.metamodel.util.Facets;
 
 /**

@@ -23,7 +23,7 @@ import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.propcoll.memserexcl.SnapshotExcludeFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.Capability;
 
 /**
  * Provides reflective access to a field on a domain object that is used to

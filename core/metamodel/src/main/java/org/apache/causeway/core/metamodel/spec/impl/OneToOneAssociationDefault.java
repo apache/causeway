@@ -54,8 +54,8 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 import lombok.Getter;
@@ -169,7 +169,7 @@ implements OneToOneAssociation, Serializable {
 
     @Override
     public boolean isEmpty(final ManagedObject ownerAdapter, final InteractionInitiatedBy interactionInitiatedBy) {
-        final ManagedObject referencedObject = AssociationHandle.Unsafe.get(ownerAdapter, this, interactionInitiatedBy);
+        final ManagedObject referencedObject = MemberHandle.Unsafe.get(ownerAdapter, this, interactionInitiatedBy);
         return ManagedObjects.isNullOrUnspecifiedOrEmpty(referencedObject);
     }
 

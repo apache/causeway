@@ -18,8 +18,7 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.rich.query;
 
- import java.util.Collections;
-import java.util.List;
+ import java.util.List;
 import java.util.stream.Collectors;
 
 import graphql.schema.DataFetchingEnvironment;
@@ -32,13 +31,11 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
- import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
- import org.apache.causeway.viewer.graphql.model.context.Context;
-import org.apache.causeway.viewer.graphql.model.domain.Environment;
+import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
+import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
+import org.apache.causeway.viewer.graphql.model.domain.Environment;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.ActionParamInteractor;
-import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
- import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 import org.apache.causeway.viewer.graphql.model.types.TypeMapper;
 
 import lombok.extern.slf4j.Slf4j;
@@ -68,35 +65,25 @@ import lombok.extern.slf4j.Slf4j;
      }
 
      @Override
-     protected List<Object> fetchData(final DataFetchingEnvironment dataFetchingEnvironment) {
-
-         var sourcePojo = BookmarkedPojo.sourceFrom(dataFetchingEnvironment);
-         var objectSpecification = context.specificationLoader.loadSpecification(sourcePojo.getClass());
-         if (objectSpecification == null) {
-             return Collections.emptyList();
-         }
-
-         var objectAction = actionParamInteractor.getObjectMember();
-         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
-
+     protected List<Object> fetchData(final DataFetchingEnvironment environment) {
+         final var act = actionParamInteractor.getObjectMember();
          // enforce action-level visibility (CWE-863): the choices of a hidden action's parameter
          // must not be readable; mirrors the check in RichActionInvokeResult.
-         var visibleConsent = objectAction.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-         if (visibleConsent.isVetoed()) {
-             throw new HiddenException(objectAction.getFeatureIdentifier());
-         }
+         return RichMemberAccess.lookupVisibleSource(environment, act, context)
+                 .map(actHandle->{
+                     final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
+                     var objectActionParameter = act.getParameterById(objectFeature.asciiId());
+                     var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
 
-         final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
-         var objectActionParameter = objectAction.getParameterById(objectFeature.asciiId());
-         var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(new Environment.For(dataFetchingEnvironment), objectAction, context.bookmarkService);
+                     var managedAction = ManagedAction.of(actHandle.mo(), act, Where.ANYWHERE);
+                     var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
+                     var choices = objectActionParameter.getChoices(pendingArgs, InteractionInitiatedBy.USER);
 
-         var managedAction = ManagedAction.of(managedObject, objectAction, Where.ANYWHERE);
-         var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
-         var choices = objectActionParameter.getChoices(pendingArgs, InteractionInitiatedBy.USER);
-
-         return choices.stream()
-                    .map(ManagedObject::getPojo)
-                    .collect(Collectors.toList());
+                     return choices.stream()
+                                .map(ManagedObject::getPojo)
+                                .collect(Collectors.toList());
+                 })
+                 .orElseGet(List::of);
      }
 
  }

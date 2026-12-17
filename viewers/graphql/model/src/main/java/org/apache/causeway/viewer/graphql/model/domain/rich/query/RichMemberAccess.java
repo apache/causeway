@@ -24,9 +24,10 @@ import graphql.schema.DataFetchingEnvironment;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.CollectionHandle;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
-import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.ActionHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.CollectionHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
+import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
@@ -54,7 +55,7 @@ class RichMemberAccess {
             final OneToOneAssociation prop,
             final Context context) {
 
-        return lookupSource(environment, prop, context)
+        return lookupSource(environment, context)
                 .map(mo->new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE))
                 .filter(propHandle->{
                     if (propHandle.visibility().isVetoed())
@@ -68,7 +69,7 @@ class RichMemberAccess {
             final OneToManyAssociation coll,
             final Context context) {
 
-        return lookupSource(environment, coll, context)
+        return lookupSource(environment, context)
                 .map(mo->new CollectionHandle(mo, coll, InteractionInitiatedBy.USER, Where.ANYWHERE))
                 .filter(collHandle->{
                     if (collHandle.visibility().isVetoed())
@@ -77,11 +78,24 @@ class RichMemberAccess {
                 });
     }
 
+    Optional<ActionHandle> lookupVisibleSource(
+            final DataFetchingEnvironment environment,
+            final ObjectAction act,
+            final Context context) {
+
+        return lookupSource(environment, context)
+                .map(mo->new ActionHandle(mo, act, InteractionInitiatedBy.USER, Where.ANYWHERE))
+                .filter(actHandle->{
+                    if (actHandle.visibility().isVetoed())
+                        throw new HiddenException(act.getFeatureIdentifier());
+                    return true;
+                });
+    }
+
     // -- HELPER
 
     private Optional<ManagedObject> lookupSource(
             final DataFetchingEnvironment environment,
-            final ObjectAssociation association,
             final Context context) {
 
         var sourcePojo = BookmarkedPojo.sourceFrom(environment);

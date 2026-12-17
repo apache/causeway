@@ -47,7 +47,7 @@ import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 record _CellMarshaller(
@@ -60,7 +60,7 @@ record _CellMarshaller(
             final OneToOneAssociation prop,
             final Cell cell) {
 
-                final ManagedObject propertyAdapter = AssociationHandle.Unsafe.get(mo, prop, null);
+                final ManagedObject propertyAdapter = MemberHandle.Unsafe.get(mo, prop, null);
 
         // null
         if (propertyAdapter == null) {
@@ -95,7 +95,7 @@ record _CellMarshaller(
             final OneToOneAssociation prop,
             final Cell cell) {
 
-                final ManagedObject propertyAdapter = AssociationHandle.Unsafe.get(mo, prop, null);
+                final ManagedObject propertyAdapter = MemberHandle.Unsafe.get(mo, prop, null);
 
         // null
         if (propertyAdapter == null) {

@@ -20,7 +20,7 @@ package org.apache.causeway.core.metamodel.spec.feature;
 
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.Capability;
 
 /**
  * Only (permitted) type, that implements (sealed) {@link Capability}.

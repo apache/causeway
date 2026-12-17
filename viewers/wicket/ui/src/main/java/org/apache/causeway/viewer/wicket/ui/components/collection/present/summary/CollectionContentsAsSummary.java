@@ -35,7 +35,7 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -136,7 +136,7 @@ implements CollectionCountProvider {
             int nonNullCount = 0;
             for (var mo : mos) {
                 titles.add(mo.getTitle());
-                final ManagedObject valueAdapter = AssociationHandle.Unsafe.get(mo, numberAssociation, InteractionInitiatedBy.USER);
+                final ManagedObject valueAdapter = MemberHandle.Unsafe.get(mo, numberAssociation, InteractionInitiatedBy.USER);
                 if (valueAdapter == null) {
                     values.add(null);
                     continue;

@@ -39,8 +39,8 @@ import org.apache.causeway.core.metamodel.interactions.vis.CollectionVisibilityC
 import org.apache.causeway.core.metamodel.interactions.vis.VisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.util.Facets;
 
@@ -118,7 +118,7 @@ implements OneToManyAssociation {
             final InteractionInitiatedBy interactionInitiatedBy) {
         // REVIEW should we be able to determine if a collection is empty
         // without loading it?
-        final ManagedObject collection = AssociationHandle.Unsafe.get(ownerAdapter, this, interactionInitiatedBy);
+        final ManagedObject collection = MemberHandle.Unsafe.get(ownerAdapter, this, interactionInitiatedBy);
         return CollectionFacet.elementCount(collection) == 0;
     }
 

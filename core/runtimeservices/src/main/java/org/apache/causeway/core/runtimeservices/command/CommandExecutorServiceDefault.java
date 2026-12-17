@@ -72,7 +72,7 @@ import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.services.publishing.CommandPublisher;
 import org.apache.causeway.core.metamodel.services.schema.SchemaValueMarshaller;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -263,7 +263,7 @@ public record CommandExecutorServiceDefault(
                     mo,
                     newValue);
 
-            AssociationHandle.Unsafe.set(mo, prop, InteractionInitiatedBy.FRAMEWORK, newValue);
+            MemberHandle.Unsafe.set(mo, prop, InteractionInitiatedBy.FRAMEWORK, newValue);
             // there is no return value for property modifications.
         }
 

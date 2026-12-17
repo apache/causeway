@@ -57,9 +57,10 @@ public abstract class RichAssociationGet<T extends ObjectAssociation> extends El
         var assoc = memberInteractor.getObjectMember();
         return assoc.getSpecialization()
             .fold(
-                    prop->RichMemberAccess.lookupVisibleSource(environment, prop, context),
-                    coll->RichMemberAccess.lookupVisibleSource(environment, coll, context))
-            .flatMap(handle->handle.get(veto->{/*unexpected code reach*/}))
+                    prop->RichMemberAccess.lookupVisibleSource(environment, prop, context)
+                        .flatMap(handle->handle.get(veto->{/*unexpected code reach*/})),
+                    coll->RichMemberAccess.lookupVisibleSource(environment, coll, context)
+                        .flatMap(handle->handle.get(veto->{/*unexpected code reach*/})))
             .map(ManagedObject::getPojo)
             .orElse(null);
     }

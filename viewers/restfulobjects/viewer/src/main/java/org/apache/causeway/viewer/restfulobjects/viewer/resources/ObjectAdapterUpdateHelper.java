@@ -20,7 +20,7 @@ package org.apache.causeway.viewer.restfulobjects.viewer.resources;
 
 import org.apache.causeway.commons.internal.base._Strings;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.restfulobjects.applib.JsonRepresentation;

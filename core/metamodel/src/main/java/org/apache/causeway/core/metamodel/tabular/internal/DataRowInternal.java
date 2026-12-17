@@ -30,7 +30,7 @@ import org.apache.causeway.commons.internal.binding._Bindables.BooleanBindable;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.tabular.DataColumn;
 import org.apache.causeway.core.metamodel.tabular.DataRow;
@@ -72,11 +72,11 @@ record DataRowInternal(
                 property-> Can.of(
                         // similar to ManagedProperty#reassessPropertyValue
                         property.isVisible(rowElement(), interactionInitiatedBy, Where.ALL_TABLES).isAllowed()
-                                ? AssociationHandle.Unsafe.get(rowElement(), property, interactionInitiatedBy)
+                                ? MemberHandle.Unsafe.get(rowElement(), property, interactionInitiatedBy)
                                 : ManagedObject.empty(property.getElementType())),
                 collection-> ManagedObjects.unpack(
                         collection.isVisible(rowElement(), interactionInitiatedBy, Where.ALL_TABLES).isAllowed()
-                                ? AssociationHandle.Unsafe.get(rowElement(), collection, interactionInitiatedBy)
+                                ? MemberHandle.Unsafe.get(rowElement(), collection, interactionInitiatedBy)
                                 : null
                 ));
     }

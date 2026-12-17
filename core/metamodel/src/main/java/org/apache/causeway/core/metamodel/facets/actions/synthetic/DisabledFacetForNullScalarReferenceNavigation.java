@@ -25,7 +25,7 @@ import org.apache.causeway.core.metamodel.consent.Consent.VetoReason;
 import org.apache.causeway.core.metamodel.facets.members.disabled.DisabledFacetAbstract;
 import org.apache.causeway.core.metamodel.interactions.use.UsabilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 import lombok.NonNull;
@@ -54,7 +54,7 @@ public class DisabledFacetForNullScalarReferenceNavigation
         if (ManagedObjects.isNullOrUnspecifiedOrEmpty(target)) {
             return Optional.empty();
         }
-        val referencedObject = AssociationHandle.Unsafe.get(target, reference, ic.initiatedBy());
+        val referencedObject = MemberHandle.Unsafe.get(target, reference, ic.initiatedBy());
         return isNullReference(referencedObject)
                 ? Optional.of(VetoReason.explicit(REASON))
                 : Optional.empty();

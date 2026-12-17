@@ -32,8 +32,6 @@ import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
 import org.apache.causeway.viewer.graphql.model.domain.TypeNames;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.ActionParamInteractor;
-import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
-import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 import org.apache.causeway.viewer.graphql.model.types.TypeMapper;
 
 final class RichActionParamsParamAutoCompleteWindow extends RichAutoCompleteWindow {
@@ -62,29 +60,22 @@ final class RichActionParamsParamAutoCompleteWindow extends RichAutoCompleteWind
 
     @Override
     protected List<Object> autocompleteItems(final DataFetchingEnvironment environment) {
-        var sourcePojo = BookmarkedPojo.sourceFrom(environment);
-        var objectSpecification = context.specificationLoader.loadSpecification(sourcePojo.getClass());
-        if (objectSpecification == null) {
-            return List.of();
-        }
-
-        var objectAction = actionParamInteractor.getObjectMember();
-        var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
+        final var act = actionParamInteractor.getObjectMember();
         // enforce action-level visibility (CWE-863): the autoCompleteWindow of a hidden action's parameter
         // must not be readable; mirrors the check in RichActionInvokeResult.
-        var visibleConsent = objectAction.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (visibleConsent.isVetoed()) {
-            throw new HiddenException(objectAction.getFeatureIdentifier());
-        }
-        final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
-        var objectActionParameter = objectAction.getParameterById(objectFeature.asciiId());
-        var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(
-                new Environment.For(environment), objectAction, context.bookmarkService);
-        var managedAction = ManagedAction.of(managedObject, objectAction, Where.ANYWHERE);
-        var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
-        var search = environment.<String>getArgument(SEARCH_ARGUMENT);
-        return objectActionParameter.getAutoComplete(pendingArgs, search, InteractionInitiatedBy.USER).stream()
-                .map(ManagedObject::getPojo)
-                .toList();
+        return RichMemberAccess.lookupVisibleSource(environment, act, context)
+            .map(actHandle->{
+                final ObjectFeature paramFeature = actionParamInteractor.getObjectActionParameter();
+                var param = act.getParameterById(paramFeature.asciiId());
+                var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(
+                        new Environment.For(environment), act, context.bookmarkService);
+                var managedAction = ManagedAction.of(actHandle.mo(), act, Where.ANYWHERE);
+                var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
+                var search = environment.<String>getArgument(SEARCH_ARGUMENT);
+                return param.getAutoComplete(pendingArgs, search, InteractionInitiatedBy.USER).stream()
+                        .map(ManagedObject::getPojo)
+                        .toList();
+            })
+            .orElseGet(List::of);
     }
 }
