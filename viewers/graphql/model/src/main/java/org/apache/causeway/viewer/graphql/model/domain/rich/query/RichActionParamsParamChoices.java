@@ -68,7 +68,7 @@ import lombok.extern.slf4j.Slf4j;
                  final var param = actionParamInteractor.getObjectActionParameter();
                  var argumentManagedObjects = actionParamInteractor
                          .argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
-                 return actHandle.getChoices(argumentManagedObjects, param, actHandle.initiatedBy(), veto->{/*unexpected*/})
+                 return actHandle.getChoices(param, argumentManagedObjects, veto->{/*unexpected*/})
                      .stream()
                      .map(ManagedObject::getPojo)
                      .toList();

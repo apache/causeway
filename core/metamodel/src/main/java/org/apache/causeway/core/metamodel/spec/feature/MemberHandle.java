@@ -303,7 +303,7 @@ permits PropertyHandle, CollectionHandle, ActionHandle{
 
         public Optional<ManagedObject> getDefault(
                 final ObjectActionParameter param,
-                final Can<ManagedObject> initialParamValues,
+                final Can<ManagedObject> pendingArgs,
                 final Consumer<Veto> onVeto) {
 
             if (visibility().isVetoed()) {
@@ -312,14 +312,13 @@ permits PropertyHandle, CollectionHandle, ActionHandle{
             }
 
             var capability = new CapabilityRecord(mo, initiatedBy);
-            return parameterNegotiationModel(initialParamValues)
+            return parameterNegotiationModel(pendingArgs)
                     .map(neg->param.getDefault(capability, neg));
         }
 
         public Can<ManagedObject> getChoices(
-                final Can<ManagedObject> pendingArgs,
                 final ObjectActionParameter param,
-                final InteractionInitiatedBy initiatedBy,
+                final Can<ManagedObject> pendingArgs,
                 final Consumer<Veto> onVeto) {
 
             if (visibility().isVetoed()) {
@@ -334,9 +333,8 @@ permits PropertyHandle, CollectionHandle, ActionHandle{
         }
 
         public Can<ManagedObject> getAutoComplete(
-                final Can<ManagedObject> pendingArgs,
                 final ObjectActionParameter param,
-                final InteractionInitiatedBy initiatedBy,
+                final Can<ManagedObject> pendingArgs,
                 final String searchArg,
                 final Consumer<Veto> onVeto) {
 
@@ -352,9 +350,9 @@ permits PropertyHandle, CollectionHandle, ActionHandle{
         }
 
         private Optional<ParameterNegotiationModel> parameterNegotiationModel(
-                final Can<ManagedObject> initialParamValues) {
+                final Can<ManagedObject> pendingArgs) {
             return Optional.of(ParameterNegotiationModel.of(
-                    ManagedAction.of(mo, act, where), initialParamValues));
+                    ManagedAction.of(mo, act, where), pendingArgs));
         }
     }
 
