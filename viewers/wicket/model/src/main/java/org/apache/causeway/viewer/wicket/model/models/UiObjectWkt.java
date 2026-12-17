@@ -39,7 +39,7 @@ import org.apache.causeway.core.metamodel.commons.ViewOrEditMode;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.commons.model.hints.RenderingHint;
@@ -250,7 +250,7 @@ implements
 
         return candidateAdapter.objSpec()
             .streamProperties(MixedIn.EXCLUDED)
-            .map(prop->AssociationHandle.Unsafe.get(candidateAdapter, prop, InteractionInitiatedBy.PASS_THROUGH))
+            .map(prop->MemberHandle.Unsafe.get(candidateAdapter, prop, InteractionInitiatedBy.PASS_THROUGH))
             .map(value->
                 ManagedObjects.bookmark(value)
                 .orElse(null)

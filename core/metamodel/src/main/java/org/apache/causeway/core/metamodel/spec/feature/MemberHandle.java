@@ -30,16 +30,17 @@ import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.Consent.Veto;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.CollectionHandle;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.ActionHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.CollectionHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
 
 /**
  * Permission-gated handle for accessing a property or collection (ObjectAssociation).
  *
  * @since 4.0 {index}
  */
-public sealed interface AssociationHandle
-permits PropertyHandle, CollectionHandle{
+public sealed interface MemberHandle
+permits PropertyHandle, CollectionHandle, ActionHandle{
 
     /**
      * Supports capability-gated member access.
@@ -56,14 +57,6 @@ permits PropertyHandle, CollectionHandle{
      * The visibility consent for this property or collection.
      */
     Consent visibility();
-
-    /**
-     * Gets the property value or collection contents, if visible.
-     *
-     * @param onVeto callback invoked if access is denied
-     * @return Optional containing the property value or collection contents, or empty if hidden
-     */
-    Optional<ManagedObject> get(Consumer<Veto> onVeto);
 
     /**
      * Who is initiating the access (USER, FRAMEWORK, PASS_THROUGH)
@@ -97,7 +90,7 @@ permits PropertyHandle, CollectionHandle{
             OneToManyAssociation coll,
             InteractionInitiatedBy initiatedBy,
             Where where,
-            _Lazy<Consent> visibilityLazy) implements AssociationHandle {
+            _Lazy<Consent> visibilityLazy) implements MemberHandle {
 
         public CollectionHandle(
             final ManagedObject mo,
@@ -115,7 +108,12 @@ permits PropertyHandle, CollectionHandle{
             return visibilityLazy.get();
         }
 
-        @Override
+        /**
+         * Gets the current collection contents, if visible.
+         *
+         * @param onVeto callback invoked if access is denied
+         * @return Optional containing collection contents, or empty if hidden
+         */
         public Optional<ManagedObject> get(final Consumer<Veto> onVeto) {
 
             if(visibility().isVetoed()) {
@@ -125,7 +123,6 @@ permits PropertyHandle, CollectionHandle{
 
             return Optional.ofNullable(coll.get(new CapabilityRecord(mo, initiatedBy)));
         }
-
     }
 
     /**
@@ -154,7 +151,7 @@ permits PropertyHandle, CollectionHandle{
             InteractionInitiatedBy initiatedBy,
             Where where,
             _Lazy<Consent> visibilityLazy,
-            _Lazy<Consent> usabilityLazy) implements AssociationHandle {
+            _Lazy<Consent> usabilityLazy) implements MemberHandle {
 
         public PropertyHandle(
             final ManagedObject mo,
@@ -196,12 +193,11 @@ permits PropertyHandle, CollectionHandle{
         }
 
         /**
-         * Gets the current value, if visible.
+         * Gets the current property value, if visible.
          *
          * @param onVeto callback invoked if access is denied
          * @return Optional containing the value, or empty if hidden
          */
-        @Override
         public Optional<ManagedObject> get(final Consumer<Veto> onVeto) {
 
             if(visibility().isVetoed()) {
@@ -275,8 +271,35 @@ permits PropertyHandle, CollectionHandle{
 
             return prop.getAutoComplete(new CapabilityRecord(mo, initiatedBy), searchArg);
         }
-
     }
+
+    record ActionHandle(
+            ManagedObject mo,
+            ObjectAction act,
+            InteractionInitiatedBy initiatedBy,
+            Where where,
+            _Lazy<Consent> visibilityLazy) implements MemberHandle {
+
+        public ActionHandle(
+                final ManagedObject mo,
+                final ObjectAction act,
+                final InteractionInitiatedBy initiatedBy,
+                final Where where){
+                this(mo, act, initiatedBy, where,
+                        _Lazy.threadSafe(()->initiatedBy.isPassThrough()
+                                ? Consent.Allow.DEFAULT
+                                : act.isVisible(mo, initiatedBy, where)));
+            }
+
+        /**
+         * The visibility consent for this action. (result memoized)
+         */
+        @Override
+        public Consent visibility() {
+            return visibilityLazy.get();
+        }
+    }
+
 
     /**
      * Bypasses visibility, usability and validity checks.

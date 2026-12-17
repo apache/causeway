@@ -39,7 +39,7 @@ import static graphql.schema.GraphQLObjectType.newObject;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
 import org.apache.causeway.core.metamodel.object.MmSortUtils;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.tabular.DataColumn;
 import org.apache.causeway.core.metamodel.tabular.DataTableInteractive;
@@ -121,7 +121,7 @@ public class RichCollectionWindow extends Element {
 
         var association = memberInteractor.getObjectMember();
         var managedObject = RichMemberAccess.lookupVisibleSource(environment, association, context)
-                .map(AssociationHandle::mo)
+                .map(MemberHandle::mo)
                 .orElse(null);
         if (managedObject == null)
             return null;

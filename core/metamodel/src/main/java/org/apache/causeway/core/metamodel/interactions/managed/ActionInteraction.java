@@ -32,7 +32,7 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.object.value.ValueFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
@@ -110,7 +110,7 @@ implements MemberInteraction<ManagedAction, ActionInteraction> {
                 // (maybe improve programming model so this cannot happen)
                 && propertyOwner.objSpec().getAction(memberId, MixedIn.INCLUDED).isEmpty()) {
 
-            var compositeValueNullable = AssociationHandle.Unsafe.get(propertyOwner, prop, InteractionInitiatedBy.USER);
+            var compositeValueNullable = MemberHandle.Unsafe.get(propertyOwner, prop, InteractionInitiatedBy.USER);
             var compositeValue =
                     ManagedObjects.nullOrEmptyToDefault(elementType, compositeValueNullable, ()->
                         valueFacet.selectDefaultsProviderForAttribute(prop)

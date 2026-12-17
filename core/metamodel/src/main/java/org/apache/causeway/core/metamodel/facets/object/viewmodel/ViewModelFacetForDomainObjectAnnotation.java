@@ -32,7 +32,7 @@ import org.apache.causeway.core.metamodel.facetapi.FacetHolder;
 import org.apache.causeway.core.metamodel.facets.properties.update.modify.PropertySetterFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.metamodel.util.hmac.Memento;
@@ -121,7 +121,7 @@ extends SecureViewModelFacet {
                     ? objectManager.adapt(propertyPojo)
                     : ManagedObject.empty(propertySpec);
 
-            AssociationHandle.Unsafe.set(viewmodel, property, InteractionInitiatedBy.PASS_THROUGH, propertyValue);
+            MemberHandle.Unsafe.set(viewmodel, property, InteractionInitiatedBy.PASS_THROUGH, propertyValue);
         });
 
         return viewmodel.getPojo();
@@ -138,7 +138,7 @@ extends SecureViewModelFacet {
         .forEach(property->{
 
             final ManagedObject propertyValue =
-                    AssociationHandle.Unsafe.get(viewModel, property, InteractionInitiatedBy.PASS_THROUGH);
+                    MemberHandle.Unsafe.get(viewModel, property, InteractionInitiatedBy.PASS_THROUGH);
 
             if(propertyValue != null
                     && propertyValue.getPojo()!=null) {

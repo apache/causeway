@@ -27,7 +27,7 @@ import org.apache.causeway.core.metamodel.facets.actions.action.invocation.Actio
 import org.apache.causeway.core.metamodel.interactions.InteractionHead;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
@@ -68,7 +68,7 @@ public class ActionInvocationFacetForScalarReferenceNavigation
             final InteractionHead head,
             final Can<ManagedObject> argumentAdapters,
             final InteractionInitiatedBy interactionInitiatedBy) {
-        var referencedObject = AssociationHandle.Unsafe.get(head.target(), reference, interactionInitiatedBy);
+        var referencedObject = MemberHandle.Unsafe.get(head.target(), reference, interactionInitiatedBy);
         if (DisabledFacetForNullScalarReferenceNavigation.isNullReference(referencedObject)) {
             throw new RecoverableException(DisabledFacetForNullScalarReferenceNavigation.REASON);
         }

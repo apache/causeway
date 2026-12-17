@@ -38,7 +38,7 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmAssertionUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 
 import lombok.Getter;
 
@@ -67,7 +67,7 @@ public class PropertyNegotiationModel implements ManagedValue {
         var currentValue = managedProperty.getPropertyValue();
         var defaultValue = ManagedObjects.isNullOrUnspecifiedOrEmpty(currentValue)
             ? propMeta.isMandatory()
-                    ? ManagedObjects.nullToEmpty(getElementType(), AssociationHandle.Unsafe.getDefault(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
+                    ? ManagedObjects.nullToEmpty(getElementType(), MemberHandle.Unsafe.getDefault(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
                     : ManagedObjects.nullToEmpty(getElementType(), currentValue)
             : currentValue;
 
@@ -81,14 +81,14 @@ public class PropertyNegotiationModel implements ManagedValue {
         // has either autoComplete, choices, or none
         choices = propMeta.hasAutoComplete()
         ? _Observables.lazy(()->
-            AssociationHandle.Unsafe.getAutoComplete(
+            MemberHandle.Unsafe.getAutoComplete(
                     managedProperty.getOwner(),
                     propMeta,
                     getSearchArgument().getValue(),
                     InteractionInitiatedBy.USER))
         : propMeta.hasChoices()
             ? _Observables.lazy(()->
-                AssociationHandle.Unsafe.getChoices(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
+                MemberHandle.Unsafe.getChoices(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
             : _Observables.lazy(Can::empty);
 
         // if has autoComplete, then activate the search argument
