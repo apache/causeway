@@ -22,8 +22,6 @@ import java.util.List;
 
 import graphql.schema.DataFetchingEnvironment;
 
-import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -67,12 +65,12 @@ final class RichActionParamsParamAutoCompleteWindow extends RichAutoCompleteWind
             .map(actHandle->{
                 final ObjectFeature paramFeature = actionParamInteractor.getObjectActionParameter();
                 var param = act.getParameterById(paramFeature.asciiId());
-                var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(
-                        new Environment.For(environment), act, context.bookmarkService);
-                var managedAction = ManagedAction.of(actHandle.mo(), act, Where.ANYWHERE);
+                var argumentManagedObjects = actionParamInteractor
+                        .argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
+                var managedAction = ManagedAction.of(actHandle.mo(), act, actHandle.where());
                 var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
                 var search = environment.<String>getArgument(SEARCH_ARGUMENT);
-                return param.getAutoComplete(pendingArgs, search, InteractionInitiatedBy.USER).stream()
+                return param.getAutoComplete(pendingArgs, search, actHandle.initiatedBy()).stream()
                         .map(ManagedObject::getPojo)
                         .toList();
             })
