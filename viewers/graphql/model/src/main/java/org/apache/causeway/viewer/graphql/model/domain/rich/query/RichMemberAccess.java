@@ -24,7 +24,6 @@ import graphql.schema.DataFetchingEnvironment;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.CollectionHandle;
 import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
@@ -50,7 +49,37 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 class RichMemberAccess {
 
-    Optional<AssociationHandle> lookupVisibleSource(
+    Optional<PropertyHandle> lookupVisibleSource(
+            final DataFetchingEnvironment environment,
+            final OneToOneAssociation prop,
+            final Context context) {
+
+        return lookupSource(environment, prop, context)
+                .map(mo->new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE))
+                .filter(propHandle->{
+                    if (propHandle.visibility().isVetoed())
+                        throw new HiddenException(prop.getFeatureIdentifier());
+                    return true;
+                });
+    }
+
+    Optional<CollectionHandle> lookupVisibleSource(
+            final DataFetchingEnvironment environment,
+            final OneToManyAssociation coll,
+            final Context context) {
+
+        return lookupSource(environment, coll, context)
+                .map(mo->new CollectionHandle(mo, coll, InteractionInitiatedBy.USER, Where.ANYWHERE))
+                .filter(collHandle->{
+                    if (collHandle.visibility().isVetoed())
+                        throw new HiddenException(coll.getFeatureIdentifier());
+                    return true;
+                });
+    }
+
+    // -- HELPER
+
+    private Optional<ManagedObject> lookupSource(
             final DataFetchingEnvironment environment,
             final ObjectAssociation association,
             final Context context) {
@@ -61,16 +90,6 @@ class RichMemberAccess {
             return Optional.empty();
 
         var mo = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
-        var associationHandle = switch (association) {
-            case OneToOneAssociation prop -> new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
-            case OneToManyAssociation prop -> new CollectionHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
-            default ->throw new IllegalArgumentException("Unexpected value: " + association);
-        };
-
-        var visibleConsent = associationHandle.visibility();
-        if (visibleConsent.isVetoed())
-            throw new HiddenException(association.getFeatureIdentifier());
-        return Optional.of(associationHandle);
+        return Optional.of(mo);
     }
-
 }

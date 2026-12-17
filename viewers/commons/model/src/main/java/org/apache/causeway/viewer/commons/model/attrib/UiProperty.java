@@ -26,6 +26,7 @@ import org.apache.causeway.core.metamodel.interactions.managed.InteractionVeto;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedProperty;
 import org.apache.causeway.core.metamodel.interactions.managed.PropertyNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 
 /**
@@ -79,17 +80,17 @@ public interface UiProperty extends UiAttribute {
 
     @Override
     default ManagedObject getDefault() {
-        return getMetaModel().getDefault(getOwner());
+        return AssociationHandle.Unsafe.getDefault(getOwner(), getMetaModel());
     }
 
     @Override
     default Can<ManagedObject> getChoices() {
-        return getMetaModel().getChoices(getOwner(), InteractionInitiatedBy.USER);
+        return AssociationHandle.Unsafe.getChoices(getOwner(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override
     default Can<ManagedObject> getAutoComplete(final String searchArg) {
-        return getMetaModel().getAutoComplete(getOwner(), searchArg, InteractionInitiatedBy.USER);
+        return AssociationHandle.Unsafe.getAutoComplete(getOwner(), getMetaModel(), searchArg, InteractionInitiatedBy.USER);
     }
 
     @Override

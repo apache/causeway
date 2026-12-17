@@ -24,7 +24,6 @@ import org.apache.causeway.applib.Identifier;
 import org.apache.causeway.applib.annotation.Collection;
 import org.apache.causeway.applib.annotation.CollectionLayout;
 import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
 import org.apache.causeway.commons.internal.reflection._GenericResolver.ResolvedType;
 import org.apache.causeway.core.metamodel.commons.ToString;
@@ -40,8 +39,8 @@ import org.apache.causeway.core.metamodel.interactions.vis.CollectionVisibilityC
 import org.apache.causeway.core.metamodel.interactions.vis.VisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
 import org.apache.causeway.core.metamodel.util.Facets;
 
@@ -121,49 +120,6 @@ implements OneToManyAssociation {
         // without loading it?
         final ManagedObject collection = AssociationHandle.Unsafe.get(ownerAdapter, this, interactionInitiatedBy);
         return CollectionFacet.elementCount(collection) == 0;
-    }
-
-    // -- defaults
-    @Override
-    public ManagedObject getDefault(final ManagedObject ownerAdapter) {
-        return null;
-    }
-
-    @Override
-    public void toDefault(final ManagedObject ownerAdapter) {
-    }
-
-    // -- choices & autoComplete
-
-    @Override
-    public Can<ManagedObject> getChoices(
-            final ManagedObject ownerAdapter,
-            final InteractionInitiatedBy interactionInitiatedBy) {
-        return Can.empty();
-    }
-
-    @Override
-    public boolean hasChoices() {
-        return false;
-    }
-
-    @Override
-    public boolean hasAutoComplete() {
-        return false;
-    }
-
-    @Override
-    public Can<ManagedObject> getAutoComplete(
-            final ManagedObject object,
-            final String searchArg,
-            final InteractionInitiatedBy interactionInitiatedBy) {
-
-        return Can.empty();
-    }
-
-    @Override
-    public int getAutoCompleteMinLength() {
-        return 0; // n/a
     }
 
     @Getter(lazy=true, onMethod_ = {@Override})

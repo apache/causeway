@@ -54,7 +54,11 @@ public abstract class RichAssociationGet<T extends ObjectAssociation> extends El
 
     @Override
     protected Object fetchData(final DataFetchingEnvironment environment) {
-        return RichMemberAccess.lookupVisibleSource(environment, memberInteractor.getObjectMember(), context)
+        var assoc = memberInteractor.getObjectMember();
+        return assoc.getSpecialization()
+            .fold(
+                    prop->RichMemberAccess.lookupVisibleSource(environment, prop, context),
+                    coll->RichMemberAccess.lookupVisibleSource(environment, coll, context))
             .flatMap(handle->handle.get(veto->{/*unexpected code reach*/}))
             .map(ManagedObject::getPojo)
             .orElse(null);

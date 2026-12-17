@@ -26,7 +26,6 @@ import org.apache.causeway.core.metamodel.facetapi.FacetedMethod;
 import org.apache.causeway.core.metamodel.facetapi.FeatureType;
 import org.apache.causeway.core.metamodel.facets.objectvalue.mandatory.MandatoryFacet;
 import org.apache.causeway.core.metamodel.facets.propcoll.accessor.PropertyOrCollectionAccessorFacet;
-import org.apache.causeway.core.metamodel.facets.properties.choices.PropertyChoicesFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
@@ -79,11 +78,6 @@ implements ObjectAssociation {
     @Override
     public ObjectSpecification getElementType() {
         return elementType;
-    }
-
-    @Override
-    public boolean hasChoices() {
-        return containsFacet(PropertyChoicesFacet.class);
     }
 
     @Override

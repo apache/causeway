@@ -228,7 +228,7 @@ implements OneToOneAssociation, Serializable {
     // -- DEFAULTS
 
     @Override
-    public ManagedObject getDefault(final ManagedObject ownerAdapter) {
+    public ManagedObject getDefault(final Capability capability) {
         PropertyDefaultFacet propertyDefaultFacet = lookupNonFallbackFacet(PropertyDefaultFacet.class)
                 .orElse(null);
         // if no default on the association, attempt to find a default on the
@@ -239,18 +239,18 @@ implements OneToOneAssociation, Serializable {
         }
         if (propertyDefaultFacet == null)
 			return null;
-        return propertyDefaultFacet.getDefault(ownerAdapter);
+        return propertyDefaultFacet.getDefault(capability.mo());
     }
 
     @Override
-    public void toDefault(final ManagedObject ownerAdapter) {
+    public final void toDefault(final Capability capability) {
         // default only mandatory fields
         if (!MandatoryFacet.isMandatory(this))
 			return;
 
-        final ManagedObject defaultValue = getDefault(ownerAdapter);
+        final ManagedObject defaultValue = getDefault(capability);
         if (defaultValue != null) {
-            initAssociation(ownerAdapter, defaultValue);
+            initAssociation(capability.mo(), defaultValue);
         }
     }
 
@@ -262,34 +262,23 @@ implements OneToOneAssociation, Serializable {
     }
 
     @Override
-    public Can<ManagedObject> getChoices(
-            final ManagedObject ownerAdapter,
-            final InteractionInitiatedBy interactionInitiatedBy) {
-
-        var propertyChoicesFacet = lookupFacet(PropertyChoicesFacet.class).orElse(null);
-        if (propertyChoicesFacet == null)
-			return Can.empty();
-
-        return propertyChoicesFacet.getChoices(
-                ownerAdapter,
-                interactionInitiatedBy);
+    public Can<ManagedObject> getChoices(final Capability capability) {
+        return lookupFacet(PropertyChoicesFacet.class)
+                .map(f->f.getChoices(capability.mo(), capability.initiatedBy()))
+                .orElseGet(Can::empty);
     }
 
     @Override
     public boolean hasAutoComplete() {
-        final PropertyAutoCompleteFacet propertyAutoCompleteFacet = lookupFacet(PropertyAutoCompleteFacet.class).orElse(null);
-        return propertyAutoCompleteFacet != null;
+        return lookupFacet(PropertyAutoCompleteFacet.class)
+                .isPresent();
     }
 
     @Override
-    public Can<ManagedObject> getAutoComplete(
-            final ManagedObject ownerAdapter,
-            final String searchArg,
-            final InteractionInitiatedBy interactionInitiatedBy) {
-
+    public Can<ManagedObject> getAutoComplete(final Capability capability, final String searchArg) {
         final PropertyAutoCompleteFacet propertyAutoCompleteFacet = lookupFacet(PropertyAutoCompleteFacet.class).orElse(null);
         final Object[] pojoOptions = propertyAutoCompleteFacet
-                .autoComplete(ownerAdapter, searchArg, interactionInitiatedBy);
+                .autoComplete(capability.mo(), searchArg, capability.initiatedBy());
 
         var adapters = _NullSafe.stream(pojoOptions)
                 .map(getObjectManager()::adapt)
