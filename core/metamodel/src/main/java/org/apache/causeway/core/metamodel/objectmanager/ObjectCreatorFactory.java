@@ -31,7 +31,9 @@ import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.services.objectlifecycle.ObjectLifecyclePublisher;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
+import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -74,7 +76,9 @@ record ObjectCreatorFactory() {
 
             // initialize new object
             domainObject.objSpec().streamAssociations(MixedIn.EXCLUDED)
-                .forEach(field->field.toDefault(domainObject));
+                .map(ObjectAssociation::getSpecialization)
+                .forEach(either->either.left()
+                        .ifPresent(prop->AssociationHandle.Unsafe.toDefault(domainObject, prop)));
 
             if (domainObject.objSpec().isEntity()) {
                 persistenceLifecyclePublisher().get().onPostCreate(domainObject);

@@ -57,11 +57,9 @@ extends AbstractObjectMemberReprRenderer<OneToOneAssociation> {
 
     @Override
     public JsonRepresentation render() {
-
         renderMemberContent();
 
         final LinkFollowSpecs followValue = getLinkFollowSpecs().follow("value");
-
         addValue(followValue);
 
         putDisabledReasonIfDisabled();
@@ -99,8 +97,7 @@ extends AbstractObjectMemberReprRenderer<OneToOneAssociation> {
         }
 
         if(valueAdapter.getPojo() == null) {
-            final NullNode value = NullNode.getInstance();
-            representation.mapPutJsonNode("value", value);
+            representation.mapPutJsonNode("value", NullNode.getInstance());
             return;
         }
 
@@ -127,7 +124,6 @@ extends AbstractObjectMemberReprRenderer<OneToOneAssociation> {
 
         final JsonRepresentation valueJsonRepr = valueLinkBuilder.build();
         representation.mapPutJsonRepresentation("value", valueJsonRepr);
-
     }
 
     // -- DETAILS LINK
@@ -165,8 +161,8 @@ extends AbstractObjectMemberReprRenderer<OneToOneAssociation> {
     }
 
     private Object propertyChoices() {
-        var choiceAdapters = objectMember
-                .getChoices(objectAdapter, getInteractionInitiatedBy());
+        var choiceAdapters =
+                AssociationHandle.Unsafe.getChoices(objectAdapter, objectMember, getInteractionInitiatedBy());
 
         if (choiceAdapters == null || choiceAdapters.isEmpty())
 			return null;

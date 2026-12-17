@@ -34,7 +34,6 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.facetapi.Facet;
 import org.apache.causeway.core.metamodel.facetapi.FacetedMethod;
-import org.apache.causeway.core.metamodel.facetapi.FeatureType;
 import org.apache.causeway.core.metamodel.facets.objectvalue.mandatory.MandatoryFacet.Semantics;
 import org.apache.causeway.core.metamodel.facets.objectvalue.mandatory.MandatoryFacetAbstract;
 import org.apache.causeway.core.metamodel.facets.properties.choices.PropertyChoicesFacetAbstract;
@@ -42,7 +41,7 @@ import org.apache.causeway.core.metamodel.interactions.use.UsabilityContext;
 import org.apache.causeway.core.metamodel.interactions.vis.VisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle.Capability;
+import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.core.metamodel.specloader.SpecificationLoader;
 import org.apache.causeway.core.mmtestsupport.MetaModelContext_forTesting;
 
@@ -53,7 +52,7 @@ class ObjectAssociationAbstractTest {
     @Mock private ServiceInjector mockServicesInjector;
     @Mock private SpecificationLoader mockSpecificationLoader;
 
-    private ObjectAssociationAbstract objectAssociation;
+    private OneToOneAssociation prop;
     private FacetedMethod facetedMethod;
 
     public static class Customer {
@@ -70,35 +69,14 @@ class ObjectAssociationAbstractTest {
         MetaModelContext mmc = MetaModelContext_forTesting.buildDefault();
         facetedMethod = FacetedMethod.testing.createGetterForProperty(mmc , Customer.class, "firstName");
 
-        objectAssociation = new ObjectAssociationAbstract(
+        prop = new OneToOneAssociationDefault(
                 facetedMethod.getFeatureIdentifier(),
-                facetedMethod, FeatureType.PROPERTY, objectSpecification) {
+                facetedMethod, objectSpecification) {
             private static final long serialVersionUID = 1L;
-
-            @Override
-            public ManagedObject get(final Capability capability) {
-                return null;
-            }
 
             @Override
             public boolean isEmpty(final ManagedObject adapter, final InteractionInitiatedBy interactionInitiatedBy) {
                 return false;
-            }
-
-            @Override
-            public Can<ManagedObject> getChoices(
-                    final ManagedObject object,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
-
-            @Override
-            public ManagedObject getDefault(final ManagedObject adapter) {
-                return null;
-            }
-
-            @Override
-            public void toDefault(final ManagedObject target) {
             }
 
             @Override
@@ -126,20 +104,8 @@ class ObjectAssociationAbstractTest {
             }
 
             @Override
-            public Can<ManagedObject> getAutoComplete(
-                    final ManagedObject object,
-                    final String searchArg,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
-            @Override
             public int getAutoCompleteMinLength() {
                 return 0;
-            }
-
-            @Override
-            public boolean isExplicitlyAnnotated() {
-                return false;
             }
 
         };
@@ -147,23 +113,23 @@ class ObjectAssociationAbstractTest {
 
     @Test
     void notHidden() throws Exception {
-        assertFalse(objectAssociation.isAlwaysHidden());
+        assertFalse(prop.isAlwaysHidden());
     }
 
     @Test
     void optional() throws Exception {
-        assertFalse(objectAssociation.isMandatory());
+        assertFalse(prop.isMandatory());
     }
 
     @Test
     void mandatory() throws Exception {
 		new MandatoryFacetAbstract(Semantics.REQUIRED, facetedMethod) {};
-        assertTrue(objectAssociation.isMandatory());
+        assertTrue(prop.isMandatory());
     }
 
     @Test
     void hasNoChoices() throws Exception {
-        assertFalse(objectAssociation.hasChoices());
+        assertFalse(prop.hasChoices());
     }
 
     @Test
@@ -173,6 +139,6 @@ class ObjectAssociationAbstractTest {
 			public Can<ManagedObject> getChoices(final ManagedObject adapter, final InteractionInitiatedBy interactionInitiatedBy) {
 				return Can.empty();
 			}};
-        assertTrue(objectAssociation.hasChoices());
+        assertTrue(prop.hasChoices());
     }
 }

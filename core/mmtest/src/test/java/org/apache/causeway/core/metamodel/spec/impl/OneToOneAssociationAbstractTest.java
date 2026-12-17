@@ -29,7 +29,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.inject.ServiceInjector;
-import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.facetapi.Facet;
@@ -50,7 +49,7 @@ class OneToOneAssociationAbstractTest {
     @Mock private ServiceInjector mockServicesInjector;
     @Mock private SpecificationLoader mockSpecificationLoader;
 
-    private OneToOneAssociation objectAssociation;
+    private OneToOneAssociation prop;
     private FacetedMethod facetedMethod;
 
     public static class Customer {
@@ -66,7 +65,7 @@ class OneToOneAssociationAbstractTest {
         MetaModelContext mmc = MetaModelContext_forTesting.buildDefault();
         facetedMethod = FacetedMethod.testing.createGetterForProperty(mmc, Customer.class, "firstName");
 
-        objectAssociation = new OneToOneAssociationDefault(
+        prop = new OneToOneAssociationDefault(
                 facetedMethod.getFeatureIdentifier(),
                 facetedMethod, objectSpecification) {
             private static final long serialVersionUID = 1L;
@@ -74,22 +73,6 @@ class OneToOneAssociationAbstractTest {
             @Override
             public boolean isEmpty(final ManagedObject adapter, final InteractionInitiatedBy interactionInitiatedBy) {
                 return false;
-            }
-
-            @Override
-            public Can<ManagedObject> getChoices(
-                    final ManagedObject object,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
-
-            @Override
-            public ManagedObject getDefault(final ManagedObject adapter) {
-                return null;
-            }
-
-            @Override
-            public void toDefault(final ManagedObject target) {
             }
 
             @Override
@@ -117,13 +100,6 @@ class OneToOneAssociationAbstractTest {
             }
 
             @Override
-            public Can<ManagedObject> getAutoComplete(
-                    final ManagedObject object,
-                    final String searchArg,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
-            @Override
             public int getAutoCompleteMinLength() {
                 return 0;
             }
@@ -134,12 +110,12 @@ class OneToOneAssociationAbstractTest {
     @Test
     void notPersistedWhenFlaggedAsNotPersisted() throws Exception {
     	new SnapshotExcludeFacetAbstract(facetedMethod) {};
-        assertTrue(objectAssociation.isExcludedFromSnapshots());
+        assertTrue(prop.isExcludedFromSnapshots());
     }
 
     @Test
     void persisted() throws Exception {
-        assertFalse(objectAssociation.isExcludedFromSnapshots());
+        assertFalse(prop.isExcludedFromSnapshots());
     }
 
 }

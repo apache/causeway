@@ -31,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.inject.ServiceInjector;
-import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.facetapi.Facet;
@@ -85,22 +84,6 @@ class ObjectAssociationAbstractTest_alwaysHidden {
             }
 
             @Override
-            public Can<ManagedObject> getChoices(
-                    final ManagedObject object,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
-
-            @Override
-            public ManagedObject getDefault(final ManagedObject adapter) {
-                return null;
-            }
-
-            @Override
-            public void toDefault(final ManagedObject target) {
-            }
-
-            @Override
             public UsabilityContext createUsableInteractionContext(
                     final ManagedObject target, final InteractionInitiatedBy interactionInitiatedBy,
                     final Where where) {
@@ -119,22 +102,6 @@ class ObjectAssociationAbstractTest_alwaysHidden {
                 return false;
             }
 
-            @Override
-            public boolean hasAutoComplete() {
-                return false;
-            }
-
-            @Override
-            public Can<ManagedObject> getAutoComplete(
-                    final ManagedObject object,
-                    final String searchArg,
-                    final InteractionInitiatedBy interactionInitiatedBy) {
-                return null;
-            }
-            @Override
-            public int getAutoCompleteMinLength() {
-                return 0;
-            }
             @Override
             public boolean isExplicitlyAnnotated() {
                 return false;

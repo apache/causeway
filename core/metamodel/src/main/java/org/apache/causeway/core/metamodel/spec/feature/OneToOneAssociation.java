@@ -18,6 +18,7 @@
  */
 package org.apache.causeway.core.metamodel.spec.feature;
 
+import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.propcoll.memserexcl.SnapshotExcludeFacet;
@@ -46,9 +47,7 @@ extends
      * @return the targetAdapter. This may have been cloned if dealing with a view model.
      * @since 4.0
      */
-    ManagedObject set(
-            Capability capability,
-            ManagedObject newValue);
+    ManagedObject set(Capability capability, ManagedObject newValue);
 
     /**
      * Initialise this field in the specified object with the specified
@@ -89,5 +88,49 @@ extends
         final String memberId = getFeatureIdentifier().memberLogicalName();
         return prefix + ownerObjectType + "-" + memberId;
     }
+
+    // -- DEFAULT/CHOICES
+
+    /**
+     * Set the property to its default references/values.
+     * @param capability - authority by possession
+     * @since 4.0
+     */
+    void toDefault(Capability capability);
+
+    /**
+     * Return the default for this property.
+     * @param capability - authority by possession
+     * @since 4.0
+     */
+    ManagedObject getDefault(Capability capability);
+
+    /**
+     * Whether there are any choices provided (eg <tt>choicesXxx</tt> supporting
+     * method) for the association.
+     */
+    boolean hasChoices();
+    /**
+     * Returns a list of possible references/values for this field, which the
+     * user can choose from.
+     * @param capability - authority by possession
+     * @since 4.0
+     */
+    Can<ManagedObject> getChoices(Capability capability);
+
+    /**
+     * Whether there are any auto-complete provided (eg <tt>autoCompleteXxx</tt> supporting
+     * method) for the association.
+     */
+    boolean hasAutoComplete();
+    /**
+     * Returns a list of possible references/values for this field, which the
+     * user can choose from, based on the provided search argument.
+     * @param capability - authority by possession
+     * @since 4.0
+     */
+    Can<ManagedObject> getAutoComplete(Capability capability, String searchArg);
+
+    int getAutoCompleteMinLength();
 
 }

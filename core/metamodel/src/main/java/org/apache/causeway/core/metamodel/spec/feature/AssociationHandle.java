@@ -21,7 +21,10 @@ package org.apache.causeway.core.metamodel.spec.feature;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import org.jspecify.annotations.Nullable;
+
 import org.apache.causeway.applib.annotation.Where;
+import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.internal.base._Lazy;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.Consent.Veto;
@@ -243,6 +246,38 @@ permits PropertyHandle, CollectionHandle{
             return true;
         }
 
+        /**
+         * Gets choices, if visible.
+         *
+         * @param onVeto callback invoked if access is denied
+         * @return Can containing the choice options, or empty if hidden
+         */
+        public Can<ManagedObject> getChoices(final Consumer<Veto> onVeto) {
+
+            if(visibility().isVetoed()) {
+                onVeto.accept((Veto)visibility());
+                return Can.empty();
+            }
+
+            return prop.getChoices(new CapabilityRecord(mo, initiatedBy));
+        }
+
+        /**
+         * Gets autocomplete choices, if visible.
+         *
+         * @param onVeto callback invoked if access is denied
+         * @return Can containing the choice options, or empty if hidden
+         */
+        public Can<ManagedObject> getAutoComplete(@Nullable final String searchArg, final Consumer<Veto> onVeto) {
+
+            if(visibility().isVetoed()) {
+                onVeto.accept((Veto)visibility());
+                return Can.empty();
+            }
+
+            return prop.getAutoComplete(new CapabilityRecord(mo, initiatedBy), searchArg);
+        }
+
     }
 
     /**
@@ -264,6 +299,25 @@ permits PropertyHandle, CollectionHandle{
                 final ManagedObject mo, final OneToOneAssociation prop, final InteractionInitiatedBy initiatedBy,
                 final ManagedObject value) {
             return prop.set(new CapabilityRecord(mo, initiatedBy), value);
+        }
+
+        public static ManagedObject getDefault(final ManagedObject mo, final OneToOneAssociation prop) {
+            return prop.getDefault(new CapabilityRecord(mo, null));
+        }
+
+        public static void toDefault(final ManagedObject mo, final OneToOneAssociation prop) {
+            prop.toDefault(new CapabilityRecord(mo, null));
+        }
+
+        public static Can<ManagedObject> getChoices(final ManagedObject mo,
+                final OneToOneAssociation prop, final InteractionInitiatedBy initiatedBy) {
+            return prop.getChoices(new CapabilityRecord(mo, initiatedBy));
+        }
+
+        public static Can<ManagedObject> getAutoComplete(final ManagedObject mo,
+                final OneToOneAssociation prop, final String searchArg,
+                final InteractionInitiatedBy initiatedBy) {
+            return prop.getAutoComplete(new CapabilityRecord(mo, initiatedBy), searchArg);
         }
     }
 

@@ -24,7 +24,6 @@ import org.jspecify.annotations.Nullable;
 
 import org.apache.causeway.applib.annotation.Domain;
 import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.functional.Either;
 import org.apache.causeway.commons.internal.functions._Predicates;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
@@ -56,47 +55,7 @@ public interface ObjectAssociation extends ObjectMember {
      * @param capability - authority by possession
      * @since 4.0
      */
-    ManagedObject get(
-            Capability capability);
-
-    /**
-     * Return the default for this property.
-     */
-    ManagedObject getDefault(ManagedObject adapter);
-
-    /**
-     * Set the property to it default references/values.
-     */
-    public void toDefault(ManagedObject target);
-
-    /**
-     * Whether there are any choices provided (eg <tt>choicesXxx</tt> supporting
-     * method) for the association.
-     */
-    public boolean hasChoices();
-    /**
-     * Returns a list of possible references/values for this field, which the
-     * user can choose from.
-     */
-    public Can<ManagedObject> getChoices(
-            ManagedObject object,
-            InteractionInitiatedBy interactionInitiatedBy);
-
-    /**
-     * Whether there are any auto-complete provided (eg <tt>autoCompleteXxx</tt> supporting
-     * method) for the association.
-     */
-    public boolean hasAutoComplete();
-    /**
-     * Returns a list of possible references/values for this field, which the
-     * user can choose from, based on the provided search argument.
-     */
-    public Can<ManagedObject> getAutoComplete(
-            ManagedObject object,
-            String searchArg,
-            InteractionInitiatedBy interactionInitiatedBy);
-
-    int getAutoCompleteMinLength();
+    ManagedObject get(Capability capability);
 
     /**
      * Returns <code>true</code> if this field on the specified object is deemed
@@ -110,9 +69,7 @@ public interface ObjectAssociation extends ObjectMember {
      */
     boolean isMandatory();
 
-    // //////////////////////////////////////////////////////
-    // Predicates
-    // //////////////////////////////////////////////////////
+    // -- PREDICATES
 
     @Domain.Exclude
     class Predicates {

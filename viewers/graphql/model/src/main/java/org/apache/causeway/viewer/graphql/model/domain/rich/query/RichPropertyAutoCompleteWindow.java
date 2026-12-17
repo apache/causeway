@@ -22,14 +22,12 @@ import java.util.List;
 
 import graphql.schema.DataFetchingEnvironment;
 
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.SchemaType;
 import org.apache.causeway.viewer.graphql.model.domain.TypeNames;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.MemberInteractor;
-import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 
 final class RichPropertyAutoCompleteWindow extends RichAutoCompleteWindow {
 
@@ -52,21 +50,16 @@ final class RichPropertyAutoCompleteWindow extends RichAutoCompleteWindow {
 
     @Override
     protected List<Object> autocompleteItems(final DataFetchingEnvironment environment) {
-        var sourcePojo = BookmarkedPojo.sourceFrom(environment);
-        var objectSpecification = context.specificationLoader.loadSpecification(sourcePojo.getClass());
-        if (objectSpecification == null) {
-            return List.of();
-        }
-
-        var association = memberInteractor.getObjectMember();
         // enforce member-level visibility (CWE-863): a member hidden from the current user
         // must not leak via the autoCompleteWindow resolver either; throws HiddenException when vetoed.
-        RichMemberAccess.lookupVisibleSource(environment, association, context);
-
-        var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
-        var search = environment.<String>getArgument(SEARCH_ARGUMENT);
-        return association.getAutoComplete(managedObject, search, InteractionInitiatedBy.USER).stream()
-                .map(ManagedObject::getPojo)
-                .toList();
+        var association = memberInteractor.getObjectMember();
+        return association.getSpecialization().fold(
+                prop -> RichMemberAccess.lookupVisibleSource(environment, prop, context)
+                    .map(handle->handle.getAutoComplete(
+                            environment.<String>getArgument(SEARCH_ARGUMENT),
+                            veto->{/*unexpected code reach*/}))
+                    .map(can->can.stream().map(ManagedObject::getPojo).toList())
+                    .orElseGet(List::of),
+                coll -> List.of());
     }
 }

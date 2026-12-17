@@ -20,6 +20,8 @@ package org.apache.causeway.core.metamodel.interactions.managed;
 
 import java.util.Optional;
 
+import org.jspecify.annotations.NonNull;
+
 import org.apache.causeway.commons.binding.Bindable;
 import org.apache.causeway.commons.binding.Observable;
 import org.apache.causeway.commons.collections.Can;
@@ -36,9 +38,9 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmAssertionUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 
 import lombok.Getter;
-import org.jspecify.annotations.NonNull;
 
 public class PropertyNegotiationModel implements ManagedValue {
 
@@ -65,7 +67,7 @@ public class PropertyNegotiationModel implements ManagedValue {
         var currentValue = managedProperty.getPropertyValue();
         var defaultValue = ManagedObjects.isNullOrUnspecifiedOrEmpty(currentValue)
             ? propMeta.isMandatory()
-                    ? ManagedObjects.nullToEmpty(getElementType(), propMeta.getDefault(managedProperty.getOwner()))
+                    ? ManagedObjects.nullToEmpty(getElementType(), AssociationHandle.Unsafe.getDefault(managedProperty.getOwner(), propMeta))
                     : ManagedObjects.nullToEmpty(getElementType(), currentValue)
             : currentValue;
 
@@ -79,13 +81,14 @@ public class PropertyNegotiationModel implements ManagedValue {
         // has either autoComplete, choices, or none
         choices = propMeta.hasAutoComplete()
         ? _Observables.lazy(()->
-            propMeta.getAutoComplete(
+            AssociationHandle.Unsafe.getAutoComplete(
                     managedProperty.getOwner(),
+                    propMeta,
                     getSearchArgument().getValue(),
                     InteractionInitiatedBy.USER))
         : propMeta.hasChoices()
             ? _Observables.lazy(()->
-                propMeta.getChoices(managedProperty.getOwner(), InteractionInitiatedBy.USER))
+                AssociationHandle.Unsafe.getChoices(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
             : _Observables.lazy(Can::empty);
 
         // if has autoComplete, then activate the search argument
