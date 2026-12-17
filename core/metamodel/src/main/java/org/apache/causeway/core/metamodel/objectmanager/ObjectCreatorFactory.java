@@ -27,13 +27,13 @@ import org.apache.causeway.commons.handler.ChainOfResponsibility;
 import org.apache.causeway.commons.internal.base._Lazy;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
 import org.apache.causeway.commons.internal.factory._InstanceUtil;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.services.objectlifecycle.ObjectLifecyclePublisher;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.AssociationHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
-import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -75,10 +75,8 @@ record ObjectCreatorFactory() {
             var domainObject = ManagedObject.adaptSingular(spec, pojo);
 
             // initialize new object
-            domainObject.objSpec().streamAssociations(MixedIn.EXCLUDED)
-                .map(ObjectAssociation::getSpecialization)
-                .forEach(either->either.left()
-                        .ifPresent(prop->AssociationHandle.Unsafe.toDefault(domainObject, prop)));
+            domainObject.objSpec().streamProperties(MixedIn.EXCLUDED)
+                .forEach(prop->AssociationHandle.Unsafe.toDefault(domainObject, prop, InteractionInitiatedBy.FRAMEWORK));
 
             if (domainObject.objSpec().isEntity()) {
                 persistenceLifecyclePublisher().get().onPostCreate(domainObject);

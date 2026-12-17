@@ -80,7 +80,7 @@ public interface UiProperty extends UiAttribute {
 
     @Override
     default ManagedObject getDefault() {
-        return AssociationHandle.Unsafe.getDefault(getOwner(), getMetaModel());
+        return AssociationHandle.Unsafe.getDefault(getOwner(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override

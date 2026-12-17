@@ -301,12 +301,12 @@ permits PropertyHandle, CollectionHandle{
             return prop.set(new CapabilityRecord(mo, initiatedBy), value);
         }
 
-        public static ManagedObject getDefault(final ManagedObject mo, final OneToOneAssociation prop) {
-            return prop.getDefault(new CapabilityRecord(mo, null));
+        public static ManagedObject getDefault(final ManagedObject mo, final OneToOneAssociation prop, final InteractionInitiatedBy initiatedBy) {
+            return prop.getDefault(new CapabilityRecord(mo, initiatedBy));
         }
 
-        public static void toDefault(final ManagedObject mo, final OneToOneAssociation prop) {
-            prop.toDefault(new CapabilityRecord(mo, null));
+        public static void toDefault(final ManagedObject mo, final OneToOneAssociation prop, final InteractionInitiatedBy initiatedBy) {
+            prop.toDefault(new CapabilityRecord(mo, initiatedBy));
         }
 
         public static Can<ManagedObject> getChoices(final ManagedObject mo,
