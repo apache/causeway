@@ -26,8 +26,6 @@ import graphql.schema.GraphQLList;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -70,20 +68,19 @@ import lombok.extern.slf4j.Slf4j;
          // enforce action-level visibility (CWE-863): the choices of a hidden action's parameter
          // must not be readable; mirrors the check in RichActionInvokeResult.
          return RichMemberAccess.lookupVisibleSource(environment, act, context)
-                 .map(actHandle->{
-                     final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
-                     var objectActionParameter = act.getParameterById(objectFeature.asciiId());
-                     var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
-
-                     var managedAction = ManagedAction.of(actHandle.mo(), act, Where.ANYWHERE);
-                     var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
-                     var choices = objectActionParameter.getChoices(pendingArgs, InteractionInitiatedBy.USER);
-
-                     return choices.stream()
-                                .map(ManagedObject::getPojo)
-                                .collect(Collectors.toList());
-                 })
-                 .orElseGet(List::of);
+             .map(actHandle->{
+                 final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
+                 var param = act.getParameterById(objectFeature.asciiId());
+                 var argumentManagedObjects = actionParamInteractor
+                         .argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
+                 var managedAction = ManagedAction.of(actHandle.mo(), act, actHandle.where());
+                 var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
+                 var choices = param.getChoices(pendingArgs, actHandle.initiatedBy());
+                 return choices.stream()
+                            .map(ManagedObject::getPojo)
+                            .collect(Collectors.toList());
+             })
+             .orElseGet(List::of);
      }
 
  }

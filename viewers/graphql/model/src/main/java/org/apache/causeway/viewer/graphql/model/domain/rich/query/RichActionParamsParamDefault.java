@@ -24,7 +24,6 @@ import graphql.schema.DataFetchingEnvironment;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
@@ -67,11 +66,11 @@ public class RichActionParamsParamDefault extends Element {
         return RichMemberAccess.lookupVisibleSource(environment, act, context)
             .map(actHandle->{
                 final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
-                var objectActionParameter = act.getParameterById(objectFeature.asciiId());
+                var param = act.getParameterById(objectFeature.asciiId());
                 var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
-                var managedAction = ManagedAction.of(actHandle.mo(), act, Where.ANYWHERE);
+                var managedAction = ManagedAction.of(actHandle.mo(), act, actHandle.where());
                 var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
-                var defaultManagedObject = objectActionParameter.getDefault(pendingArgs);
+                var defaultManagedObject = param.getDefault(pendingArgs);
                 return defaultManagedObject.getPojo();
             })
             .orElseGet(List::of);
