@@ -67,7 +67,7 @@ public class PropertyNegotiationModel implements ManagedValue {
         var currentValue = managedProperty.getPropertyValue();
         var defaultValue = ManagedObjects.isNullOrUnspecifiedOrEmpty(currentValue)
             ? propMeta.isMandatory()
-                    ? ManagedObjects.nullToEmpty(getElementType(), AssociationHandle.Unsafe.getDefault(managedProperty.getOwner(), propMeta))
+                    ? ManagedObjects.nullToEmpty(getElementType(), AssociationHandle.Unsafe.getDefault(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
                     : ManagedObjects.nullToEmpty(getElementType(), currentValue)
             : currentValue;
 
