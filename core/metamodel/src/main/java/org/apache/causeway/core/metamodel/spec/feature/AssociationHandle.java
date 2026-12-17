@@ -61,7 +61,7 @@ permits PropertyHandle, CollectionHandle{
      * Gets the property value or collection contents, if visible.
      *
      * @param onVeto callback invoked if access is denied
-     * @return Optional containing the collection, or empty if hidden
+     * @return Optional containing the property value or collection contents, or empty if hidden
      */
     Optional<ManagedObject> get(Consumer<Veto> onVeto);
 
@@ -81,8 +81,7 @@ permits PropertyHandle, CollectionHandle{
      * Permission-gated handle for accessing a collection (OneToManyAssociation).
      *
      * <p>This is analogous to Java's {@link java.lang.invoke.MethodHandle}: a capability
-     * that must be acquired before accessing the underlying member. Obtained via
-     * {@link CapabilityAuthority#lookupCollectionCapability(...)}.
+     * that must be acquired before accessing the underlying member.
      *
      * <p>Guards against unauthorized access by checking visibility.
      *
@@ -133,8 +132,7 @@ permits PropertyHandle, CollectionHandle{
      * Permission-gated handle for accessing a property (OneToOneAssociation).
      *
      * <p>This is analogous to Java's {@link java.lang.invoke.MethodHandle}: a capability
-     * that must be acquired before accessing the underlying member. Obtained via
-     * {@link CapabilityAuthority#lookupPropertyCapability(...)}.
+     * that must be acquired before accessing the underlying member.
      *
      * <p>Guards against unauthorized access by checking:
      * <ul>
@@ -281,7 +279,11 @@ permits PropertyHandle, CollectionHandle{
     }
 
     /**
-     * Use only in serialization related context.
+     * Bypasses visibility, usability and validity checks.
+     *
+     * <p>Use only when the caller has already established the required consent
+     * (eg serialization, or framework-initiated access); for user-initiated access
+     * use the consent-checked methods of {@link PropertyHandle} and {@link CollectionHandle}.
      */
     public static final class Unsafe {
         /**
