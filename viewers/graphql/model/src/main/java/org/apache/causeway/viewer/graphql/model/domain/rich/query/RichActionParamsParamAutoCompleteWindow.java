@@ -22,10 +22,7 @@ import java.util.List;
 
 import graphql.schema.DataFetchingEnvironment;
 
-import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
-import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
 import org.apache.causeway.viewer.graphql.model.domain.TypeNames;
@@ -63,16 +60,14 @@ final class RichActionParamsParamAutoCompleteWindow extends RichAutoCompleteWind
         // must not be readable; mirrors the check in RichActionInvokeResult.
         return RichMemberAccess.lookupVisibleSource(environment, act, context)
             .map(actHandle->{
-                final ObjectFeature paramFeature = actionParamInteractor.getObjectActionParameter();
-                var param = act.getParameterById(paramFeature.asciiId());
+                final var param = actionParamInteractor.getObjectActionParameter();
                 var argumentManagedObjects = actionParamInteractor
                         .argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
-                var managedAction = ManagedAction.of(actHandle.mo(), act, actHandle.where());
-                var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
-                var search = environment.<String>getArgument(SEARCH_ARGUMENT);
-                return param.getAutoComplete(pendingArgs, search, actHandle.initiatedBy()).stream()
-                        .map(ManagedObject::getPojo)
-                        .toList();
+                var searchArg = environment.<String>getArgument(SEARCH_ARGUMENT);
+                return actHandle.getAutoComplete(argumentManagedObjects, param, actHandle.initiatedBy(), searchArg, veto->{/*unexpected*/})
+                    .stream()
+                    .map(ManagedObject::getPojo)
+                    .toList();
             })
             .orElseGet(List::of);
     }

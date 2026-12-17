@@ -32,6 +32,7 @@ import org.apache.causeway.commons.binding.Bindable;
 import org.apache.causeway.commons.binding.Observable;
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.internal.base._Lazy;
+import org.apache.causeway.commons.internal.base._Refs;
 import org.apache.causeway.commons.internal.binding._BindableAbstract;
 import org.apache.causeway.commons.internal.binding._Bindables;
 import org.apache.causeway.commons.internal.binding._Bindables.BooleanBindable;
@@ -47,8 +48,10 @@ import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmAssertionUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectActionParameter;
+import org.apache.causeway.core.metamodel.util.Facets;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -293,7 +296,27 @@ public final class ParameterNegotiationModel {
      * @see ObjectActionParameter#reassessDefault(ParameterNegotiationModel)
      */
     public boolean reassessDefaults(final int paramIndexForReassessment) {
-        return getParamMetamodel(paramIndexForReassessment).reassessDefault(this);
+        //return getParamMetamodel(paramIndexForReassessment).reassessDefault(this);
+
+        final var param = getParamMetamodel(paramIndexForReassessment);
+        final ParameterNegotiationModel pendingArgs = this;
+         var changed = _Refs.booleanRef(false);
+         var paramIndex = paramIndexForReassessment;
+         var bindableParamDirtyFlag = pendingArgs.getBindableParamValueDirtyFlag(paramIndex);
+         if(Facets.precedingParametersPolicy(param).isReset()
+                 // always allow when not dirtied by the user (UI)
+                 || ! bindableParamDirtyFlag.getValue().booleanValue() ) {
+             // reassess defaults honoring defaults semantics
+             var paramDefaultValue = MemberHandle.Unsafe.getDefault(pendingArgs, param, InteractionInitiatedBy.USER);
+             pendingArgs.updateParamValue(paramIndex, paramOldValue->{
+                 if(!ManagedObjects.pojoEquals(paramOldValue, paramDefaultValue)) {
+                     changed.setValue(true);
+                 }
+                 return paramDefaultValue;
+             });
+             bindableParamDirtyFlag.setValue(false); // clear dirty flag (signaling not edited by user in the UI)
+         }
+         return changed.isTrue();
     }
 
     /**
@@ -414,13 +437,14 @@ public final class ParameterNegotiationModel {
             // has either autoComplete, choices, or none
             this.observableParamChoices = metaModel().hasAutoComplete()
                 ? _Observables.lazy(()->
-                    metaModel().getAutoComplete(
-                            negotiationModel(),
-                            bindableParamSearchArgument().getValue(),
-                            InteractionInitiatedBy.USER))
+                    MemberHandle.Unsafe.getAutoComplete(negotiationModel(), metaModel(),
+                            InteractionInitiatedBy.USER,
+                            bindableParamSearchArgument().getValue())
+                    )
                 : metaModel().hasChoices()
                     ? _Observables.lazy(()->
-                        getMetaModel().getChoices(negotiationModel(), InteractionInitiatedBy.USER))
+                        MemberHandle.Unsafe.getChoices(negotiationModel(), getMetaModel(),
+                                InteractionInitiatedBy.USER))
                     : _Observables.lazy(Can::empty);
 
             // if has autoComplete, then activate the search argument

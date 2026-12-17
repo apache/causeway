@@ -29,6 +29,7 @@ import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedParameter;
 import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.viewer.restfulobjects.applib.JsonRepresentation;
 import org.apache.causeway.viewer.restfulobjects.applib.Rel;
@@ -155,7 +156,7 @@ extends AbstractObjectMemberReprRenderer<ObjectAction> {
             final ManagedParameter paramMod,
             final ParameterNegotiationModel paramNeg) {
         var paramMeta = paramMod.getMetaModel();
-        var choiceAdapters = paramMeta.getChoices(paramNeg, getInteractionInitiatedBy());
+        var choiceAdapters = MemberHandle.Unsafe.getChoices(paramNeg, paramMeta, getInteractionInitiatedBy());
         if (choiceAdapters == null || choiceAdapters.isEmpty())
 			return null;
         final List<Object> list = new ArrayList<>();

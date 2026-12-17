@@ -21,8 +21,10 @@ package org.apache.causeway.core.metamodel.interactions.managed;
 import org.jspecify.annotations.NonNull;
 
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.interactions.InteractionHead;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 
 import lombok.extern.slf4j.Slf4j;
@@ -48,13 +50,14 @@ implements HasMetaModel<ObjectAction> {
         // init with empty values
         var pendingParamModel = ParameterNegotiationModel.of(managedAction, emptyParameterValues());
 
-        // fill in the parameter defaults with a single sweep through all default providing methods in order, 
+        // fill in the parameter defaults with a single sweep through all default providing methods in order,
         // updating the pendingParamModel at each iteration
         for(var param : getMetaModel().getParameters()) {
             pendingParamModel = pendingParamModel
-                .withParamValue(param.getParameterIndex(), param.getDefault(pendingParamModel));
+                .withParamValue(param.getParameterIndex(),
+                        MemberHandle.Unsafe.getDefault(pendingParamModel, param, InteractionInitiatedBy.USER));
         }
-        
+
         return pendingParamModel;
     }
 

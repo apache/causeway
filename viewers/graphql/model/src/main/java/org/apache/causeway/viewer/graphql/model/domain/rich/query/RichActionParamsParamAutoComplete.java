@@ -19,7 +19,6 @@
 package org.apache.causeway.viewer.graphql.model.domain.rich.query;
 
  import java.util.List;
-import java.util.stream.Collectors;
 
 import graphql.schema.DataFetchingEnvironment;
 import graphql.schema.GraphQLArgument;
@@ -28,10 +27,7 @@ import graphql.schema.GraphQLList;
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 import static graphql.schema.GraphQLNonNull.nonNull;
 
-import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
-import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
@@ -77,17 +73,14 @@ import lombok.extern.slf4j.Slf4j;
          // must not be readable; mirrors the check in RichActionInvokeResult.
          return RichMemberAccess.lookupVisibleSource(environment, act, context)
              .map(actHandle->{
-                 final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
-                 var param = act.getParameterById(objectFeature.asciiId());
+                 final var param = actionParamInteractor.getObjectActionParameter();
                  var argumentManagedObjects = actionParamInteractor
                          .argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
-                 var managedAction = ManagedAction.of(actHandle.mo(), act, actHandle.where());
-                 var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
                  var searchArg = environment.<String>getArgument(SEARCH_PARAM_NAME);
-                 var autoCompleteManagedObjects = param.getAutoComplete(pendingArgs, searchArg, actHandle.initiatedBy());
-                 return autoCompleteManagedObjects.stream()
-                        .map(ManagedObject::getPojo)
-                        .collect(Collectors.toList());
+                 return actHandle.getAutoComplete(argumentManagedObjects, param, actHandle.initiatedBy(), searchArg, veto->{/*unexpected*/})
+                     .stream()
+                     .map(ManagedObject::getPojo)
+                     .toList();
              })
              .orElseGet(List::of);
      }

@@ -18,6 +18,7 @@
  */
 package org.apache.causeway.core.metamodel.spec.impl;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -49,6 +50,7 @@ import org.apache.causeway.core.metamodel.interactions.vis.ParamVisibilityContex
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.Capability;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectActionParameter;
 
@@ -184,9 +186,9 @@ implements
 
     @Override
     public Can<ManagedObject> getAutoComplete(
+            final Capability capability,
             final ParameterNegotiationModel pendingArgs,
-            final String searchArg,
-            final InteractionInitiatedBy interactionInitiatedBy) {
+            final String searchArg) {
 
         var autoCompleteFacet = lookupFacet(ActionParameterAutoCompleteFacet.class).orElse(null);
         if (autoCompleteFacet == null)
@@ -199,7 +201,7 @@ implements
                         pendingArgs.getActionTarget(),
                         pendingArgs.getParamValues(),
                         searchArg,
-                        interactionInitiatedBy);
+                        capability.initiatedBy());
         checkChoicesOrAutoCompleteType(specLoaderInternal(), visibleChoices, paramSpec);
 
         return visibleChoices;
@@ -220,8 +222,8 @@ implements
 
     @Override
     public Can<ManagedObject> getChoices(
-            final ParameterNegotiationModel pendingArgs,
-            final InteractionInitiatedBy interactionInitiatedBy) {
+            final Capability capability,
+            final ParameterNegotiationModel pendingArgs) {
 
         var paramSpec = getElementType();
         var choicesFacet = lookupFacet(ActionParameterChoicesFacet.class).orElse(null);
@@ -231,7 +233,7 @@ implements
         var visibleChoices = choicesFacet.getChoices(paramSpec,
                 pendingArgs.actionInteractionHead(),
                 pendingArgs.getParamValues(),
-                interactionInitiatedBy);
+                capability.initiatedBy());
         checkChoicesOrAutoCompleteType(specLoaderInternal(), visibleChoices, paramSpec);
 
         return visibleChoices;
@@ -242,7 +244,9 @@ implements
     @Override
     @NonNull
     public ManagedObject getDefault(
+            final Capability capability,
             final @NonNull ParameterNegotiationModel pendingArgs) {
+        Objects.requireNonNull(capability, () -> "missing capability to grant access");
 
         var paramSpec = getElementType();
         var defaults = lookupNonFallbackFacet(ActionParameterDefaultsFacet.class)

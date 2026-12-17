@@ -26,7 +26,6 @@ import org.jspecify.annotations.Nullable;
 
 import org.apache.causeway.applib.annotation.Domain;
 import org.apache.causeway.commons.collections.Can;
-import org.apache.causeway.commons.internal.base._Refs;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facetapi.FeatureType;
@@ -35,9 +34,8 @@ import org.apache.causeway.core.metamodel.interactions.InteractionHead;
 import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.interactions.val.ParamValidityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.util.Facets;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.Capability;
 
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
@@ -136,11 +134,11 @@ extends ObjectFeature {
     /**
      * Returns a list of possible references/values for this parameter, which the
      * user can choose from, based on the input search argument.
+     * @param capability - authority by possession
+     * @since 4.0
      */
-    Can<ManagedObject> getAutoComplete(
-            ParameterNegotiationModel pendingArgs,
-            String searchArg,
-            InteractionInitiatedBy interactionInitiatedBy);
+    Can<ManagedObject> getAutoComplete(Capability capability, ParameterNegotiationModel pendingArgs,
+            String searchArg);
 
     int getAutoCompleteMinLength();
     /**
@@ -152,10 +150,10 @@ extends ObjectFeature {
     /**
      * Returns a list of possible references/values for this parameter, which the
      * user can choose from.
+     * @param capability - authority by possession
+     * @since 4.0
      */
-    Can<ManagedObject> getChoices(
-            ParameterNegotiationModel pendingArgs,
-            InteractionInitiatedBy interactionInitiatedBy);
+    Can<ManagedObject> getChoices(Capability capability, ParameterNegotiationModel pendingArgs);
 
     /**
      * Needs to account for 2 scenarios,
@@ -168,37 +166,10 @@ extends ObjectFeature {
      * </ul>
      * @return a {@link ManagedObject}, {@code null} is represented by an empty
      * but non-null {@link ManagedObject}
+     * @param capability - authority by possession
+     * @since 4.0
      */
-    @NonNull ManagedObject getDefault(ParameterNegotiationModel pendingArgs);
-
-    /**
-     * Returns whether the pending parameter changed during reassessment.
-     * <p>
-     * Reassesses the current parameter value, that is applying <i>defaults semantics</i>,
-     * whenever a parameter this one depends on changes in the UI. Parameters
-     * with higher index depend on those with lower index.
-     * <p>
-     * Reassessment can be switch off by means of {@link org.apache.causeway.applib.annotation.Parameter#precedingParamsPolicy()}.
-     */
-    default boolean reassessDefault(final ParameterNegotiationModel pendingArgs) {
-        var changed = _Refs.booleanRef(false);
-        var paramIndex = getParameterIndex();
-        var bindableParamDirtyFlag = pendingArgs.getBindableParamValueDirtyFlag(paramIndex);
-        if(Facets.precedingParametersPolicy(this).isReset()
-                // always allow when not dirtied by the user (UI)
-                || ! bindableParamDirtyFlag.getValue().booleanValue() ) {
-            // reassess defaults honoring defaults semantics
-            var paramDefaultValue = this.getDefault(pendingArgs);
-            pendingArgs.updateParamValue(paramIndex, paramOldValue->{
-                if(!ManagedObjects.pojoEquals(paramOldValue, paramDefaultValue)) {
-                    changed.setValue(true);
-                }
-                return paramDefaultValue;
-            });
-            bindableParamDirtyFlag.setValue(false); // clear dirty flag (signaling not edited by user in the UI)
-        }
-        return changed.isTrue();
-    }
+    @NonNull ManagedObject getDefault(Capability capability, ParameterNegotiationModel pendingArgs);
 
     @NonNull default ManagedObject getEmpty() {
         return ManagedObject.empty(getElementType());
