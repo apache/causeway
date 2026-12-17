@@ -77,7 +77,7 @@ import lombok.extern.slf4j.Slf4j;
                  var argumentManagedObjects = actionParamInteractor
                          .argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
                  var searchArg = environment.<String>getArgument(SEARCH_PARAM_NAME);
-                 return actHandle.getAutoComplete(argumentManagedObjects, param, actHandle.initiatedBy(), searchArg, veto->{/*unexpected*/})
+                 return actHandle.getAutoComplete(param, argumentManagedObjects, searchArg, veto->{/*unexpected*/})
                      .stream()
                      .map(ManagedObject::getPojo)
                      .toList();

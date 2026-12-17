@@ -293,30 +293,32 @@ public final class ParameterNegotiationModel {
 
     /**
      * Returns whether the pending parameter changed during reassessment.
-     * @see ObjectActionParameter#reassessDefault(ParameterNegotiationModel)
+     * <p>
+     * Reassesses the current parameter value, that is applying <i>defaults semantics</i>,
+     * whenever a parameter this one depends on changes in the UI; parameters with higher
+     * index depend on those with lower index. Reassessment can be switched off by means of
+     * {@link org.apache.causeway.applib.annotation.Parameter#precedingParamsPolicy()}.
      */
     public boolean reassessDefaults(final int paramIndexForReassessment) {
-        //return getParamMetamodel(paramIndexForReassessment).reassessDefault(this);
-
         final var param = getParamMetamodel(paramIndexForReassessment);
         final ParameterNegotiationModel pendingArgs = this;
-         var changed = _Refs.booleanRef(false);
-         var paramIndex = paramIndexForReassessment;
-         var bindableParamDirtyFlag = pendingArgs.getBindableParamValueDirtyFlag(paramIndex);
-         if(Facets.precedingParametersPolicy(param).isReset()
-                 // always allow when not dirtied by the user (UI)
-                 || ! bindableParamDirtyFlag.getValue().booleanValue() ) {
-             // reassess defaults honoring defaults semantics
-             var paramDefaultValue = MemberHandle.Unsafe.getDefault(pendingArgs, param, InteractionInitiatedBy.USER);
-             pendingArgs.updateParamValue(paramIndex, paramOldValue->{
-                 if(!ManagedObjects.pojoEquals(paramOldValue, paramDefaultValue)) {
-                     changed.setValue(true);
-                 }
-                 return paramDefaultValue;
-             });
-             bindableParamDirtyFlag.setValue(false); // clear dirty flag (signaling not edited by user in the UI)
-         }
-         return changed.isTrue();
+        var changed = _Refs.booleanRef(false);
+        var paramIndex = paramIndexForReassessment;
+        var bindableParamDirtyFlag = pendingArgs.getBindableParamValueDirtyFlag(paramIndex);
+        if(Facets.precedingParametersPolicy(param).isReset()
+                // always allow when not dirtied by the user (UI)
+                || ! bindableParamDirtyFlag.getValue().booleanValue() ) {
+            // reassess defaults honoring defaults semantics
+            var paramDefaultValue = MemberHandle.Unsafe.getDefault(pendingArgs, param, InteractionInitiatedBy.USER);
+            pendingArgs.updateParamValue(paramIndex, paramOldValue->{
+                if(!ManagedObjects.pojoEquals(paramOldValue, paramDefaultValue)) {
+                    changed.setValue(true);
+                }
+                return paramDefaultValue;
+            });
+            bindableParamDirtyFlag.setValue(false); // clear dirty flag (signaling not edited by user in the UI)
+        }
+        return changed.isTrue();
     }
 
     /**
