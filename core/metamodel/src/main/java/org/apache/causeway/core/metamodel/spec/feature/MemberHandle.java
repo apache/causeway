@@ -29,6 +29,8 @@ import org.apache.causeway.commons.internal.base._Lazy;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.Consent.Veto;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
+import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.ActionHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.CollectionHandle;
@@ -298,6 +300,62 @@ permits PropertyHandle, CollectionHandle, ActionHandle{
         public Consent visibility() {
             return visibilityLazy.get();
         }
+
+        public Optional<ManagedObject> getDefault(
+                final ObjectActionParameter param,
+                final Can<ManagedObject> initialParamValues,
+                final Consumer<Veto> onVeto) {
+
+            if (visibility().isVetoed()) {
+                onVeto.accept((Veto) visibility());
+                return Optional.empty();
+            }
+
+            var capability = new CapabilityRecord(mo, initiatedBy);
+            return parameterNegotiationModel(initialParamValues)
+                    .map(neg->param.getDefault(capability, neg));
+        }
+
+        public Can<ManagedObject> getChoices(
+                final Can<ManagedObject> pendingArgs,
+                final ObjectActionParameter param,
+                final InteractionInitiatedBy initiatedBy,
+                final Consumer<Veto> onVeto) {
+
+            if (visibility().isVetoed()) {
+                onVeto.accept((Veto) visibility());
+                return Can.empty();
+            }
+
+            var capability = new CapabilityRecord(mo, initiatedBy);
+            return parameterNegotiationModel(pendingArgs)
+                    .map(neg->param.getChoices(capability, neg))
+                    .orElseGet(Can::empty);
+        }
+
+        public Can<ManagedObject> getAutoComplete(
+                final Can<ManagedObject> pendingArgs,
+                final ObjectActionParameter param,
+                final InteractionInitiatedBy initiatedBy,
+                final String searchArg,
+                final Consumer<Veto> onVeto) {
+
+            if (visibility().isVetoed()) {
+                onVeto.accept((Veto) visibility());
+                return Can.empty();
+            }
+
+            var capability = new CapabilityRecord(mo, initiatedBy);
+            return parameterNegotiationModel(pendingArgs)
+                    .map(neg->param.getAutoComplete(capability, neg, searchArg))
+                    .orElseGet(Can::empty);
+        }
+
+        private Optional<ParameterNegotiationModel> parameterNegotiationModel(
+                final Can<ManagedObject> initialParamValues) {
+            return Optional.of(ParameterNegotiationModel.of(
+                    ManagedAction.of(mo, act, where), initialParamValues));
+        }
     }
 
 
@@ -343,6 +401,31 @@ permits PropertyHandle, CollectionHandle, ActionHandle{
                 final OneToOneAssociation prop, final String searchArg,
                 final InteractionInitiatedBy initiatedBy) {
             return prop.getAutoComplete(new CapabilityRecord(mo, initiatedBy), searchArg);
+        }
+
+        public static ManagedObject getDefault(
+                final ParameterNegotiationModel pendingArgs,
+                final ObjectActionParameter param,
+                final InteractionInitiatedBy initiatedBy) {
+            var mo = pendingArgs.getActionTarget();
+            return param.getDefault(new CapabilityRecord(mo, initiatedBy), pendingArgs);
+        }
+
+        public static Can<ManagedObject> getChoices(
+                final ParameterNegotiationModel pendingArgs,
+                final ObjectActionParameter param,
+                final InteractionInitiatedBy initiatedBy) {
+            var mo = pendingArgs.getActionTarget();
+            return param.getChoices(new CapabilityRecord(mo, initiatedBy), pendingArgs);
+        }
+
+        public static Can<ManagedObject> getAutoComplete(
+                final ParameterNegotiationModel pendingArgs,
+                final ObjectActionParameter param,
+                final InteractionInitiatedBy initiatedBy,
+                final String searchArg) {
+            var mo = pendingArgs.getActionTarget();
+            return param.getAutoComplete(new CapabilityRecord(mo, initiatedBy), pendingArgs, searchArg);
         }
     }
 

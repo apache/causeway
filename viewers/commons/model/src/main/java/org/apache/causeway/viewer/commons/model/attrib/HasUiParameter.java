@@ -20,6 +20,8 @@ package org.apache.causeway.viewer.commons.model.attrib;
 
 import java.util.Optional;
 
+import org.jspecify.annotations.NonNull;
+
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.interactions.managed.ActionInteractionHead;
@@ -27,10 +29,9 @@ import org.apache.causeway.core.metamodel.interactions.managed.InteractionVeto;
 import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectActionParameter;
 import org.apache.causeway.core.metamodel.util.Facets;
-
-import org.jspecify.annotations.NonNull;
 
 @FunctionalInterface
 public interface HasUiParameter extends UiParameter {
@@ -79,17 +80,17 @@ public interface HasUiParameter extends UiParameter {
 
     @Override
     default ManagedObject getDefault() {
-        return getMetaModel().getDefault(getParameterNegotiationModel());
+        return MemberHandle.Unsafe.getDefault(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override
     default Can<ManagedObject> getChoices() {
-        return getMetaModel().getChoices(getParameterNegotiationModel(), InteractionInitiatedBy.USER);
+        return MemberHandle.Unsafe.getChoices(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override
     default Can<ManagedObject> getAutoComplete(final String searchArg) {
-        return getMetaModel().getAutoComplete(getParameterNegotiationModel(), searchArg, InteractionInitiatedBy.USER);
+        return MemberHandle.Unsafe.getAutoComplete(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER, searchArg);
     }
 
     @Override

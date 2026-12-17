@@ -19,17 +19,13 @@
 package org.apache.causeway.viewer.graphql.model.domain.rich.query;
 
  import java.util.List;
-import java.util.stream.Collectors;
 
 import graphql.schema.DataFetchingEnvironment;
 import graphql.schema.GraphQLList;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
-import org.apache.causeway.core.metamodel.interactions.managed.ParameterNegotiationModel;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
@@ -69,16 +65,13 @@ import lombok.extern.slf4j.Slf4j;
          // must not be readable; mirrors the check in RichActionInvokeResult.
          return RichMemberAccess.lookupVisibleSource(environment, act, context)
              .map(actHandle->{
-                 final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
-                 var param = act.getParameterById(objectFeature.asciiId());
+                 final var param = actionParamInteractor.getObjectActionParameter();
                  var argumentManagedObjects = actionParamInteractor
                          .argumentManagedObjectsFor(new Environment.For(environment), act, context.bookmarkService);
-                 var managedAction = ManagedAction.of(actHandle.mo(), act, actHandle.where());
-                 var pendingArgs = ParameterNegotiationModel.of(managedAction, argumentManagedObjects);
-                 var choices = param.getChoices(pendingArgs, actHandle.initiatedBy());
-                 return choices.stream()
-                            .map(ManagedObject::getPojo)
-                            .collect(Collectors.toList());
+                 return actHandle.getChoices(argumentManagedObjects, param, actHandle.initiatedBy(), veto->{/*unexpected*/})
+                     .stream()
+                     .map(ManagedObject::getPojo)
+                     .toList();
              })
              .orElseGet(List::of);
      }
