@@ -202,6 +202,25 @@ public class Department implements Comparable<Department> {
         return true;
     }
 
+    // hidden member used to exercise the rich-schema choices/autoComplete resolvers of hidden properties
+    @Property
+    @Transient
+    public DeptHead getHiddenHead() {
+        return deptHead;
+    }
+
+    public boolean hideHiddenHead() {
+        return true;
+    }
+
+    public List<DeptHead> choicesHiddenHead() {
+        return deptHeadRepository.findAll();
+    }
+
+    public List<DeptHead> autoCompleteHiddenHead(final String search) {
+        return deptHeadRepository.findByNameContaining(search);
+    }
+
     @Collection
     public List<StaffMember> getDisabledStaffMembers() {
         return staffMembers.stream().sorted().collect(Collectors.toList());

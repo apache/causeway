@@ -1,0 +1,14 @@
+{
+  simple {
+    university_dept_Staff {
+      findStaffMemberByName(name: "Gerry Jones") {
+        name
+        hiddenPhoto {
+          name
+          mimeType
+          bytes
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  rich {
+    university_admin_AdminMenu {
+      hiddenSecretAction {
+        hidden
+        params {
+          secretParam {
+            hidden
+            choices
+            default
+          }
+          secretHead {
+            hidden
+            autoComplete(search: "Dr.") {
+              name { get }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -31,6 +31,8 @@ import org.apache.causeway.applib.annotation.PriorityPrecedence;
 import org.apache.causeway.applib.annotation.SemanticsOf;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.internal.base._Strings;
+import org.apache.causeway.viewer.graphql.viewer.test.domain.dept.DeptHead;
+import org.apache.causeway.viewer.graphql.viewer.test.domain.dept.DeptHeadRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -69,24 +71,27 @@ public class AdminMenu {
         return true;
     }
 
-    /**
-     * An action hidden via {@code @ActionLayout(hidden = Where.EVERYWHERE)}, whose
-     * parameter provides choices/default/autoComplete supporting methods.
-     * Used to verify that the rich-schema choices/default/autoComplete resolvers
-     * honour the framework's {@code isVisible()} consent (CWE-863).
-     */
-    @Action(semantics = SemanticsOf.NON_IDEMPOTENT)
-    @ActionLayout(hidden = Where.EVERYWHERE)
-    public void hiddenAction(final String secretParam) {
+    // hidden action used to exercise the rich-schema choices/default/autoComplete resolvers of
+    // action parameters of hidden actions
+    final DeptHeadRepository deptHeadRepository;
+
+    @Action(semantics = SemanticsOf.IDEMPOTENT)
+    public void hiddenSecretAction(final String secretParam, final DeptHead secretHead) {
     }
-    public List<String> choices0HiddenAction() {
+    public boolean hideHiddenSecretAction() {
+        return true;
+    }
+
+    public List<String> choices0HiddenSecretAction(final String secretParam) {
         return List.of("SECRET_CHOICE_XYZ");
     }
-    public String default0HiddenAction() {
+
+    public String default0HiddenSecretAction(final String secretParam) {
         return "SECRET_DEFAULT_XYZ";
     }
-    public List<String> autoComplete0HiddenAction(final String search) {
-        return List.of("SECRET_AUTOCOMPLETE_XYZ");
+
+    public List<DeptHead> autoComplete1HiddenSecretAction(final String secretParam, final DeptHead secretHead, final String search) {
+        return deptHeadRepository.findByNameContaining(search);
     }
 
 }
