@@ -223,7 +223,11 @@ public class SimpleAction
 				throw new IllegalArgumentException(String.format(
                     "The object referenced '%s' has a type '%s' that is not assignable to the required type '%s'",
                     refValue, targetPojoSpec.logicalTypeName(), elementType.logicalTypeName()));
-            return Optional.of(bookmarkedPojo).map(BookmarkedPojo::getTargetPojo);
+            // CAUSEWAY-4050: enforce object-level visibility; an invisible object is
+            // represented as "empty" so that its existence is not disclosed.
+            return Optional.of(bookmarkedPojo)
+                    .map(BookmarkedPojo::getTargetPojo)
+                    .filter(pojo -> ObjectFeatureUtils.isObjectVisible(pojo, context));
         }
 
         var idValue = (String)argumentValue.get("id");
@@ -243,7 +247,10 @@ public class SimpleAction
             return bookmarkIfAny
                     .map(context.bookmarkService::lookup)
                     .filter(Optional::isPresent)
-                    .map(Optional::get);
+                    .map(Optional::get)
+                    // CAUSEWAY-4050: enforce object-level visibility; an invisible object is
+                    // represented as "empty" so that its existence is not disclosed.
+                    .filter(pojo -> ObjectFeatureUtils.isObjectVisible(pojo, context));
         }
         throw new IllegalArgumentException("Either 'id' or 'ref' must be specified for a DomainObject input type");
     }

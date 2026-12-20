@@ -48,7 +48,7 @@ union rich__causeway_feat_ApplicationFeatureViewModel__gqlv_union = rich__causew
 union rich__causeway_feat_ApplicationTypeMember__gqlv_union = rich__causeway_feat_ApplicationTypeAction | rich__causeway_feat_ApplicationTypeCollection | rich__causeway_feat_ApplicationTypeProperty
 
 "Concrete rich object types eligible as an application home page."
-union rich__gqlv_application_home_object = rich__causeway_applib_DomainObjectList | rich__causeway_applib_RoleMemento | rich__causeway_applib_UserMemento | rich__causeway_conf_ConfigurationProperty | rich__causeway_conf_ConfigurationViewmodel | rich__causeway_feat_ApplicationNamespace | rich__causeway_feat_ApplicationType | rich__causeway_feat_ApplicationTypeAction | rich__causeway_feat_ApplicationTypeCollection | rich__causeway_feat_ApplicationTypeProperty | rich__causeway_metamodel_MetamodelInspectView | rich__causeway_security_LoginRedirect | rich__causeway_testing_fixtures_FixtureResult | rich__university_calc_EditableMementoViewModel | rich__university_dept_Department | rich__university_dept_DeptHead | rich__university_dept_StaffMember
+union rich__gqlv_application_home_object = rich__causeway_applib_DomainObjectList | rich__causeway_applib_RoleMemento | rich__causeway_applib_UserMemento | rich__causeway_conf_ConfigurationProperty | rich__causeway_conf_ConfigurationViewmodel | rich__causeway_feat_ApplicationNamespace | rich__causeway_feat_ApplicationType | rich__causeway_feat_ApplicationTypeAction | rich__causeway_feat_ApplicationTypeCollection | rich__causeway_feat_ApplicationTypeProperty | rich__causeway_metamodel_MetamodelInspectView | rich__causeway_security_LoginRedirect | rich__causeway_testing_fixtures_FixtureResult | rich__university_calc_EditableMementoViewModel | rich__university_dept_Archive | rich__university_dept_Department | rich__university_dept_DeptHead | rich__university_dept_StaffMember
 
 "Concrete rich object types assignable to org.apache.causeway.applib.graph.tree.MasterDetailTreeView"
 union rich__org_apache_causeway_applib_graph_tree_MasterDetailTreeView__gqlv_union = rich__causeway_metamodel_MetamodelInspectView
@@ -104,6 +104,9 @@ type Mutation {
   university_calc_Calculator__createEditableMementoViewModel: rich__university_calc_EditableMementoViewModel
   university_calc_Calculator__createSharedViewModel: rich__university_calc_EditableMementoViewModel__gqlv_union
   university_calc_EditableMementoViewModel__age(_target: rich__university_calc_EditableMementoViewModel__gqlv_input, age: Int!): rich__university_calc_EditableMementoViewModel
+  university_dept_Archive__label(_target: rich__university_dept_Archive__gqlv_input, label: String!): rich__university_dept_Archive
+  university_dept_Archive__merge(_target: rich__university_dept_Archive__gqlv_input, other: rich__university_dept_Archive__gqlv_input!): rich__university_dept_Archive
+  university_dept_Archive__rename(_target: rich__university_dept_Archive__gqlv_input, newLabel: String!): rich__university_dept_Archive
   university_dept_Department__addStaffMember(_target: rich__university_dept_Department__gqlv_input, staffMember: rich__university_dept_StaffMember__gqlv_input!): rich__university_dept_Department
   university_dept_Department__addStaffMembers(_target: rich__university_dept_Department__gqlv_input, staffMembers: [rich__university_dept_StaffMember__gqlv_input]): rich__university_dept_Department
   university_dept_Department__changeDeptHead(_target: rich__university_dept_Department__gqlv_input, newDeptHead: rich__university_dept_DeptHead__gqlv_input!): rich__university_dept_Department
@@ -158,6 +161,7 @@ type RICHSchema {
   university_calc_EditableMementoViewModel(object: rich__university_calc_EditableMementoViewModel__gqlv_input): rich__university_calc_EditableMementoViewModel
   university_calc_I18nCalculator: rich__university_calc_I18nCalculator
   university_calc_calculatorHyphenated: rich__university_calc_calculatorHyphenated
+  university_dept_Archive(object: rich__university_dept_Archive__gqlv_input): rich__university_dept_Archive
   university_dept_Department(object: rich__university_dept_Department__gqlv_input): rich__university_dept_Department
   university_dept_Departments: rich__university_dept_Departments
   university_dept_DeptHead(object: rich__university_dept_DeptHead__gqlv_input): rich__university_dept_DeptHead
@@ -237,6 +241,7 @@ type SIMPLESchema {
   university_calc_EditableMementoViewModel(object: simple__university_calc_EditableMementoViewModel__gqlv_input): simple__university_calc_EditableMementoViewModel
   university_calc_I18nCalculator: simple__university_calc_I18nCalculator
   university_calc_calculatorHyphenated: simple__university_calc_calculatorHyphenated
+  university_dept_Archive(object: simple__university_dept_Archive__gqlv_input): simple__university_dept_Archive
   university_dept_Department(object: simple__university_dept_Department__gqlv_input): simple__university_dept_Department
   university_dept_Departments: simple__university_dept_Departments
   university_dept_DeptHead(object: simple__university_dept_DeptHead__gqlv_input): simple__university_dept_DeptHead
@@ -288,6 +293,7 @@ type ScenarioStep {
   university_calc_EditableMementoViewModel(object: rich__university_calc_EditableMementoViewModel__gqlv_input): rich__university_calc_EditableMementoViewModel
   university_calc_I18nCalculator: rich__university_calc_I18nCalculator
   university_calc_calculatorHyphenated: rich__university_calc_calculatorHyphenated
+  university_dept_Archive(object: rich__university_dept_Archive__gqlv_input): rich__university_dept_Archive
   university_dept_Department(object: rich__university_dept_Department__gqlv_input): rich__university_dept_Department
   university_dept_Departments: rich__university_dept_Departments
   university_dept_DeptHead(object: rich__university_dept_DeptHead__gqlv_input): rich__university_dept_DeptHead
@@ -5628,6 +5634,154 @@ type rich__university_calc_calculatorHyphenated__someUuid__gqlv_action_invoke {
   target: String
 }
 
+type rich__university_dept_Archive {
+  "Object metadata"
+  _meta: rich__university_dept_Archive__gqlv_meta
+  "Confidential"
+  confidential: rich__university_dept_Archive__confidential__gqlv_property
+  "Content"
+  content: rich__university_dept_Archive__content__gqlv_property
+  "Id"
+  id: rich__university_dept_Archive__id__gqlv_property
+  "Label"
+  label: rich__university_dept_Archive__label__gqlv_property
+  "Merge"
+  merge: rich__university_dept_Archive__merge__gqlv_action
+  "Rename"
+  rename: rich__university_dept_Archive__rename__gqlv_action
+}
+
+type rich__university_dept_Archive__confidential__gqlv_property {
+  datatype: String
+  disabled: String
+  get: Boolean!
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  set(confidential: Boolean!): rich__university_dept_Archive
+  validate(confidential: Boolean): String
+}
+
+type rich__university_dept_Archive__content__gqlv_property {
+  datatype: String
+  disabled: String
+  get: String!
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  set(content: String!): rich__university_dept_Archive
+  validate(content: String): String
+}
+
+type rich__university_dept_Archive__gqlv_meta {
+  "Navigable ancestors ordered from root to immediate parent."
+  breadcrumbs: [RichNavigableBreadcrumb!]
+  cssClass: String
+  grid: String
+  icon: String
+  id: String!
+  layout: String
+  logicalTypeName: String!
+  saveAs(ref: String): String
+  title: String!
+  version: String
+}
+
+type rich__university_dept_Archive__id__gqlv_property {
+  datatype: String
+  disabled: String
+  get: Long!
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  set(id: Long!): rich__university_dept_Archive
+  validate(id: Long): String
+}
+
+type rich__university_dept_Archive__label__gqlv_property {
+  datatype: String
+  disabled: String
+  get: String!
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  set(label: String!): rich__university_dept_Archive
+  validate(label: String): String
+}
+
+type rich__university_dept_Archive__merge__gqlv_action {
+  disabled: String
+  hidden: Boolean
+  invokeIdempotent(other: rich__university_dept_Archive__gqlv_input!): rich__university_dept_Archive__merge__gqlv_action_invoke
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  "Parameters of this action"
+  params: rich__university_dept_Archive__merge__gqlv_action_params
+  validate(other: rich__university_dept_Archive__gqlv_input): String
+}
+
+type rich__university_dept_Archive__merge__gqlv_action_args {
+  other: rich__university_dept_Archive
+}
+
+type rich__university_dept_Archive__merge__gqlv_action_invoke {
+  "Arguments used to invoke this action"
+  args: rich__university_dept_Archive__merge__gqlv_action_args
+  results: rich__university_dept_Archive
+  target: rich__university_dept_Archive
+}
+
+type rich__university_dept_Archive__merge__gqlv_action_params {
+  "Other"
+  other: rich__university_dept_Archive__merge__other__gqlv_action_parameter
+}
+
+type rich__university_dept_Archive__merge__other__gqlv_action_parameter {
+  choices: [rich__university_dept_Archive]
+  datatype: String
+  disabled(other: rich__university_dept_Archive__gqlv_input): String
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  validity(other: rich__university_dept_Archive__gqlv_input): String
+}
+
+type rich__university_dept_Archive__rename__gqlv_action {
+  disabled: String
+  hidden: Boolean
+  invokeIdempotent(newLabel: String!): rich__university_dept_Archive__rename__gqlv_action_invoke
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  "Parameters of this action"
+  params: rich__university_dept_Archive__rename__gqlv_action_params
+  validate(newLabel: String): String
+}
+
+type rich__university_dept_Archive__rename__gqlv_action_args {
+  newLabel: String
+}
+
+type rich__university_dept_Archive__rename__gqlv_action_invoke {
+  "Arguments used to invoke this action"
+  args: rich__university_dept_Archive__rename__gqlv_action_args
+  results: rich__university_dept_Archive
+  target: rich__university_dept_Archive
+}
+
+type rich__university_dept_Archive__rename__gqlv_action_params {
+  "New Label"
+  newLabel: rich__university_dept_Archive__rename__newLabel__gqlv_action_parameter
+}
+
+type rich__university_dept_Archive__rename__newLabel__gqlv_action_parameter {
+  datatype: String
+  disabled(newLabel: String): String
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  validity(newLabel: String): String
+}
+
 "University department specializing in a field of study"
 type rich__university_dept_Department {
   "Object metadata"
@@ -7621,6 +7775,33 @@ type simple__university_calc_calculatorHyphenated {
   someUuid: UUID
 }
 
+type simple__university_dept_Archive {
+  "Object metadata"
+  _meta: simple__university_dept_Archive__gqlv_meta
+  confidential: Boolean!
+  content: String!
+  id: Long!
+  label: String!
+  "Merge"
+  merge(other: simple__university_dept_Archive__gqlv_input!): simple__university_dept_Archive
+  "Rename"
+  rename(newLabel: String!): simple__university_dept_Archive
+}
+
+type simple__university_dept_Archive__gqlv_meta {
+  "Navigable ancestors ordered from root to immediate parent."
+  breadcrumbs: [RichNavigableBreadcrumb!]
+  cssClass: String
+  grid: String
+  icon: String
+  id: String!
+  layout: String
+  logicalTypeName: String!
+  saveAs(ref: String): String
+  title: String!
+  version: String
+}
+
 "University department specializing in a field of study"
 type simple__university_dept_Department {
   "Object metadata"
@@ -7835,6 +8016,8 @@ enum logicalTypeNames__gqlv_enum {
   org_apache_causeway_applib_graph_tree_MasterDetailTreeView
   "university.calc.EditableMementoViewModel"
   university_calc_EditableMementoViewModel
+  "university.dept.Archive"
+  university_dept_Archive
   "university.dept.Department"
   university_dept_Department
   "university.dept.DeptHead"
@@ -7931,6 +8114,9 @@ scalar LocalDateTime
 
 "An IETF BCP 47 language tag used for java.util.Locale."
 scalar Locale
+
+"A 64-bit signed integer"
+scalar Long
 
 "Causeway markup HTML. This scalar is output-only and clients must treat the content as markup."
 scalar Markup
@@ -8195,6 +8381,15 @@ input rich__university_calc_EditableMementoViewModel__gqlv_input {
   ref: String
 }
 
+input rich__university_dept_Archive__gqlv_input {
+  "Use either 'id' or 'ref'; looks up an entity from the persistent data store, or if a view model, then recreates using the id as a memento of the object's state"
+  id: ID
+  "If object identified by 'id', then optionally specifies concrete type.  This is only required if the parameter type defines a super class"
+  logicalTypeName: logicalTypeNames__gqlv_enum
+  "Use either 'ref' or 'id'; looks up an object previously saved to the execution context using 'saveAs(ref: ...)'"
+  ref: String
+}
+
 input rich__university_dept_Department__gqlv_input {
   "Use either 'id' or 'ref'; looks up an entity from the persistent data store, or if a view model, then recreates using the id as a memento of the object's state"
   id: ID
@@ -8430,6 +8625,15 @@ input simple__org_apache_causeway_testing_fixtures_applib_fixturescripts_Fixture
 }
 
 input simple__university_calc_EditableMementoViewModel__gqlv_input {
+  "Use either 'id' or 'ref'; looks up an entity from the persistent data store, or if a view model, then recreates using the id as a memento of the object's state"
+  id: ID
+  "If object identified by 'id', then optionally specifies concrete type.  This is only required if the parameter type defines a super class"
+  logicalTypeName: logicalTypeNames__gqlv_enum
+  "Use either 'ref' or 'id'; looks up an object previously saved to the execution context using 'saveAs(ref: ...)'"
+  ref: String
+}
+
+input simple__university_dept_Archive__gqlv_input {
   "Use either 'id' or 'ref'; looks up an entity from the persistent data store, or if a view model, then recreates using the id as a memento of the object's state"
   id: ID
   "If object identified by 'id', then optionally specifies concrete type.  This is only required if the parameter type defines a super class"

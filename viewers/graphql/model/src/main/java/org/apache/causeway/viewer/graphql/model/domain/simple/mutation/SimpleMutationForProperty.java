@@ -32,6 +32,7 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -118,6 +119,10 @@ public class SimpleMutationForProperty extends Element {
                     .orElseThrow(); // TODO: better error handling if no such object found.
 
         var mo = ManagedObject.adaptSingular(objectSpec, sourcePojo);
+
+        // CAUSEWAY-4050: enforce object-level visibility of the mutation target
+        if (!MmVisibilityUtils.isVisible(mo, InteractionInitiatedBy.USER))
+            throw new HiddenException(objectSpec.getFeatureIdentifier());
 
         Map<String, Object> arguments = dataFetchingEnvironment.getArguments();
         Object argumentValue = arguments.get(oneToOneAssociation.asciiId());
