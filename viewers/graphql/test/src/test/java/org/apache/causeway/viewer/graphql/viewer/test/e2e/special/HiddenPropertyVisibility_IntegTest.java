@@ -57,11 +57,12 @@ public class HiddenPropertyVisibility_IntegTest extends Abstract_IntegTest {
 
     /**
      * Rich schema: {@code hiddenPhoto { get { ... } }} is resolved by
-     * {@code RichAssociationGet#fetchData} and the rich LOB sub-field fetchers, none of which
-     * check whether the property is hidden.
+     * {@code RichAssociationGet#fetchData} and the rich LOB sub-field fetchers, which check
+     * whether the property is hidden and raise a {@code HiddenException} if it is, so GraphQL
+     * returns the {@code get} field nulled out and its sub-fields are absent rather than null.
      */
     @Test
-    void rich_schema_hidden_property_get_does_not_disclose_value() throws Exception {
+    void rich_schema_hidden_property_get_does_not_disclose_value() {
         var response = submit();
         var root = objectMapper.readTree(response);
         var hiddenPhoto = root.at("/data/rich/university_dept_Staff/findStaffMemberByName/invoke/results/hiddenPhoto");
@@ -73,27 +74,29 @@ public class HiddenPropertyVisibility_IntegTest extends Abstract_IntegTest {
                 .as("rich 'get' on a hidden property must not disclose metadata or content")
                 .doesNotContain("hidden.pdf")
                 .doesNotContain("CONFIDENTIAL_RESOURCE_CONTENT");
-        assertThat(hiddenPhoto.at("/get/name").isNull())
+        assertThat(isNullOrEmpty(hiddenPhoto.at("/get/name")))
                 .as("hidden blob metadata must not be readable via rich 'get'")
                 .isTrue();
-        assertThat(hiddenPhoto.at("/get/mimeType").isNull())
+        assertThat(isNullOrEmpty(hiddenPhoto.at("/get/mimeType")))
                 .as("hidden blob mimeType must not be readable via rich 'get'")
                 .isTrue();
-        assertThat(hiddenPhoto.at("/get/byteLength").isNull())
+        assertThat(isNullOrEmpty(hiddenPhoto.at("/get/byteLength")))
                 .as("hidden blob byteLength must not be readable via rich 'get'")
                 .isTrue();
-        assertThat(hiddenPhoto.at("/get/bytes").isNull())
+        assertThat(isNullOrEmpty(hiddenPhoto.at("/get/bytes")))
                 .as("hidden blob content/url must not be readable via rich 'get'")
                 .isTrue();
     }
 
     /**
      * Simple schema: {@code hiddenPhoto { name mimeType bytes }} is resolved by
-     * {@code SimpleProperty#fetchData} (which early-returns for Blob/Clob before any
-     * visibility check) and {@code SimplePropertyLobAbstract#fetchDataFromLob}.
+     * {@code SimpleProperty#fetchData} and {@code SimplePropertyLobAbstract#fetchDataFromLob},
+     * both of which check member visibility and raise a {@code HiddenException} for a hidden
+     * member, so GraphQL returns the {@code hiddenPhoto} field nulled out and the sub-fields
+     * are absent rather than null.
      */
     @Test
-    void simple_schema_hidden_lob_read_does_not_disclose_metadata() throws Exception {
+    void simple_schema_hidden_lob_read_does_not_disclose_metadata() {
         var response = submit();
         var root = objectMapper.readTree(response);
         var hiddenPhoto = root.at("/data/simple/university_dept_Staff/findStaffMemberByName/hiddenPhoto");
@@ -102,13 +105,13 @@ public class HiddenPropertyVisibility_IntegTest extends Abstract_IntegTest {
                 .as("simple-schema read of a hidden blob must not disclose metadata or content")
                 .doesNotContain("hidden.pdf")
                 .doesNotContain("CONFIDENTIAL_RESOURCE_CONTENT");
-        assertThat(hiddenPhoto.at("/name").isNull())
+        assertThat(isNullOrEmpty(hiddenPhoto.at("/name")))
                 .as("hidden blob metadata must not be readable via the simple schema")
                 .isTrue();
-        assertThat(hiddenPhoto.at("/mimeType").isNull())
+        assertThat(isNullOrEmpty(hiddenPhoto.at("/mimeType")))
                 .as("hidden blob mimeType must not be readable via the simple schema")
                 .isTrue();
-        assertThat(hiddenPhoto.at("/bytes").isNull())
+        assertThat(isNullOrEmpty(hiddenPhoto.at("/bytes")))
                 .as("hidden blob content/url must not be readable via the simple schema")
                 .isTrue();
     }
@@ -120,7 +123,7 @@ public class HiddenPropertyVisibility_IntegTest extends Abstract_IntegTest {
      * {@code autoCompleteHiddenHead} without checking whether the property is hidden.
      */
     @Test
-    void rich_schema_hidden_property_choices_and_autocomplete_do_not_disclose_data() throws Exception {
+    void rich_schema_hidden_property_choices_and_autocomplete_do_not_disclose_data() {
         var response = submit();
         var root = objectMapper.readTree(response);
         var hiddenHead = root.at("/data/rich/university_dept_Departments/findDepartmentByName/invoke/results/hiddenHead");
@@ -147,7 +150,7 @@ public class HiddenPropertyVisibility_IntegTest extends Abstract_IntegTest {
      * supporting methods of the hidden action without checking whether the action is visible.
      */
     @Test
-    void rich_schema_hidden_action_param_choices_default_and_autocomplete_do_not_disclose_data() throws Exception {
+    void rich_schema_hidden_action_param_choices_default_and_autocomplete_do_not_disclose_data() {
         var response = submit();
         var root = objectMapper.readTree(response);
         var hiddenAction = root.at("/data/rich/university_admin_AdminMenu/hiddenSecretAction");
