@@ -39,6 +39,7 @@ import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectActionParameter;
@@ -165,6 +166,10 @@ public class SimpleMutationForAction extends Element {
         }
 
         ManagedObject managedObject = ManagedObject.adaptSingular(objectSpec, sourcePojo);
+
+        // CAUSEWAY-4050: enforce object-level visibility of the mutation target
+        if (!MmVisibilityUtils.isVisible(managedObject, InteractionInitiatedBy.USER))
+            throw new HiddenException(objectSpec.getFeatureIdentifier());
 
         var visibleConsent = objectAction.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
         if (visibleConsent.isVetoed())

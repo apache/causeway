@@ -29,13 +29,17 @@ import java.util.function.Function;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.core.config.CausewayConfiguration;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.members.cssclass.CssClassFacet;
 import org.apache.causeway.core.metamodel.facets.object.entity.EntityFacet;
 import org.apache.causeway.core.metamodel.facets.object.layout.LayoutPrefixFacet;
 import org.apache.causeway.core.metamodel.object.Bookmarkable;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.objectmanager.ObjectManager;
 import org.apache.causeway.viewer.graphql.model.domain.common.query.ResourcePath;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * Metadata for every domain object.
@@ -100,11 +104,26 @@ public class CommonMetaFetcher {
                 .map(current -> traverseBreadcrumbs(
                         bookmark,
                         current.getPojo(),
-                        pojo -> objectManager.adapt(pojo).objSpec().getNavigableParent(pojo),
+                        this::visibleNavigableParent,
                         bookmarkService::bookmarkFor,
                         pojo -> objectManager.adapt(pojo).getTitle(),
                         this::breadcrumbIcon))
                 .orElseGet(List::of);
+    }
+
+    /**
+     * CAUSEWAY-4050: resolves the navigable parent, but only if it is visible;
+     * the breadcrumb traversal fails closed (stops) at any ancestor that is not visible,
+     * so that hidden ancestors are not disclosed.
+     */
+    private @Nullable Object visibleNavigableParent(final Object pojo) {
+        var parentPojo = objectManager.adapt(pojo).objSpec().getNavigableParent(pojo);
+        if (parentPojo == null) {
+            return null;
+        }
+        return MmVisibilityUtils.isVisible(objectManager.adapt(parentPojo), InteractionInitiatedBy.USER)
+                ? parentPojo
+                : null;
     }
 
     static List<Map<String, String>> traverseBreadcrumbs(
@@ -215,7 +234,10 @@ public class CommonMetaFetcher {
 
     private Optional<ManagedObject> managedObject() {
         return bookmarkService.lookup(bookmark)
-                .map(objectManager::adapt);
+                .map(objectManager::adapt)
+                // CAUSEWAY-4050: enforce object-level visibility, so that metadata of hidden
+                // objects (eg title, version, grid, icon, breadcrumbs) is not disclosed.
+                .filter(mo -> MmVisibilityUtils.isVisible(mo, InteractionInitiatedBy.USER));
     }
 
     private static IllegalStateException breadcrumbFailure(final String code, final String message) {
