@@ -67,16 +67,10 @@ vulnerabilities via public GitHub issues.
 * **Current channel** (verified against the
   [ASF project security listing](https://security.apache.org/projects/)):
   Apache Causeway is registered under the general ASF security address,
-  **`security@apache.org`** (with "Causeway" in the subject line), and has an
-  experimental advisories page at
+  **`security@apache.org`** — send security-related communication to that
+  address **with "Causeway" in the subject line** — and has an experimental
+  advisories page at
   [`security.apache.org/projects/causeway/`](https://security.apache.org/projects/causeway/).
-* **No project-specific channel exists yet**: the repository has no
-  `SECURITY.md`, and neither `.asf.yaml`, the repository README, nor the
-  project website defines a dedicated address such as
-  `security@causeway.apache.org`. Whether to create a project-specific
-  private security list (as, for example, Apache Airflow and Apache Tomcat
-  do) is an _open question for the PMC_; if decided, this section and the
-  ASF project listing must be updated to the new address.
 * Once published, this document should be linked from the project website in
   the same place as the reporting instructions, and a link to it can then be
   added to the ASF project listing as the project's "Security model".

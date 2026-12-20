@@ -103,6 +103,5 @@ flowchart LR
   discoverability and is not a vulnerability. The exposure is **not
   configurable**: `WebModuleRestfulObjects` hard-codes the pass-thru paths
   `{base-path}/swagger` and `{base-path}/health` when it registers the
-  interaction filter, and no configuration property alters this. _Open
-  question for the PMC: whether to make the Swagger endpoint's exposure
-  configurable._
+  interaction filter, and no configuration property alters this. It is not
+  intended to make the Swagger endpoint's exposure configurable.
