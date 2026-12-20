@@ -14,9 +14,21 @@
   Operators must restrict access to application logs and to the audit/
   execution log data to roles that are trusted with that data (see
   [7](07-operational-responsibilities.md)).
-* The framework itself does not log passwords or credential material.
-  _**needs confirmation** — verify what `WebModuleLogOnExceptionLogger` and
-  the interaction-logging infrastructure record on authentication failures._
+* The framework itself does not log passwords or credential material
+  (verified). An authentication failure produces **no log entry at all**: the
+  Wicket sign-in redirect, the RestfulObjects `401`/BASIC challenge, the
+  SecMan failure, and the Web Components authentication-failure handlers all
+  emit nothing containing user information (the only log statements on the
+  authentication-failure paths are parameterless: SecMan's `login failed:
+  username is null`, and Wicket's `session was not opened (because not
+  authenticated)`). The only exception-logging facility,
+  `CausewayLogOnExceptionFilter` (registered last on all protected paths),
+  fires only when a protected request *throws*: it logs the exception class
+  name, the request URL including query string, and the stack trace, then
+  rethrows. It never inspects the request body, and a failed login produces a
+  `401` or a form error rather than an exception, so it is not triggered by
+  bad credentials; see [2](02-authentication.md) (session and credential
+  handling) for the full detail.
 * **Application code can log anything**, including sensitive domain data; the
   safety of log content for end users is therefore fundamentally an
   application concern, not a framework guarantee.
@@ -42,11 +54,32 @@ flowchart LR
 * Authentication failures use a generic message (see
   [2](02-authentication.md)).
 * Domain-level errors surfaced in the UI/REST responses are shown to users who
-  are authorized for the failing feature; the details shown depend on the
-  application's error handling configuration.
-  _**needs confirmation** — document exactly what information (exception
-  class/message, stack trace) is exposed to users on error in production
-  mode vs. development mode for each viewer._
+  are authorized for the failing feature. What exactly is exposed, per viewer
+  (verified — **there is no production-vs-development distinction**; the
+  framework does not gate any of this on `isProduction()`):
+    * **Wicket** — an unhandled exception renders the `ErrorPage` (for
+      signed-in users; unauthenticated users get the same panel on the
+      sign-in page). It always shows the exception's main message (the
+      recognized text when an `ExceptionRecognizer` matches, otherwise the
+      exception's own message). The **full stack trace of the entire causal
+      chain** (exception class names, messages, and every stack frame
+      `Class#method(File:line)`) is shown as well — unless the exception is an
+      authorization exception or is recognized (e.g. expired page, missing
+      bookmark), or the application's `ErrorReportingService` reports a
+      ticket whose stack-trace policy is `HIDE`.
+    * **RestfulObjects** — the error body is JSON `{httpStatusCode, message,
+      detail}` where `message` is the exception message (the recoverable
+      exception's, if any). `detail` — for every status except `200` and
+      `404` — contains the **exception class name, message, full stack trace,
+      and the recursive `causedBy` chain**; `404` and `200` responses carry no
+      `detail`.
+    * **GraphQL / Web Components** — Spring GraphQL's default error handling
+      returns the exception **message only** (no class name, no stack trace);
+      the Web Components viewers render that message.
+* Applications can shape this: `ExceptionRecognizer` beans (Wicket, and
+  message selection in the RESTfulObjects viewer) and
+  `ErrorReportingService` (Wicket) control the user-facing text and the
+  stack-trace policy.
 
 ## Version disclosure
 
@@ -67,6 +100,9 @@ flowchart LR
   [4](04-viewers-transport-sessions.md)). That means an unauthenticated
   attacker can learn the API structure and, consequently, the shape of the
   domain model, without holding an account. This is intended for API
-  discoverability and is not a vulnerability. _**needs confirmation** — the
-  PMC may wish to make the Swagger endpoint's exposure configurable and to
-  state that explicitly._
+  discoverability and is not a vulnerability. The exposure is **not
+  configurable**: `WebModuleRestfulObjects` hard-codes the pass-thru paths
+  `{base-path}/swagger` and `{base-path}/health` when it registers the
+  interaction filter, and no configuration property alters this. _Open
+  question for the PMC: whether to make the Swagger endpoint's exposure
+  configurable._

@@ -10,12 +10,53 @@ login page; the RESTful API returns `401` (see
 [4. Viewers, transport and sessions](04-viewers-transport-sessions.md)).
 Authentication is evaluated per request via the `Authenticator` SPI; there is
 no mechanism by which an unauthenticated request can invoke a domain action or
-read a domain object.
+read a domain object (the single caveat — the GraphQL viewer's anonymous
+execution when no fallback user is configured — is covered by the
+[public endpoints](#public-endpoints-verified-per-viewer) notes below and by
+[3. Authorization](03-authorization.md)).
 
-_**needs confirmation** — verify the full list of public endpoints per viewer
-before publishing (see [8](08-expected-behaviors-not-vulnerabilities.md) for
-the currently known public paths: login page, static assets, REST `/swagger`
-and `/health`)._
+### Public endpoints (verified per viewer)
+
+The complete list of paths reachable **without** authentication in a default
+configuration — every other path requires a valid authentication:
+
+| Viewer (default base path) | Public paths | Serves |
+|----------------------------|--------------|--------|
+| **Wicket** (`/wicket`) | `/wicket/signin`; the self-service account pages `/wicket/signup`, `/wicket/signup/verify`, `/wicket/password/reset`; `/wicket/logout`; Wicket's own static resources (JS/CSS/images, webjars) | The sign-in page, the self-service account pages and static resources. |
+| **RestfulObjects** (`/restful`) | `/restful/swagger/{private,prototyping,public}`, `/restful/health` | The OpenAPI spec (generated for the anonymous user) and the health status; everything else under the API path without a valid authentication is rejected with `401` (default strategy: HTTP Basic). |
+| **Web Components — HTMX** (`/htmx`) | `/htmx/login` (GET and POST), `/htmx/login.css`, `/causeway-htmx/**`, `/causeway-webcomponents/**`, `/webjars/htmx.org/**` (plus a configured application stylesheet, if any) | The login form and static viewer assets; all other requests under the viewer base path and the GraphQL endpoint require authentication. |
+| **Web Components — Vue** (`/vue`) | `/vue/login` (GET and POST), `/vue/login.css`, `/vue/assets/**`, `/causeway-webcomponents/**`, `/webjars/font-awesome/**` | The login form and static viewer assets; all other requests under the viewer base path and the GraphQL endpoint require authentication. |
+| **Spring Boot Actuator** (any web app) | `/actuator/health` | Health status for load balancers and orchestration (Spring Boot default: only `health` is web-exposed and readable without authentication). |
+
+Notes (from the code audit):
+
+* **Wicket.** All content pages (`HomePage`, `DomainObjectPage`,
+  `StandaloneCollectionPage`, `ValuePage`, `VoidReturnPage`, `ErrorPage`)
+  are annotated `@AuthorizeInstantiation(AUTHORIZED_USER_ROLE)`; the Wicket
+  application extends `AuthenticatedWebApplication` (wicket-auth-roles),
+  whose role authorization strategy redirects unauthenticated requests for
+  those pages to the sign-in page. The account-management pages listed above
+  deliberately carry no such annotation — sign-up and password reset must be
+  reachable before login (both can be switched off via the
+  `suppress-signup` / `suppress-password-reset` viewer settings).
+* **RestfulObjects.** The pass-thru list is exactly `{base-path}/swagger` and
+  `{base-path}/health` (prefix match, configured by
+  `WebModuleRestfulObjects`); the swagger endpoints are generated via
+  `callAnonymous`, the health endpoint by `HealthResource`.
+* **GraphQL.** The GraphQL viewer registers no HTTP authentication of its
+  own; the identity a query runs as is resolved through the
+  `UserMementoProvider` SPI. The default implementation uses the configured
+  fallback user
+  (`causeway.viewer.graphql.authentication.fallback.username`) — the same
+  identity for every user — or, if none is set, the **anonymous** user (the
+  framework does not propagate the Web Components' logged-in principal). The
+  effective protection is therefore the authorization layer
+  ([3](03-authorization.md)), which grants nothing to the anonymous user
+  unless the application explicitly does so. When paired with the Web
+  Components (HTMX / Vue) SecMan modules, the `/graphql` endpoint is
+  additionally protected by their Spring Security chain. The optional
+  GraphiQL UI (`spring.graphql.graphiql.enabled`) is disabled by default
+  (it is enabled in the sample applications).
 
 ## Mechanisms
 
@@ -89,9 +130,20 @@ sequenceDiagram
 
 ## Session and credential handling (framework behavior)
 
-* The framework does not log passwords or other credential material in its own
-  logging. _**needs confirmation** — audit the log-on exception logger
-  (`WebModuleLogOnExceptionLogger`) to confirm what it records on failed
-  logins before publishing._
+* The framework does not log passwords or other credential material in its
+  own logging. A failed SecMan login (unknown user, wrong password, locked
+  account, or missing username) is rejected silently — the only log
+  statement on the SecMan login path is `login failed: username is null`,
+  which records no value — and neither the Wicket sign-in page, the web
+  components authentication bridge, nor the RestfulObjects `401` path emits
+  any log on login failure.
+  The one exception-logging facility, `WebModuleLogOnExceptionLogger`
+  (`CausewayLogOnExceptionFilter`, registered on all protected paths), logs
+  the exception class, request URL with query string, and stack trace when
+  a protected request *throws* an exception (it exists to diagnose client
+  aborts and similar I/O failures). It never inspects the request body, so
+  POSTed credentials are not recorded; and a failed login produces a `401`
+  or a form error rather than an exception, so it is not triggered by a
+  bad password in the first place.
 * Credentials are passed over whatever transport the operator configures; the
   framework does not enforce TLS (see [4](04-viewers-transport-sessions.md)).

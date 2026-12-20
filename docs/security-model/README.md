@@ -1,7 +1,6 @@
 # Apache Causeway — Security Model
 
-> **Status: DRAFT** — prepared for PMC review. Items marked _needs confirmation_
-> must be verified before this document is published. Once approved, this content
+> **Status: DRAFT** — prepared for PMC review. Once approved, this content
 > should be published on the project website / documentation site, in the same
 > place as (or linked from) the information explaining how to report security
 > issues, per the [ASF guidance on documenting your security model](https://cwiki.apache.org/confluence/spaces/SECURITY/pages/308153000/Documenting+your+security+model).
@@ -25,7 +24,7 @@ The following diagram orients the reader; each numbered document covers one
 area in depth.
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph UNTRUSTED[Untrusted clients]
         U[End users - browser]
         C[API clients]
@@ -60,16 +59,30 @@ flowchart TB
 
 ## How to report a security issue
 
-_**needs confirmation** — align with the project's actual reporting channel
-before publishing._ Security issues should be reported to the Apache Causeway
-security team in accordance with the
-[Apache Software Foundation's security reporting guidelines](https://security.apache.org/security-vulnerability-reporting/).
-Do not report security vulnerabilities via public GitHub issues.
+Security issues should be reported **privately** to the ASF Security Team, in
+accordance with the [Apache Software Foundation's security reporting
+guidelines](https://www.apache.org/security/). Do not report security
+vulnerabilities via public GitHub issues.
+
+* **Current channel** (verified against the
+  [ASF project security listing](https://security.apache.org/projects/)):
+  Apache Causeway is registered under the general ASF security address,
+  **`security@apache.org`** (with "Causeway" in the subject line), and has an
+  experimental advisories page at
+  [`security.apache.org/projects/causeway/`](https://security.apache.org/projects/causeway/).
+* **No project-specific channel exists yet**: the repository has no
+  `SECURITY.md`, and neither `.asf.yaml`, the repository README, nor the
+  project website defines a dedicated address such as
+  `security@causeway.apache.org`. Whether to create a project-specific
+  private security list (as, for example, Apache Airflow and Apache Tomcat
+  do) is an _open question for the PMC_; if decided, this section and the
+  ASF project listing must be updated to the new address.
+* Once published, this document should be linked from the project website in
+  the same place as the reporting instructions, and a link to it can then be
+  added to the ASF project listing as the project's "Security model".
 
 ## How to read this draft
 
 * Code references (e.g. `AuthorizorSecman`, `WebModuleRestfulObjects`) identify
   the framework component that implements a guarantee, so reviewers can verify
   each claim.
-* _needs confirmation_ marks a claim that was not fully verified against the
-  current codebase, or that is a policy decision the PMC must make.
