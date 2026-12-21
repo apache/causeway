@@ -1,0 +1,154 @@
+# 07 - Proposal: Shared Hull Abstraction Layer
+
+## 1. Module placement (decided, landed)
+
+**Decision: the module is `core/hull`** - artifactId `causeway-core-hull`, package
+`org.apache.causeway.core.hull`, depending only on `causeway-applib` + `causeway-core-metamodel`. It is
+registered in `core/pom.xml` and `bom/pom.xml`, and its pom description already states the intent: "Shared
+layer of abstraction that all Causeway clients (the GraphQL, RestfulObjects and Wicket viewers, and the
+WrapperFactory) delegate to." Landing it inside `core/` achieves the dependency goals the original
+proposal had for a top-level `kernel/`:
+
+- Viewers already depend on `core/*`, so adding a `core/hull` dependency is trivial.
+- `WrapperFactory` lives in `core/runtimeservices`; the hull keeps
+  `core/runtimeservices -> core/hull -> core/metamodel` acyclic.
+- `viewers/commons` stays as-is: its `UiProperty`/`UiParameter`/menu/decorator abstractions are **UI-layer** and
+  sit above the hull. Wicket already implements them (`UiPropertyWkt`, `ActionModel`); the hull does not
+  replace them.
+
+Historical note: the original recommendation was a top-level `kernel/`; `core/viewerkernel` was also
+considered (works, but blurs the "all clients delegate here" intent). `core/hull` landed as the compromise -
+inside `core/`, yet clearly named as the shared layer all clients delegate to.
+
+## 2. Hull API sketch
+
+Style per the causeway-metamodel skill: records, sealed interfaces, Apache license headers on every new file.
+The hull wraps the existing public handle API (`PropertyHandle`/`CollectionHandle`/`ActionHandle` are public;
+`MemberHandle.Capability`/`CapabilityRecord` stay package-private in `spec/feature` - the hull does not need
+them). Dependency constraint: `causeway-applib` + `causeway-core-metamodel` only.
+
+```java
+// InteractionContext - the (initiatedBy, where, intent) triple, threaded through everything
+public record InteractionContext(
+        InteractionInitiatedBy initiatedBy,
+        Where where,
+        AccessIntent accessIntent) {
+    // factories: forUser(), forFramework(), forPassThrough(); defaults Where.ANYWHERE
+}
+
+// ObjectResolution - LANDED (CAUSEWAY-4086), in core/hull. Actual shape (a @UtilityClass):
+//   isObjectVisible(ObjectManager, Object|ManagedObject, InteractionInitiatedBy) - overloads
+//   resolveManagedObject(BookmarkService, ObjectManager, Bookmark, InteractionInitiatedBy)
+//       -> Optional<ManagedObject>  // empty if stale OR invisible: existence not disclosed
+// Only InteractionInitiatedBy.USER enforces visibility; FRAMEWORK/PASS_THROUGH skip it by design.
+
+// ObjectFacade - PLANNED (long-term vision). Given a Bookmark + who is asking
+// (InteractionInitiatedBy / InteractionContext), a hull service returns a facade on the domain
+// object that encapsulates: visibility/consent, bookmark resolution + staleness, member access,
+// action invocation, and veto->error mapping. ObjectResolution.resolveManagedObject (empty for
+// invisible/stale, no existence disclosure) is step one toward this - not yet the facade.
+public interface ObjectFacade {
+    Bookmark bookmark();
+    boolean isVisible(InteractionContext context);
+    <T> Optional<T> readProperty(ObjectSpecification prop, InteractionContext context);
+    void writeProperty(ObjectSpecification prop, Object value, InteractionContext context);
+    // action invocation + veto->InteractionError mapping happen here, not per client
+}
+
+// MemberAccess - checked, context-bound member access (replaces RichMemberAccess + consent wrappers)
+public record BoundMember(
+        ManagedObject target, ObjectMember member, InteractionContext context) {
+    Consent visibility();
+    Consent usability();
+    Optional<ManagedObject> read();                    // checked get (veto -> Optional.empty or throw)
+    ManagedObject write(ManagedObject proposedValue);  // checked set (validity included)
+    Can<ManagedObject> choices();
+}
+
+// ActionInvocation - negotiate -> validate -> execute pipeline
+public final class ActionInvocationPipeline {
+    public Negotiation negotiate(ManagedObject target, ObjectAction action, InteractionContext context);
+    public Outcome execute(Negotiation negotiation);  // collects per-param + action vetoes
+}
+
+// InteractionErrors - sealed hierarchy; per-client adapters map to client error types
+public sealed interface InteractionError permits Hidden, Disabled, Invalid, NotFound {
+    InteractionVeto veto();
+    record Hidden(ObjectMember member, InteractionVeto veto) implements InteractionError {};
+    record Disabled(ObjectMember member, InteractionVeto veto) implements InteractionError {};
+    record Invalid(ObjectMember member, InteractionVeto veto) implements InteractionError {};
+    record NotFound(Identifier.Type type, String memberId) implements InteractionError {};
+}
+
+// MemberListing - visible members honoring mixins
+public final class MemberListing {
+    Stream<OneToOneAssociation> properties(ObjectSpecification spec, InteractionContext context);
+    Stream<OneToManyAssociation> collections(ObjectSpecification spec, InteractionContext context);
+    Stream<ObjectAction> actions(ObjectSpecification spec, InteractionContext context);
+}
+```
+
+## 3. What does NOT move into the hull
+
+- **WrapperFactory-unique concerns**: the event bus (`InteractionListener` dispatch), command
+  recording/replay (`CommandExecutorServiceDefault`), proxy generation (`ProxyGenerator`), async execution.
+  These stay in `core/runtimeservices`; WrapperFactory delegates only resolution/consent/access/invocation.
+- **UI-layer abstractions** in `viewers/commons` (`UiProperty`, `UiParameter`, menu, decorators, rendering hints).
+- **`MemberHandle.Unsafe` itself** - it stays in `core/metamodel` for deliberate consent bypass
+  (bookmark extraction, command replay). The hull does not remove it; it ensures each client pairs access with
+  an explicit check, matching today's semantics.
+- **The legacy `Managed*`/`ParameterNegotiationModel` stack** is not deleted up front. It is absorbed gradually
+  (Phase 6) as the hull covers RO/W usage; Wicket's observable validation may need a hull equivalent first.
+
+## 4. Migration plan (behavior-preserving, gated)
+
+Seed from GraphQL (best gates), then WrapperFactory, then RO, then Wicket last (weakest gate).
+Security fixes (object-level visibility in RO/W/WF) are **separate, explicitly approved changes**, not smuggled
+into "behavior-preserving" phases.
+
+| Phase | Work | Client touched | Gate (must stay green) |
+|-------|------|----------------|------------------------|
+| **0** | **Partially done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`. Remaining: dedupe GraphQL's two `asPojo` implementations into `ObjectResolution`, and wire `ObjectVisibility_IntegTest` as the acceptance test. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
+| **1** | `MemberAccess`; GraphQL `RichMemberAccess` delegates to it. Replace the ~40 hardcoded `USER` references (21 files) and `ANYWHERE` sites with a GraphQL-level `InteractionContext`. | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
+| **2** | `ActionInvocation` pipeline; GraphQL `RichMutationForAction`/`SimpleMutationForAction` delegate. | GraphQL | same |
+| **3** | WrapperFactory adopts `InteractionContext` (make `Where` explicit - resolves the `:430` REVIEW), `MemberAccess`, `InteractionErrors`. Keep events/commands/proxying. **Security:** add object-level visibility to `invoke` (sign-off + new tests). | WrapperFactory | `WrapperFactoryDefaultTest`, `ProxyCreatorTestUsingCodegenPlugin`, `regressiontests/core-wrapperfactory`, command-executor tests, `core/mmtest` |
+| **4** | RO adopts `InteractionContext` (`ResourceContext` wraps it), `ObjectResolution` (+ visibility check, sign-off), `ActionInvocation` (its pipeline is the template). Add an invisible-object scenario test (none exists today). | RO | `viewers/restfulobjects/test` scenarios + new scenario |
+| **5** | **First add e2e/observation tests to Wicket** (it has none), then adopt `InteractionContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`. | Wicket | `viewers/wicket/ui-test` + newly added tests |
+| **6** | Retire legacy `Managed*`/`*Interaction`/`ParameterNegotiationModel` usage as the hull covers it; audit every remaining `MemberHandle.Unsafe` call site and document why it is safe. | all | `core/mmtest` + all client gates |
+
+Each phase is one behavior-preserving commit series; the security additions (object-level visibility outside
+GraphQL) are flagged separately and require explicit approval because they change observable behavior
+(200-vs-404 / hidden-vs-visible).
+
+## 5. Test gates summary
+
+| Gate | Module | Files | Role |
+|------|--------|-------|------|
+| Metamodel regression | `core/mmtest` | ~209 | main gate for any `core/metamodel` change |
+| GraphQL | `viewers/graphql/test`, `test2` | 36 + 5 (~28 e2e) | strongest client gate; seed |
+| RO | `viewers/restfulobjects/test` | 4 scenario e2e + units | medium |
+| Wicket | `viewers/wicket/ui-test` | 24 (unit/component, no e2e) | weakest - add tests first |
+| WrapperFactory | `core/runtimeservices/src/test`, `regressiontests/core-wrapperfactory` | units + async e2e | good |
+
+## 6. Risks
+
+1. **Wicket has no e2e tests** - Phase 5 is risky until tests are added (Phase 5 precondition).
+2. **Legacy stack hardcodes `USER`** (`ManagedProperty:123,137-139`, `ManagedCollection:86`,
+   `ActionInteraction:113,144,155`, `ParameterNegotiationModel:192,226,230`). The hull must not change
+   `initiatedBy` semantics in behavior-preserving phases; any change is a security-relevant edit.
+3. **Check-then-access pairing** - RO renderers and the legacy stack separate the consent check from the
+   `Unsafe` access. Replacing both with a checked handle is safe only where the check and access use the same
+   `(initiatedBy, where)`; audit each site.
+4. **Mixin subtleties** (D10) - `MixedInMember`, `CAUSEWAY-3648` composite values, and `MixedIn.EXCLUDED/INCLUDED`
+   policies differ per client; `MemberListing` must be tested against each client's expectations.
+5. **`viewers/webcomponents` is currently broken** (commented out of the root pom after the Spring Boot
+   GraphQL upgrade) - out of scope, but note it as a future hull consumer.
+
+## 7. Suggested first step
+
+The hull and `ObjectResolution` have already landed (CAUSEWAY-4086), and GraphQL delegates at
+`isObjectVisible`/`visibleNavigableParent`/`managedObject`. Finish phase 0: move the two GraphQL `asPojo`
+implementations (`ObjectFeatureUtils.asPojo` + `SimpleAction.asPojo`) into `ObjectResolution` - removing the
+worst duplication (D1) - and wire `ObjectVisibility_IntegTest` as the acceptance test. Then pursue
+`ObjectFacade` (section 2): the facade-first shape that turns resolution + visibility + member access +
+action invocation into one client-agnostic entry point.

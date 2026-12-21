@@ -24,9 +24,9 @@ import java.util.Optional;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.ObjectResolution;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectActionParameter;
@@ -45,18 +45,15 @@ public class ObjectFeatureUtils {
             final Object argumentValue,
             final Environment environment,
             final Context context) {
-        if (argumentValue == null) {
+        if (argumentValue == null)
             return Optional.empty();
-        }
-        if (!(argumentValue instanceof Map<?, ?> input)) {
+        if (!(argumentValue instanceof Map<?, ?> input))
             throw invalidObjectInput(declaredType);
-        }
 
         var refValue = input.get("ref");
         if (refValue != null) {
-            if (!(refValue instanceof String ref)) {
+            if (!(refValue instanceof String ref))
                 throw invalidObjectInput(declaredType);
-            }
             var bookmarkedPojo = environment.getGraphQlContext().<BookmarkedPojo>get(keyFor(ref));
             return compatiblePojo(declaredType, bookmarkedPojo != null
                     ? bookmarkedPojo.getTargetPojo()
@@ -65,25 +62,21 @@ public class ObjectFeatureUtils {
 
         var idValue = input.get("id");
         if (idValue != null) {
-            if (!(idValue instanceof String id)) {
+            if (!(idValue instanceof String id))
                 throw invalidObjectInput(declaredType);
-            }
             var selectedType = input.get("logicalTypeName");
-            if (selectedType != null && !(selectedType instanceof ObjectSpecification)) {
+            if (selectedType != null && !(selectedType instanceof ObjectSpecification))
                 throw invalidObjectInput(declaredType);
-            }
             var selectedSpecification = (ObjectSpecification) selectedType;
             if (selectedSpecification != null
-                    && !declaredType.isAssignableFrom(selectedSpecification.correspondingClass())) {
+                    && !declaredType.isAssignableFrom(selectedSpecification.correspondingClass()))
                 throw new IllegalArgumentException(String.format(
                         "The selected logical type is not assignable to required type '%s'",
                         declaredType.logicalTypeName()));
-            }
-            if (declaredType.isAbstract() && selectedSpecification == null) {
+            if (declaredType.isAbstract() && selectedSpecification == null)
                 throw new IllegalArgumentException(String.format(
                         "The 'logicalTypeName' is required with 'id' for abstract input type '%s'",
                         declaredType.logicalTypeName()));
-            }
 
             Optional<Bookmark> bookmark = selectedSpecification != null
                     ? Optional.of(Bookmark.forLogicalTypeNameAndIdentifier(
@@ -114,9 +107,8 @@ public class ObjectFeatureUtils {
             final Object argumentValue,
             final Environment environment,
             final Context context) {
-        if (argumentValue == null) {
+        if (argumentValue == null)
             return null;
-        }
         return switch (declaredType.beanSort()) {
             case ABSTRACT, ENTITY, VIEW_MODEL ->
                 requirePojo(declaredType, argumentValue, environment, context);
@@ -148,16 +140,14 @@ public class ObjectFeatureUtils {
             final Environment environment,
             final Context context) {
         var elementType = parameter.getElementType();
-        if (!present || argumentValue == null) {
+        if (!present || argumentValue == null)
             return ManagedObject.empty(elementType);
-        }
 
         if (parameter.isPlural()) {
-            if (!(argumentValue instanceof List<?> values)) {
+            if (!(argumentValue instanceof List<?> values))
                 throw new IllegalArgumentException(String.format(
                         "Expected a list input for parameter '%s'",
                         parameter.asciiId()));
-            }
             var convertedValues = values.stream()
                     .map(value -> unmarshalValue(elementType, value, environment, context))
                     .peek(value -> ResourceValueTypes.validateFileAccept(parameter, value))
@@ -190,8 +180,9 @@ public class ObjectFeatureUtils {
     public static boolean isObjectVisible(
             final Object pojo,
             final Context context) {
-        return MmVisibilityUtils.isVisible(
-                context.objectManager.adapt(pojo),
+        return ObjectResolution.isObjectVisible(
+                context.objectManager,
+                pojo,
                 InteractionInitiatedBy.USER);
     }
 

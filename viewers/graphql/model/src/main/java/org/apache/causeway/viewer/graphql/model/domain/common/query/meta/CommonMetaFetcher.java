@@ -26,20 +26,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
+import org.jspecify.annotations.Nullable;
+
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.core.config.CausewayConfiguration;
+import org.apache.causeway.core.hull.ObjectResolution;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.members.cssclass.CssClassFacet;
 import org.apache.causeway.core.metamodel.facets.object.entity.EntityFacet;
 import org.apache.causeway.core.metamodel.facets.object.layout.LayoutPrefixFacet;
 import org.apache.causeway.core.metamodel.object.Bookmarkable;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
-import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.objectmanager.ObjectManager;
 import org.apache.causeway.viewer.graphql.model.domain.common.query.ResourcePath;
-
-import org.jspecify.annotations.Nullable;
 
 /**
  * Metadata for every domain object.
@@ -83,9 +83,8 @@ public class CommonMetaFetcher {
                     if (entityFacet != null) {
                         var object = entityFacet.versionOf(domainPojo);
                         return object != null ? object.toString() : null;
-                    } else {
+                    } else
                         return null;
-                    }
                 }).orElse(null);
     }
 
@@ -118,10 +117,9 @@ public class CommonMetaFetcher {
      */
     private @Nullable Object visibleNavigableParent(final Object pojo) {
         var parentPojo = objectManager.adapt(pojo).objSpec().getNavigableParent(pojo);
-        if (parentPojo == null) {
+        if (parentPojo == null)
             return null;
-        }
-        return MmVisibilityUtils.isVisible(objectManager.adapt(parentPojo), InteractionInitiatedBy.USER)
+        return ObjectResolution.isObjectVisible(objectManager, parentPojo, InteractionInitiatedBy.USER)
                 ? parentPojo
                 : null;
     }
@@ -156,14 +154,12 @@ public class CommonMetaFetcher {
             if (parentBookmark.isEmpty()) {
                 break;
             }
-            if (!seen.add(parentBookmark.get())) {
+            if (!seen.add(parentBookmark.get()))
                 throw breadcrumbFailure("GRAPHQL_BREADCRUMB_CYCLE", "Navigable parent hierarchy contains a cycle.");
-            }
-            if (ancestors.size() >= MAXIMUM_BREADCRUMB_ANCESTORS) {
+            if (ancestors.size() >= MAXIMUM_BREADCRUMB_ANCESTORS)
                 throw breadcrumbFailure(
                         "GRAPHQL_BREADCRUMB_DEPTH_EXCEEDED",
                         "Navigable parent hierarchy exceeds " + MAXIMUM_BREADCRUMB_ANCESTORS + " ancestors.");
-            }
             final String title;
             try {
                 title = java.util.Objects.requireNonNull(titleResolver.apply(parentPojo));
@@ -213,9 +209,8 @@ public class CommonMetaFetcher {
 
     private String breadcrumbIcon(final Bookmark ancestor) {
         if (causewayConfiguration.viewer().graphql().resources().effectiveStructuralMetadataResponseType()
-                == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN) {
+                == CausewayConfiguration.Viewer.Graphql.ResponseType.FORBIDDEN)
             return null;
-        }
         return resourcePath.metadata(
                 ancestor,
                 causewayConfiguration.viewer().graphql().metaData().fieldName(),
@@ -233,11 +228,11 @@ public class CommonMetaFetcher {
     }
 
     private Optional<ManagedObject> managedObject() {
-        return bookmarkService.lookup(bookmark)
-                .map(objectManager::adapt)
-                // CAUSEWAY-4050: enforce object-level visibility, so that metadata of hidden
-                // objects (eg title, version, grid, icon, breadcrumbs) is not disclosed.
-                .filter(mo -> MmVisibilityUtils.isVisible(mo, InteractionInitiatedBy.USER));
+        // CAUSEWAY-4050: resolve via the shared hull abstraction, which enforces object-level
+        // visibility, so that metadata of hidden objects (eg title, version, grid, icon,
+        // breadcrumbs) is not disclosed.
+        return ObjectResolution.resolveManagedObject(
+                bookmarkService, objectManager, bookmark, InteractionInitiatedBy.USER);
     }
 
     private static IllegalStateException breadcrumbFailure(final String code, final String message) {

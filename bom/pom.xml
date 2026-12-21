@@ -211,7 +211,6 @@ identified
                 <version>${project.version}</version>
             </dependency>
 
-
             <!-- org.apache.causeway.core -->
 
             <dependency>
@@ -265,6 +264,11 @@ identified
             <dependency>
                 <groupId>org.apache.causeway.core</groupId>
                 <artifactId>causeway-core-mmtest</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.causeway.core</groupId>
+                <artifactId>causeway-core-hull</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
