@@ -115,17 +115,20 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-antrun-plugin</artifactId>
+                <artifactId>maven-enforcer-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>verify-vue-petclinic-assets</id>
-                        <phase>validate</phase>
-                        <goals><goal>run</goal></goals>
+                        <!-- Extend the parent check without resolving sibling JARs during validate. -->
+                        <id>validate-enforce</id>
                         <configuration>
-                            <target>
-                                <available file="${project.basedir}/src/main/resources/static/vue/index.html" property="vue.petclinic.assets.present"/>
-                                <fail unless="vue.petclinic.assets.present" message="Vue Petclinic assets are missing; run Maven with -Pregenerate-vue-petclinic."/>
-                            </target>
+                            <rules>
+                                <requireFilesExist>
+                                    <files>
+                                        <file>${project.basedir}/src/main/resources/static/vue/index.html</file>
+                                    </files>
+                                    <message>Vue Petclinic assets are missing; run Maven with -Pregenerate-vue-petclinic.</message>
+                                </requireFilesExist>
+                            </rules>
                         </configuration>
                     </execution>
                 </executions>

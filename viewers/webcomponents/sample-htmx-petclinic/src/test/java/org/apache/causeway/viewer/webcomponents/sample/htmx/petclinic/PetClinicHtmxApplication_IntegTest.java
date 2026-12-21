@@ -26,8 +26,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.Test;
 
@@ -232,8 +232,8 @@ class PetClinicHtmxApplication_IntegTest {
         final var wicket = getWithoutRedirect("/wicket/");
         assertThat(wicket.statusCode()).isIn(200, 302);
         if (wicket.statusCode() == 302) {
-            assertThat(wicket.headers().firstValue("location").orElse(""))
-                    .contains("/wicket/signin");
+            final var location = wicket.headers().firstValue("location").orElseThrow();
+            assertThat(wicket.uri().resolve(location)).isEqualTo(uri("/wicket/signin"));
         }
     }
 
@@ -461,11 +461,11 @@ class PetClinicHtmxApplication_IntegTest {
                 }
                 """);
         assertNoGraphQLErrors(application);
-        assertThat(application.at("/data/rich/application/home/kind").asText()).isEqualTo("OBJECT");
-        assertThat(application.at("/data/rich/application/home/logicalTypeName").asText()).isEqualTo("petclinic.HomePage");
-        assertThat(application.at("/data/rich/application/home/object/_meta/title").asText())
+        assertThat(application.at("/data/rich/application/home/kind").asString()).isEqualTo("OBJECT");
+        assertThat(application.at("/data/rich/application/home/logicalTypeName").asString()).isEqualTo("petclinic.HomePage");
+        assertThat(application.at("/data/rich/application/home/object/_meta/title").asString())
                 .contains("10 pet owners", "13 upcoming visits");
-        final var homeId = application.at("/data/rich/application/home/object/_meta/id").asText();
+        final var homeId = application.at("/data/rich/application/home/object/_meta/id").asString();
         final var ownerWindow = graphQL("""
                 query PetClinicOwnerWindow {
                   rich {
@@ -488,25 +488,25 @@ class PetClinicHtmxApplication_IntegTest {
                 """.formatted(homeId));
         assertNoGraphQLErrors(ownerWindow);
         assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/totalCount").asInt()).isEqualTo(1);
-        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/ordering").asText())
+        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/ordering").asString())
                 .isEqualTo("REQUESTED");
         assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/searchSupported").asBoolean()).isTrue();
-        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/searchPrompt").asText())
+        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/searchPrompt").asString())
                 .isEqualTo("Search owner names");
         assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/sortableMembers").toString())
                 .contains("\"name\"");
-        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/rows/0/name/get").asText())
+        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/petOwners/window/rows/0/name/get").asString())
                 .isEqualTo("Mary Smith");
         assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/futureVisits/window/totalCount").asInt())
                 .isEqualTo(2);
         assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/futureVisits/window/searchSupported").asBoolean())
                 .isTrue();
-        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/futureVisits/window/searchPrompt").asText())
+        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/futureVisits/window/searchPrompt").asString())
                 .isEqualTo("Search visits");
-        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/futureVisits/window/rows/0/reason/get").asText())
+        assertThat(ownerWindow.at("/data/rich/petclinic_HomePage/futureVisits/window/rows/0/reason/get").asString())
                 .isEqualTo("Vaccination");
 
-        final var menuHref = application.at("/data/rich/application/menuBars/href").asText();
+        final var menuHref = application.at("/data/rich/application/menuBars/href").asString();
         final var menuBars = get(menuHref);
         assertThat(menuBars.statusCode()).isEqualTo(200);
         assertThat(menuBars.headers().firstValue("cache-control").orElse(""))
@@ -554,16 +554,16 @@ class PetClinicHtmxApplication_IntegTest {
                 """);
         assertNoGraphQLErrors(service);
         assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/invoke/results").size()).isEqualTo(10);
-        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/description").asText())
+        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/description").asString())
                 .isEqualTo("Lists every registered pet owner.");
-        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/cssClassFa").asText())
+        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/cssClassFa").asString())
                 .isEqualTo("users");
-        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/cssClassFaPosition").asText())
+        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/cssClassFaPosition").asString())
                 .isEqualTo("LEFT");
         assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/areYouSure").asBoolean()).isFalse();
-        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/promptStyle").asText())
+        assertThat(service.at("/data/rich/petclinic_PetOwners/listAll/metadata/promptStyle").asString())
                 .isEqualTo("DIALOG");
-        assertThat(service.at("/data/rich/petclinic_PetOwners/create/metadata/cssClassFa").asText())
+        assertThat(service.at("/data/rich/petclinic_PetOwners/create/metadata/cssClassFa").asString())
                 .isEqualTo("user-plus");
         assertThat(service.at("/data/rich/petclinic_Visits/listUpcoming/invoke/results").size()).isEqualTo(13);
 
@@ -595,36 +595,36 @@ class PetClinicHtmxApplication_IntegTest {
                 }
                 """);
         assertNoGraphQLErrors(owner);
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/name/get").asText()).isEqualTo("Mary Smith");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/metadata/friendlyName").asText()).isEqualTo("Pets");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/metadata/description").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/name/get").asString()).isEqualTo("Mary Smith");
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/metadata/friendlyName").asString()).isEqualTo("Pets");
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/metadata/description").asString())
                 .isEqualTo("Pets currently registered to this owner.");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/visits/metadata/friendlyName").asText()).isEqualTo("Visits");
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/visits/metadata/friendlyName").asString()).isEqualTo("Visits");
         assertThat(owner.at("/data/rich/petclinic_PetOwner/visits/metadata/description").isNull()).isTrue();
         assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/get").size()).isEqualTo(2);
         assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/window/totalCount").asInt()).isEqualTo(1);
         assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/window/searchSupported").asBoolean()).isTrue();
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/window/searchPrompt").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/window/searchPrompt").asString())
                 .isEqualTo("Search pets");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/window/rows/0/name/get").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/window/rows/0/name/get").asString())
                 .isEqualTo("Samantha");
         assertThat(owner.at("/data/rich/petclinic_PetOwner/visits/get").size()).isEqualTo(2);
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/description").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/description").asString())
                 .isEqualTo("Adds a pet to this owner's household.");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/cssClassFa").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/cssClassFa").asString())
                 .isEqualTo("paw");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/cssClassFaPosition").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/cssClassFaPosition").asString())
                 .isEqualTo("LEFT");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/promptStyle").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/addPet/metadata/promptStyle").asString())
                 .isEqualTo("INLINE");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/updateName/metadata/cssClassFaPosition").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/updateName/metadata/cssClassFaPosition").asString())
                 .isEqualTo("RIGHT");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/updateName/metadata/promptStyle").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/updateName/metadata/promptStyle").asString())
                 .isEqualTo("INLINE");
         assertThat(owner.at("/data/rich/petclinic_PetOwner/delete/metadata/areYouSure").asBoolean()).isTrue();
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/delete/metadata/description").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/delete/metadata/description").asString())
                 .isEqualTo("Deletes this pet owner and their related pets.");
-        assertThat(owner.at("/data/rich/petclinic_PetOwner/delete/disabled").asText())
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/delete/disabled").asString())
                 .isEqualTo("This owner has 2 visits");
 
         final var eligibleOwner = graphQL("""
@@ -664,20 +664,20 @@ class PetClinicHtmxApplication_IntegTest {
                 """);
         assertNoGraphQLErrors(response);
         assertThat(response.at("/data/__type/fields"))
-                .extracting(node -> node.path("name").asText())
+                .extracting(node -> node.path("name").asString())
                 .containsExactlyInAnyOrder("logicalTypeName", "id", "title", "icon");
         assertThat(response.at("/data/rich/petclinic_PetOwner/_meta/breadcrumbs")).isEmpty();
         assertThat(response.at("/data/rich/petclinic_Pet/_meta/breadcrumbs"))
-                .extracting(node -> node.path("logicalTypeName").asText())
+                .extracting(node -> node.path("logicalTypeName").asString())
                 .containsExactly("petclinic.PetOwner");
-        assertThat(response.at("/data/rich/petclinic_Pet/_meta/breadcrumbs/0/id").asText())
+        assertThat(response.at("/data/rich/petclinic_Pet/_meta/breadcrumbs/0/id").asString())
                 .isEqualTo("s_owner-mary");
         assertThat(response.at("/data/rich/petclinic_Visit/_meta/breadcrumbs"))
-                .extracting(node -> node.path("logicalTypeName").asText())
+                .extracting(node -> node.path("logicalTypeName").asString())
                 .containsExactly("petclinic.PetOwner", "petclinic.Pet");
-        assertThat(response.at("/data/rich/petclinic_Visit/_meta/breadcrumbs/0/title").asText())
+        assertThat(response.at("/data/rich/petclinic_Visit/_meta/breadcrumbs/0/title").asString())
                 .isEqualTo("Mary Smith (Mary)");
-        assertThat(response.at("/data/rich/petclinic_Visit/_meta/breadcrumbs/1/id").asText())
+        assertThat(response.at("/data/rich/petclinic_Visit/_meta/breadcrumbs/1/id").asString())
                 .isEqualTo("s_pet-basil");
     }
 
