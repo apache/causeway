@@ -36,8 +36,8 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.hull.ObjectResolution;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
@@ -204,6 +204,8 @@ public class SimpleAction
             final Environment environment,
             final Context context
     ) {
+
+        var accessContext = MemberAccessContext.forUser();
         @SuppressWarnings("unchecked")
 		var argumentValue = (Map<String, ?>) argumentValueObj;
 
@@ -229,7 +231,7 @@ public class SimpleAction
             return Optional.of(bookmarkedPojo)
                     .map(BookmarkedPojo::getTargetPojo)
                     .filter(pojo -> ObjectResolution.isObjectVisible(
-                            context.objectManager, pojo, InteractionInitiatedBy.USER));
+                            context.objectManager, pojo, accessContext.initiatedBy()));
         }
 
         var idValue = (String)argumentValue.get("id");
@@ -254,7 +256,7 @@ public class SimpleAction
                     context.bookmarkService,
                     context.objectManager,
                     bookmark,
-                    InteractionInitiatedBy.USER));
+                    accessContext.initiatedBy()));
         }
         throw new IllegalArgumentException("Either 'id' or 'ref' must be specified for a DomainObject input type");
     }
@@ -313,22 +315,24 @@ public class SimpleAction
         var objectAction = getObjectMember();
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
-        var visibleConsent = objectAction.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var accessContext = MemberAccessContext.forUser();
+
+        var visibleConsent = objectAction.isVisible(managedObject, accessContext.initiatedBy(), accessContext.where());
         if (visibleConsent.isVetoed())
 			throw new HiddenException(objectAction.getFeatureIdentifier());
 
-        var usableConsent = objectAction.isUsable(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var usableConsent = objectAction.isUsable(managedObject, accessContext.initiatedBy(), accessContext.where());
         if (usableConsent.isVetoed())
 			throw new DisabledException(objectAction.getFeatureIdentifier());
 
         var head = objectAction.interactionHead(managedObject);
         var argumentManagedObjects = argumentManagedObjectsFor(environment, objectAction, context.bookmarkService);
 
-        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, InteractionInitiatedBy.USER);
+        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, accessContext.initiatedBy());
         if (validityConsent.isVetoed())
 			throw new IllegalArgumentException(validityConsent.reasonAsString().orElse("Invalid"));
 
-        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, InteractionInitiatedBy.USER);
+        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, accessContext.initiatedBy());
         return resultManagedObject != null
                 ? resultManagedObject.getPojo()
                 : null;

@@ -22,8 +22,7 @@ import graphql.schema.DataFetchingEnvironment;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.CollectionHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToManyAssociation;
@@ -78,7 +77,9 @@ public class SimpleCollection
             return null;
 
         var mo = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
-        return new CollectionHandle(mo, coll, InteractionInitiatedBy.USER, Where.ANYWHERE)
+
+        var accessContext = MemberAccessContext.forUser();
+        return new CollectionHandle(mo, coll, accessContext.initiatedBy(), accessContext.where())
                 .get(veto->{
                     throw new HiddenException(coll.getFeatureIdentifier());
                 })
