@@ -1,0 +1,80 @@
+# Independent repositories and coordinated releases
+
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its ten planned changes.
+
+Causeway will coordinate one version, one signed source distribution and one ASF release vote across six Apache repositories.
+Core committers can merge changes while viewer-webcomponents is temporarily incompatible.
+The complete release must work together.
+
+## Planned changes
+
+These are proposal drafts in suggested order.
+When promoting a draft, check current evidence, identify the owning repositories and prepare design, capability deltas and tasks in each affected worktree.
+Keep one active change per worktree and link related changes across repositories.
+Update this index as work progresses.
+
+| Step | Proposal | Owners | Status |
+|---|---|---|---|
+| 1 | [Establish optional submodule builds](establish-optional-submodule-builds/proposal.md) | Causeway | Planned |
+| 2 | [Extract viewer-webcomponents with history](extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Planned |
+| 3 | [Separate dependency updates and CI](separate-dependency-update-streams/proposal.md) | All six repositories | Planned |
+| 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |
+| 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Petclinic, viewer-webcomponents and Causeway | Planned |
+| 6 | [Integrate ReferenceApp](integrate-referenceapp/proposal.md) | ReferenceApp and Causeway | Planned |
+| 7 | [Extend SimpleApp and retire sample-html](extend-simpleapp-viewers/proposal.md) | SimpleApp, viewer-webcomponents and Causeway | Planned |
+| 8 | [Automate two-stage builds and integration CI](orchestrate-two-stage-verification/proposal.md) | Causeway | Planned |
+| 9 | [Coordinate releases and verify the source distribution](coordinate-framework-and-app-releases/proposal.md) | All six repositories | Planned |
+| 10 | [Evaluate GraphQL consumer contract testing](evaluate-graphql-consumer-contracts/proposal.md) | Causeway and viewer-webcomponents | Future investigation |
+
+Steps 1 and 2 meet at the viewer cutover.
+Start independent CI with extraction and extend it as apps join.
+App migrations can proceed in parallel once their framework dependencies are available.
+Keep existing release procedures usable during migration and rehearse step 9 before the first combined release.
+Step 10 is optional.
+
+## Repository boundaries
+
+The Causeway repository records five direct Git submodule pins.
+Each child owns its development history, CI, dependency updates, specifications and application or viewer behaviour.
+Core retains shared framework contracts including the GraphQL API and cross-repository release requirements.
+Classify the [existing viewer plans](../web-component-viewer/) by ownership before moving them.
+Preserve archived evidence and cross-references for changes spanning repositories.
+
+| Path in apache/causeway | Apache repository | Responsibility |
+|---|---|---|
+| `viewers/webcomponents` | `causeway-viewer-webcomponents` | Foundation, HTMX, Vue and security integrations |
+| `apps/helloworld` | `causeway-app-helloworld` | Minimal Wicket-only starter |
+| `apps/simpleapp` | `causeway-app-simpleapp` | Wicket by default, HTMX and Vue selectable |
+| `apps/petclinic` | `causeway-app-petclinic` | Shared business domain with side-by-side Wicket, HTMX and Vue |
+| `apps/referenceapp` | `causeway-app-referenceapp` | Side-by-side viewer demonstrations and feature comparison |
+
+Each app owns its viewer integrations, fixtures and end-to-end examples.
+Keep viewer libraries buildable without any app checkout.
+Use JPA for v4 applications, with `v4` tracking the latest approved release and `v4-SNAPSHOT` tracking development.
+Preserve v2 and v3 access.
+Petclinic tutorial tag retirement is independent of this roadmap.
+
+## Build and release contract
+
+1. A plain clone builds core with the existing Maven command.
+   A local ignored marker or explicit Maven profile opts into the viewer independently of whether its sources are present.
+   CI and releases select inputs explicitly.
+2. Install the framework, including the viewer for full builds, into a local Maven repository.
+   Build the selected applications separately against those artifacts.
+   Keep application POMs independent of the workspace layout and use explicit versions throughout.
+3. Automate both stages with one entry point and a fresh shared Maven repository for release verification.
+   Test pinned revisions for reproducibility and latest development revisions for compatibility drift.
+   Do not advance pins automatically when a child Dependabot PR merges.
+4. Include all six source trees in the release archive.
+   Verify the extracted archive without Git, sibling repositories or preinstalled Causeway artifacts.
+   Publish the framework and viewer to Maven Central.
+   The working assumption is source-only distribution for the four apps.
+5. Use the same app commits for release verification and public starter clones.
+   Verify HelloWorld and SimpleApp using documented commands outside the workspace with no staging settings or frontend prerequisites for Wicket.
+
+## Starting points
+
+- [Root reactor and source assembly](../../../pom.xml)
+- [Dependency update configuration](../../../.github/dependabot.yml)
+- [Release guide](../../../antora/components/comguide/modules/ROOT/pages/cutting-a-release.adoc)
+- [Release verification script](../../../scripts/verify-causeway-release.sh)

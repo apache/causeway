@@ -4,6 +4,7 @@ This directory records cross-change plans and investigation notes, including com
 Plans are not implemented capabilities or active OpenSpec changes.
 Promote a feature into `openspec/changes/` when its scope is ready; update its status here as it progresses.
 
+- [Independent repositories and coordinated releases](coordinated-release/README.md)
 - [Web-component viewer plans](web-component-viewer/)
 - [General span duration filtering — completed CAUSEWAY-4080 investigation](../changes/archive/2026-11-06-general-span-duration-filtering/evaluation.adoc)
 
