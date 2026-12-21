@@ -1,9 +1,9 @@
-# Independent prepublication review of extract-webcomponents-viewer
+# Independent integrated review of extract-webcomponents-viewer
 
-I reviewed Causeway from `f1ebab1e02c` through `810fb06398e`, including proposal `d1019744825`, and the viewer from filtered tip `24ab96bf3a6` through `26a3050`.
+I reviewed Causeway from `f1ebab1e02c` through `538de7158f0`, including proposal `d1019744825`, and the viewer from filtered tip `24ab96bf3a6` through `c081e90`.
 Both worktrees were clean before this report.
-This review covers the standalone implementation and parent preparation.
-A final review is required after the parent cutover.
+This final review includes the standalone implementation, follow-up fixes and parent cutover.
+It uses the pinned submodule for the final child revision.
 
 ## Regressions introduced by this change
 
@@ -46,7 +46,8 @@ I confirmed identical Git tree IDs for the initial import and the source subtree
 All 137 mapped commits matched author names, emails and timestamps, including all 132 revisions in the source path log.
 I compared requirement headings across all 16 transferred capabilities and checked the archive links against the original paths.
 The HTMX reactor clause becomes an application opt-in requirement in the viewer.
-The source specifications remain active until task 3.3.
+The 53 parent and 16 child capability names are disjoint and together account for all 69 original capabilities.
+The old HTMX removal delta is already satisfied by the transfer and archive must keep that capability absent in Causeway.
 
 Strict OpenSpec validation passed for the active change and all 16 child specifications.
 Git diff whitespace and staged checks passed in both repositories.
@@ -59,5 +60,25 @@ The deliberate validation failure reported the new recovery instructions and tes
 I did not rerun the installers or regenerate Vue assets.
 The installer evidence used existing Chromium and does not cover a fresh browser download.
 
-No unmet new requirements identified within the completed standalone scope.
-Hosted CI, publication, public retrieval, final ownership, combined verification, rendered documentation and a real submodule checkout remain outside this checkpoint under tasks 3.3 and 4.2–4.8.
+### Final integrated checks
+
+The public HTTPS origin of the checked-out submodule matches .gitmodules.
+I verified the child HEAD matches the mode 160000 entry at `c081e904a4f697d5188e88d4d9c9276ffe0e0e35` and the fetched origin/main contains that commit.
+The final child change restores the relative parent lookup for combined Maven model discovery.
+The empty path in the initial standalone evidence describes the earlier rehearsal.
+The corrected standalone run passed all 134 Java and 413 Node cases.
+
+I reran strict change validation, Git whitespace checks and the synthetic playbook tests.
+I inspected the public checkout logs, including the passing 53 and 16 specification validations.
+The core-only default and module-all runs passed 165 and 186 projects.
+Profile and marker each selected 176 projects and combined activation with module-all selected 197.
+Public verification matched the 3,240 Java cases, 74 non-viewer skips and 413 Node passes.
+I checked the application opt-in evidence, deliberate Git pin mismatch and the integrated browser results.
+The unmodified HTMX repeat and both Vue runs passed all 40 selected cases.
+The first integrated HTMX run saw late requests after deletion and remains a repeatability risk.
+
+The three Antora logs contain identical message counts by diagnostic text, with 75 errors and 18 warnings in each.
+Those diagnostics also occur without the viewer.
+I did not rerun the full Maven, Chromium or rendered-site builds or independently check hosted CI for the final viewer revision.
+No unmet requirements found in the integrated scope.
+Both previously reported defects are resolved.
