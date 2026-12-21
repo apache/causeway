@@ -1,0 +1,3 @@
+[submodule "viewers/webcomponents"]
+	path = viewers/webcomponents
+	url = https://github.com/apache/causeway-viewer-webcomponents.git

@@ -1,4 +1,0 @@
-pet
-visitAt
-reason
-notes

@@ -32,6 +32,9 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Initialise the pinned viewer documentation
+      run: git submodule update --init -- viewers/webcomponents
+
     - name: Set up JDK 25
       uses: actions/setup-java@v6
       with:
