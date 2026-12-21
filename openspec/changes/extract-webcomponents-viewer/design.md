@@ -92,8 +92,8 @@ Avoid floating branch references that silently substitute a different version of
 4. Repeat clean-checkout verification with and without the child.
    To roll back, revert the parent cutover and associated ownership changes together, restoring the previous tracked tree and retaining the published child history.
 
-## Open Questions
+## Publication decision
 
-Which Apache bootstrap and review process will be used to publish the first child branch?
+The maintainer approved direct publication of the independently reviewed import on the empty viewer main branch and a fast-forward for the tested Maven parent correction.
 Recheck remote refs and permissions immediately before publication.
 If the repository has acquired history, reconcile it with maintainers before proceeding and never force-push the import.

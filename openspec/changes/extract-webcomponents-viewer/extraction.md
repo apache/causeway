@@ -102,13 +102,13 @@ The first reviewed viewer revision was `9b041824f6cdeb123f11bc434b2777741971fae6
 The CI script ran locally with the framework checkout at the recorded merge and the viewer source at `a608901` plus the workflow under test.
 It reported both SHAs and passed supplemental model installation, unselected core installation, child validation and clean verification.
 An intentional wrong framework revision was rejected before building.
-The workflow YAML parsed locally and hosted execution is pending publication.
+The workflow YAML parsed locally before publication.
 
 A second public ref check still found the source merge at main and no child refs.
 Repeat that comparison immediately before initial publication.
-The parent retains tracked files and live specifications until the reviewed child commit is public.
+The parent retained tracked files and live specifications until publication.
 The synthetic Antora checks exercised both playbooks with an absent checkout, an exact gitlink and a mismatched HEAD.
-Real integrated site generation and single ownership remain pending cutover.
+The integrated documentation and ownership results are recorded below.
 
 ## Review follow-up
 
@@ -156,4 +156,21 @@ The first HTMX attempt received two late 404 responses for Peter McTavish’s gr
 The entire unmodified HTMX suite passed on repeat.
 The three passing commands covered 22 Playwright and 18 application cases without skips.
 The main Antora playbook also rendered navigation with the child detached at the corrected commit.
-Publication of that correction and fresh public retrieval of the final pin remain outstanding.
+The viewer repository was fast-forwarded from the initial publication to [the corrected parent lookup](https://github.com/apache/causeway-viewer-webcomponents/commit/c081e904a4f697d5188e88d4d9c9276ffe0e0e35).
+A fresh public HTTPS clone retrieved the corrected SHA and passed Git connectivity checks.
+Causeway commit `d5a254bbc1b` records that SHA as a mode 160000 entry at viewers/webcomponents.
+
+## Final checkout
+
+A fresh parent clone started without viewer sources.
+Running `git submodule update --init -- viewers/webcomponents` retrieved the exact recorded commit from the public repository.
+Profile-only and marker-only validation selected 176 projects each.
+Combining both with module-all selected 197.
+Each selection contained the eleven viewer projects exactly once.
+The browser and documentation rehearsal used the same viewer SHA and the same framework source, build files and playbooks as this checkout.
+Only the root Git attributes, ignore rules and OpenSpec documents differed.
+The Antora selection checks and strict validation of all 53 parent and 16 child specifications passed again.
+
+A fresh `mvn -B -ntp -T 4 -fae -Pviewer-webcomponents clean verify` with the public submodule, isolated Maven cache and JDK 21 passed all 176 projects.
+The totals again matched the source baseline of 3,240 Java cases with 74 non-viewer skips, all 134 viewer Java tests passed and all 413 Node tests passed.
+The asset check found all six asset directories and licences, the foundation, HTMX and Vue modules and both hashed Vue sample assets.

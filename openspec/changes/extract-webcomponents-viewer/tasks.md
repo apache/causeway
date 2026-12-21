@@ -29,8 +29,8 @@
 - [x] 4.1 Recheck source and destination refs, reconcile intervening edits and repeat the baseline and import comparison if the source changes.
 - [x] 4.2 Publish the reviewed child history and mapping through the agreed Apache process without overwriting destination refs.
 - [x] 4.3 Verify the exact child revision is retrievable from a fresh public HTTPS clone before changing the parent.
-- [ ] 4.4 Replace the tracked directory with the pinned direct HTTPS submodule and update contributor guidance.
+- [x] 4.4 Replace the tracked directory with the pinned direct HTTPS submodule and update contributor guidance.
 - [x] 4.5 Verify clean default and module-all core builds without the viewer and check missing-checkout diagnostics.
-- [ ] 4.6 Initialise only the viewer, compare its SHA with the pin and verify profile, marker and combined selection.
-- [ ] 4.7 Repeat the baseline against the integrated pin, compare coverage and results, confirm application-level HTMX opt-in and check the pinned documentation build.
+- [x] 4.6 Initialise only the viewer, compare its SHA with the pin and verify profile, marker and combined selection.
+- [x] 4.7 Repeat the baseline against the integrated pin, compare coverage and results, confirm application-level HTMX opt-in and check the pinned documentation build.
 - [x] 4.8 Confirm that integrated documentation rejects a mismatched child HEAD and that core-only verification still works without viewer content.

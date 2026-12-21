@@ -61,7 +61,7 @@ Result:
 
 ## MT-5 — Parent pin and opt-in
 
-[Reachable pinned viewer](specs/webcomponents-repository-integration/spec.md#requirement-reachable-pinned-viewer) and [application opt-in](specs/generic-htmx-web-component-viewer/spec.md) cover the parent checkout (*unverified*).
+[Reachable pinned viewer](specs/webcomponents-repository-integration/spec.md#requirement-reachable-pinned-viewer) and [application opt-in](specs/generic-htmx-web-component-viewer/spec.md) cover the parent checkout.
 
 **Given** a clean checkout of the parent cutover without recursive initialisation.
 
