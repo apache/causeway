@@ -92,6 +92,44 @@ public final class MemberListing {
 }
 ```
 
+### Outcome<T> - decided design (Phase 2 prerequisite)
+
+`ActionInvocation.execute` (sketch above) returns `Outcome<T>`. Decided design:
+
+```java
+// core/hull: result of a negotiated action invocation
+public sealed interface Outcome<T> {
+    record Granted<T>(Can<T> payload) implements Outcome<T> {}
+    record Denied(InteractionVeto veto) implements Outcome<?> {}
+}
+```
+
+- **`Can<T>`** (`causeway-commons` `collections.Can`) is the payload container: never null,
+  cardinality 0/1/n - empty means "granted, no result" (void action), one element a scalar
+  result, n elements a vector. The vector case therefore needs no separate record: `Granted`
+  covers scalar and vector alike.
+- **`InteractionVeto`** (`core/metamodel` `interactions/managed`) is already
+  `record(VetoType, Consent)`, and its `VetoType` - `NOT_FOUND`, `HIDDEN`, `READONLY`,
+  `INVALID`, `ACTION_NOT_SAFE`, `ACTION_NOT_IDEMPOTENT`, `ACTION_PARAM_INVALID` - is the
+  pre-categorised denial reason, so viewers map it to their own error vocabulary instead of
+  re-deriving it.
+- **Alignment**: this is the `Outcome execute(Negotiation)` of the sketch above - the hull
+  collects per-param and action vetoes during negotiation/execution, and `Denied` carries the
+  governing veto.
+- **Security caveat**: `NOT_FOUND` vs `HIDDEN` can disclose that an object exists. Viewers
+  that must not disclose (GraphQL, RestfulObjects) collapse both to one opaque error at the
+  edge - consistent with `ObjectResolution` resolving stale/invisible objects to an empty
+  `Optional` (CAUSEWAY-4050). Note `InteractionVeto.notFound` already uses a single
+  "does not exist, is disabled or is not visible" reason for exactly this reason.
+- **Dependency note**: `Can` lives in `causeway-commons`, which reaches `core/hull` only
+  transitively today (`hull -> metamodel -> core/config`, compile scope; `api/applib`
+  declares commons `provided`, hence non-transitive). Phase 2 should declare
+  `causeway-commons` explicitly in `core/hull/pom.xml` rather than rely on that chain.
+- **Open points**: (a) a type-incompatible result - a separate `Outcome` case, or folded into
+  `Denied(INVALID)`; (b) whether `Outcome` unifies with the `InteractionError` sketch above
+  (permits `Hidden`, `Disabled`, `Invalid`, `NotFound`) or stays orthogonal - `Outcome` is the
+  invocation result, `InteractionError` the per-member error vocabulary.
+
 ## 3. What does NOT move into the hull
 
 - **WrapperFactory-unique concerns**: the event bus (`InteractionListener` dispatch), command
