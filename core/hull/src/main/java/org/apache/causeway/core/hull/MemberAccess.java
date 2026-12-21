@@ -46,7 +46,7 @@ import org.apache.causeway.core.metamodel.spec.feature.ObjectMember;
  *
  * <p>
  * Phase 1 (CAUSEWAY-4086) provides the consent checks only; the checked
- * read/write/choices operations of the {@code BoundMember} sketch follow in
+ * read/write/choices operations of the hull-API sketch follow in
  * later phases.
  * </p>
  *
