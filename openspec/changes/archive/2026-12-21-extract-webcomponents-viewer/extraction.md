@@ -28,7 +28,7 @@ git ls-remote https://github.com/apache/causeway-viewer-webcomponents.git
 
 ## Baseline at the merged source
 
-Use the [step 2a procedure](../archive/2026-12-21-restore-webcomponents-build-health/verification.md) with JDK 21.0.10, Maven 3.9.13, Node 26.13.0 and npm 11.20.0.
+Use the [step 2a procedure](../2026-12-21-restore-webcomponents-build-health/verification.md) with JDK 21.0.10, Maven 3.9.13, Node 26.13.0 and npm 11.20.0.
 A clean clone at the selected SHA validated all 176 projects before any Causeway artifacts were installed in the isolated cache.
 After the supplemental model bootstrap, default validation selected 165 projects and the optional selection script passed all 12 cases.
 Clean viewer verification passed 176 projects with 3,240 Java cases, 74 non-viewer skips and no failures or errors.

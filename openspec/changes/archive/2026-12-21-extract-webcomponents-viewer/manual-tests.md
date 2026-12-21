@@ -10,7 +10,7 @@ The [extraction record](extraction.md) contains versions, commands and expected 
 
 [Traceable extraction](specs/webcomponents-repository-integration/spec.md#requirement-traceable-extraction) covers the history import.
 
-**Given** the recorded source SHA with a passing [baseline](../archive/2026-12-21-restore-webcomponents-build-health/verification.md).
+**Given** the recorded source SHA with a passing [baseline](../2026-12-21-restore-webcomponents-build-health/verification.md).
 
 **When** replaying the filter in the extraction record and checking the child tree and [commit map](commit-map.txt).
 

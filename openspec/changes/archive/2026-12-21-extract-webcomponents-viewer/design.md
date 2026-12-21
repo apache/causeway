@@ -6,7 +6,7 @@ The root site.yml and antora/playbooks/{site,site-verify}.yml all read viewers/w
 A Git link points to a commit in another repository and does not embed its files in the parent Git tree.
 On 2026-12-21 the public HTTPS remote advertised no refs and GitHub reported main as the configured default branch.
 The proposed source is the step 2a merge `f1ebab1e02c5fea0dab6c8e031f59d61ef693366`.
-The [passing implementation](../archive/2026-12-21-restore-webcomponents-build-health/verification.md) was tested at a different SHA, so reproduce it on the chosen source before filtering.
+The [passing implementation](../2026-12-21-restore-webcomponents-build-health/verification.md) was tested at a different SHA, so reproduce it on the chosen source before filtering.
 
 ## Goals / Non-Goals
 

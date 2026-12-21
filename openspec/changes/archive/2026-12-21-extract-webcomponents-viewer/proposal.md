@@ -1,6 +1,6 @@
 # Extract viewer-webcomponents with history
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Coordinated release roadmap](../../planned-changes/coordinated-release/README.md) · Step 2b · Causeway and viewer-webcomponents
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Coordinated release roadmap](../../../planned-changes/coordinated-release/README.md) · Step 2b · Causeway and viewer-webcomponents
 
 ## Why
 
@@ -20,7 +20,7 @@ Viewer maintainers need an independent repository while the viewer remains a fra
 ## Prerequisite
 
 [PR #3991](https://github.com/apache/causeway/pull/3991) merged step 2a at `f1ebab1e02c5fea0dab6c8e031f59d61ef693366`, the proposed extraction source.
-Repeat the [recorded baseline](../archive/2026-12-21-restore-webcomponents-build-health/verification.md) at the exact source revision before filtering any history.
+Repeat the [recorded baseline](../2026-12-21-restore-webcomponents-build-health/verification.md) at the exact source revision before filtering any history.
 Keep compatibility repairs out of the extraction.
 Compare module, test and asset results after standalone extraction and again after parent integration.
 
