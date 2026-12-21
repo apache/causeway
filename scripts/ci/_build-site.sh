@@ -58,7 +58,7 @@ if [[ "$SKIP_ANTORA_GENERATION" == "true" ]]; then
   echo "skipping Antora generation ..."
 else
   echo "generating site using Antora ..."
-  bash $SCRIPT_DIR/_adoc-antora.sh $*
+  bash "$SCRIPT_DIR/_adoc-antora.sh" "$@" || exit 1
   echo "site built in ${SECONDS}s"
 fi
 

@@ -14,9 +14,11 @@
 
 *** xref:vw:ROOT:about.adoc[]
 *** xref:gqlv:ROOT:about.adoc[]
+ifdef::with-webcomponents[]
 *** xref:webcomponents:ROOT:about.adoc[Web Component Viewers]
 **** xref:webcomponents:ROOT:htmx/getting-started.adoc[HTMX]
 **** xref:webcomponents:ROOT:vue/getting-started.adoc[Vue]
+endif::[]
 *** xref:vro:ROOT:about.adoc[]
 
 ** Persistence
