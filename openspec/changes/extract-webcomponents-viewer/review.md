@@ -1,0 +1,48 @@
+# Independent prepublication review of extract-webcomponents-viewer
+
+I reviewed Causeway from `f1ebab1e02c` through `0be3a126c97`, including proposal `d1019744825`, and the viewer from filtered tip `24ab96bf3a6` through `9b041824f6c`.
+Both worktrees were clean before this report.
+This review covers the standalone implementation and parent preparation.
+A final review is required after the parent cutover.
+
+## Regressions introduced by this change
+
+No findings in the reviewed scope.
+
+## Pre-existing defects
+
+### P2 — Run browser installation without requiring installed sample artifacts
+
+Viewer `sample-htmx-petclinic/test.sh:32-40` and `sample-vue-petclinic/test.sh:32-40` run the Playwright installer through an isolated sample POM after a reactor install.
+Both sample POMs require the shared domain at line 52, but `sample-petclinic-domain/pom.xml:37` skips installation.
+A fresh Maven cache containing only framework dependencies therefore cannot resolve the domain for that isolated test compilation.
+The HTMX installer also selects only HTMX and its prerequisites for installation.
+The same split invocation and skip flag exist at `24ab96bf3a6`.
+Use a sample-scoped installer execution in the reactor with prerequisites and test both launchers against a cache without installed viewer artifacts.
+The ordinary browser commands passed with Chromium present.
+
+### P3 — Correct the Vue asset recovery instructions
+
+Viewer `sample-vue-petclinic/pom.xml:129` still suggests regenerating a missing entry point with a profile bound at line 211 to generate-resources.
+Validation fails before that execution can run.
+The POM is unchanged from the filtered baseline and step 2a recorded the same issue.
+Document restoring the tracked file or building the frontend directly first.
+
+## Verification and open questions
+
+I confirmed identical Git tree IDs for the initial import and the source subtree.
+All 137 mapped commits matched author names, emails and timestamps, including all 132 revisions in the source path log.
+I compared requirement headings across all 16 transferred capabilities and checked the archive links against the original paths.
+The HTMX reactor clause becomes an application opt-in requirement in the viewer.
+The source specifications remain active until task 3.3.
+
+Strict OpenSpec validation passed for the active change and all 16 child specifications.
+Git diff whitespace and staged checks passed in both repositories.
+I inspected the Maven, Node, browser and local CI logs without rerunning the builds.
+The framework run reported 3,240 Java cases with 74 skips.
+Standalone verification reported 134 Java cases and 413 Node cases without skips.
+The successful baseline rerun and standalone launchers each recorded 22 passing browser cases.
+I did not run the browser installers or Vue regeneration.
+
+No unmet new requirements identified within the completed standalone scope.
+Hosted CI, publication, public retrieval, final ownership, combined verification, rendered documentation and a real submodule checkout remain outside this checkpoint under tasks 3.3 and 4.2–4.8.
