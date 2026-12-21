@@ -36,7 +36,7 @@ It waits for the form to finish preparing before moving it and for the owner col
 ## Baseline procedure
 
 The implementation revision is `77cf74bc6ee10c39735943f07723fc4e234d05d7`.
-Use the [viewer build and acceptance commands](../../../viewers/webcomponents/README.adoc#web-component-maven-lifecycle).
+Use the [viewer build and acceptance commands](../../../../viewers/webcomponents/README.adoc#web-component-maven-lifecycle).
 Both test checkouts came from that commit without a marker or build output.
 The clean verification checkout used a fresh copy of the dependency cache excluding org/apache/causeway.
 The browser checkout used a separate isolated cache with only supplemental-model installed from Causeway.
@@ -50,7 +50,7 @@ mvn -B -ntp -Dmaven.repo.local="$repo" -f supplemental-model/pom.xml install
 mvn -B -ntp -Dmaven.repo.local="$repo" -fae -T 4 -Pviewer-webcomponents clean verify
 ```
 
-The browser runs used the three [acceptance commands](../../../viewers/webcomponents/README.adoc#petclinic-browser-acceptance) with `-B -ntp -T 3` and no processor limit.
+The browser runs used the three [acceptance commands](../../../../viewers/webcomponents/README.adoc#petclinic-browser-acceptance) with `-B -ntp -T 3` and no processor limit.
 Each command builds the root and the corresponding sample with prerequisites.
 The default control `mvn -B -ntp -Dmaven.repo.local="$repo" validate` selected 165 projects without webcomponents.
 All 12 cases in `python3 scripts/ci/check-optional-modules.py` passed.

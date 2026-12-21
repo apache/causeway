@@ -16,7 +16,7 @@ Update this index as work progresses.
 | Step | Proposal | Owners | Status |
 |---|---|---|---|
 | 1 | [Establish optional submodule builds](../../changes/archive/2026-12-21-establish-optional-submodule-builds/proposal.md) | Causeway | Archived |
-| 2a | [Restore viewer build health](../../changes/restore-webcomponents-build-health/proposal.md) | Causeway | Active |
+| 2a | [Restore viewer build health](../../changes/archive/2026-12-21-restore-webcomponents-build-health/proposal.md) | Causeway | Archived |
 | 2b | [Extract viewer-webcomponents with history](extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Planned |
 | 3 | [Separate dependency updates and CI](separate-dependency-update-streams/proposal.md) | All six repositories | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |

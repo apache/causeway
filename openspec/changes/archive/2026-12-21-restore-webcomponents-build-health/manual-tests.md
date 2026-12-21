@@ -1,7 +1,7 @@
 # Viewer build checks
 
 Use fresh local clones of the implementation revision, Maven 3.9.13 on JDK 21, Node 26, npm 11 and headless Chromium.
-Follow the [viewer commands](../../../viewers/webcomponents/README.adoc) from the repository root.
+Follow the [viewer commands](../../../../viewers/webcomponents/README.adoc) from the repository root.
 Allow dependency downloads and local HTTP ports.
 The embedded Petclinic and HTML samples provide the data and start their own servers.
 Keep the same isolated Maven repository for each sequence and discard the disposable clones and caches afterwards.
