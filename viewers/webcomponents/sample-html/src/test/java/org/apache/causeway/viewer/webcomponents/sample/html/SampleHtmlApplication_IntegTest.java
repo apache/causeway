@@ -310,6 +310,24 @@ class SampleHtmlApplication_IntegTest {
     }
 
     @Test
+    void rejectsReadingHiddenSecret() throws Exception {
+        final var response = graphQL("""
+                query {
+                  rich {
+                    causeway_webcomponents_sample_SampleObject(object: {id: "s_sample-1"}) {
+                      secret { disabled get }
+                    }
+                  }
+                }
+                """);
+        assertThat(response.at("/errors").size()).isEqualTo(1);
+        assertThat(response.at("/errors/0/path").toString())
+                .isEqualTo("""
+                        ["rich","causeway_webcomponents_sample_SampleObject","secret","get"]""");
+        assertThat(response.at("/data/rich/causeway_webcomponents_sample_SampleObject/secret").isNull()).isTrue();
+    }
+
+    @Test
     void exposesTargetedRichSchemaIntrospectionAndDeterministicObject() throws Exception {
         final var introspection = graphQL("""
                 query CausewaySampleDescribe {
@@ -378,7 +396,7 @@ class SampleHtmlApplication_IntegTest {
                       _meta { id logicalTypeName version title }
                       name { hidden disabled get }
                       code { hidden disabled get }
-                      secret { hidden disabled get }
+                      secret { hidden }
                       summary { hidden disabled datatype get }
                       capacity { hidden disabled datatype get }
                       featured { hidden disabled datatype get }

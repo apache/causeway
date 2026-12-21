@@ -141,6 +141,10 @@ class HtmxSecmanHttpSecurityTest {
                 .andExpect(status().isFound());
 
         final var result = mvc.perform(post("/htmx/login").session(session).with(csrf())
+                        .with(request -> {
+                            request.setRequestedSessionId(initialId);
+                            return request;
+                        })
                         .param("username", "sven").param("password", "correct horse"))
                 .andExpect(status().isFound())
                 .andExpect(redirectedUrl("/htmx/object/42?tab=visits"))
