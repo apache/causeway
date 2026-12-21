@@ -1,0 +1,46 @@
+digraph duplication {
+    rankdir=LR;
+    compound=true;
+    fontname="Helvetica";
+    nodesep=0.25;
+    ranksep=1.1;
+    node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", margin="0.15,0.08"];
+    edge [fontname="Helvetica", fontsize=9, color="#888888"];
+    labelloc="t";
+    fontsize=17;
+    label="Duplication clusters (D1-D10, doc 06) mapped onto the hull API";
+
+    d1 [label="D1  resolution by\nid / bookmark / ref", fill="#dae8fc", stroke="#6c8ebf"];
+    d2 [label="D2  object-level\nvisibility check", fill="#dae8fc", stroke="#6c8ebf"];
+    d3 [label="D3  member consent\n(visibility / usability / validity)", fill="#dae8fc", stroke="#6c8ebf"];
+    d4 [label="D4  property value read", fill="#dae8fc", stroke="#6c8ebf"];
+    d5 [label="D5  property write / validate", fill="#dae8fc", stroke="#6c8ebf"];
+    d6 [label="D6  action parameter negotiation", fill="#dae8fc", stroke="#6c8ebf"];
+    d7 [label="D7  action invocation pipeline", fill="#dae8fc", stroke="#6c8ebf"];
+    d8 [label="D8  veto -> error mapping", fill="#dae8fc", stroke="#6c8ebf"];
+    d9 [label="D9  interaction context\n(initiatedBy + where)", fill="#dae8fc", stroke="#6c8ebf"];
+    d10 [label="D10  mixin member resolution", fill="#dae8fc", stroke="#6c8ebf"];
+
+    subgraph cluster_hullapi {
+        label="Hull API (doc 07)";
+        style="rounded"; color="#666666"; fontsize=13;
+        hres [label="ObjectResolution\nLANDED - GraphQL migrated;\nasPojo dedupe pending (Phase 0)", fill="#d5e8d4", stroke="#82b366"];
+        hma [label="MemberAccess\nPLANNED - Phase 1", fill="#fff2cc", stroke="#d6b656"];
+        hact [label="ActionInvocation\nnegotiate / execute\nPLANNED - Phase 2", fill="#fff2cc", stroke="#d6b656"];
+        herr [label="InteractionErrors\nPLANNED", fill="#fff2cc", stroke="#d6b656"];
+        hctx [label="InteractionContext\nPLANNED - Phases 1-5", fill="#fff2cc", stroke="#d6b656"];
+        hlist [label="MemberListing\nPLANNED", fill="#fff2cc", stroke="#d6b656"];
+    }
+
+    d1 -> hres;
+    d2 -> hres [label="UI-layer counterpart:\nUiObject.isVisible"];
+    d3 -> hma;
+    d4 -> hma;
+    d5 -> hma;
+    d6 -> hact;
+    d7 -> hact;
+    d8 -> herr;
+    d9 -> hctx;
+    d10 -> hlist;
+    d10 -> hma [style=dotted];
+}

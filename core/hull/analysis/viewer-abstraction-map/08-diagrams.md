@@ -2,14 +2,14 @@
 
 Visual summaries of this analysis. Each diagram exists in two forms:
 
-- **PNG/SVG** rendered by Graphviz from the editable sources in [`diagrams/`](diagrams/) (`dot -Tpng -Gdpi=150`);
+- **SVG** rendered by Graphviz from the editable sources in [`diagrams/`](diagrams/) (`dot -Tsvg`);
 - **Mermaid** source below the image, for editing directly on GitHub or in any Mermaid-capable viewer.
 
 Colour code used throughout: <span style='color:#2d6a2d'>green</span> = landed / migrated, <span style='color:#b8860b'>yellow</span> = planned, <span style='color:#b85450'>red</span> = not yet (includes a security addition, see below), <span style='color:#4a6fa5'>blue</span> = existing infrastructure (metamodel/applib), <span style='color:#9673a6'>purple</span> = UI layer.
 
 ## 1. Architecture — module placement and dependencies
 
-![Architecture](diagrams/architecture.png)
+![Architecture](diagrams/architecture.svg)
 
 The hull (`core/hull`, artifact `causeway-core-hull`) landed with CAUSEWAY-4086 depending only on
 `causeway-applib` and `causeway-core-metamodel`, keeping the acyclic chain
@@ -62,7 +62,7 @@ flowchart TB
 
 ## 2. Visibility enforcement — where we stand (CAUSEWAY-4050)
 
-![Visibility enforcement](diagrams/visibility.png)
+![Visibility enforcement](diagrams/visibility.svg)
 
 Object-level visibility (CAUSEWAY-4050) is enforced only in the GraphQL viewer today, via the hull.
 RestfulObjects, Wicket and WrapperFactory have **no** object-level visibility check; their fixes are later
@@ -97,7 +97,7 @@ flowchart LR
 
 ## 3. Duplication clusters (D1–D10) mapped onto the hull API
 
-![Duplication clusters](diagrams/duplication.png)
+![Duplication clusters](diagrams/duplication.svg)
 
 The ten cross-client duplication clusters from [06-duplication-map.md](06-duplication-map.md), each mapped to the
 hull API that will absorb it. Only D1/D2 are partially landed (via `ObjectResolution`); the rest are planned.
@@ -147,7 +147,7 @@ flowchart LR
 
 ## 4. Migration roadmap (phases 0–6)
 
-![Migration roadmap](diagrams/roadmap.png)
+![Migration roadmap](diagrams/roadmap.svg)
 
 Order is GraphQL → WrapperFactory → RO → Wicket, chosen by test-gate strength (Wicket last, weakest gate).
 Phases 3–5 include a security addition (object-level visibility where missing) and therefore require explicit
@@ -179,7 +179,7 @@ flowchart LR
 
 ## 5. `ObjectResolution` — resolution flow with visibility enforcement
 
-![ObjectResolution flow](diagrams/resolution.png)
+![ObjectResolution flow](diagrams/resolution.svg)
 
 The landed `ObjectResolution` (CAUSEWAY-4086): three GraphQL call sites already delegate to it; the two
 remaining `asPojo` implementations (`ObjectFeatureUtils.asPojo`, `SimpleAction.asPojo`) are the pending

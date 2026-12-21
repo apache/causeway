@@ -1,0 +1,26 @@
+digraph roadmap {
+    rankdir=LR;
+    fontname="Helvetica";
+    nodesep=0.3;
+    ranksep=0.5;
+    node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", margin="0.15,0.08"];
+    edge [fontname="Helvetica", fontsize=12, color="#555555", penwidth=1.4];
+    labelloc="t";
+    fontsize=17;
+    label="Migration roadmap (doc 07) - behavior-preserving, gated\ngreen = landed; yellow = planned; red = includes SECURITY addition (explicit sign-off); gray = cleanup";
+
+    p0 [label="Phase 0\nPARTIALLY DONE\n- core/hull + ObjectResolution\n- GraphQL migrated\n- TODO: asPojo dedupe,\n   ObjectVisibility_IntegTest", fill="#d5e8d4", stroke="#82b366"];
+    p1 [label="Phase 1\nMemberAccess\nGraphQL delegates;\n~40 USER refs ->\nInteractionContext", fill="#fff2cc", stroke="#d6b656"];
+    p2 [label="Phase 2\nActionInvocation\nGraphQL mutations\ndelegate", fill="#fff2cc", stroke="#d6b656"];
+    p3 [label="Phase 3\nWrapperFactory\n+ SECURITY: object-level\nvisibility in invoke\n(sign-off + tests)", fill="#f8cecc", stroke="#b85450"];
+    p4 [label="Phase 4\nRestfulObjects\n+ SECURITY: visibility\n(sign-off + scenario test)", fill="#f8cecc", stroke="#b85450"];
+    p5 [label="Phase 5\nWicket\nadd e2e tests FIRST,\nthen adopt + SECURITY", fill="#f8cecc", stroke="#b85450"];
+    p6 [label="Phase 6\nRetire legacy Managed* /\n*Interaction / Unsafe\naudit all sites", fill="#f5f5f5", stroke="#999999"];
+
+    p0 -> p1;
+    p1 -> p2;
+    p2 -> p3;
+    p3 -> p4;
+    p4 -> p5;
+    p5 -> p6;
+}

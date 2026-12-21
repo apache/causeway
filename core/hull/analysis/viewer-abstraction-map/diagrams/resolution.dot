@@ -1,0 +1,37 @@
+digraph resolution {
+    rankdir=TB;
+    fontname="Helvetica";
+    nodesep=0.35;
+    ranksep=0.5;
+    node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", margin="0.15,0.08"];
+    edge [fontname="Helvetica", fontsize=10];
+    labelloc="t";
+    fontsize=17;
+    label="ObjectResolution (LANDED) - resolution flow with visibility enforcement";
+
+    c1 [label="ObjectFeatureUtils.isObjectVisible\n(Object, Context)\nGraphQL field visibility", fill="#d5e8d4", stroke="#82b366"];
+    c2 [label="CommonMetaFetcher\n.visibleNavigableParent\n(fail-closed breadcrumbs)", fill="#d5e8d4", stroke="#82b366"];
+    c3 [label="CommonMetaFetcher\n.managedObject()\n(metadata of hidden objects not disclosed)", fill="#d5e8d4", stroke="#82b366"];
+    c4 [label="GraphQL asPojo x2\n(ObjectFeatureUtils + SimpleAction)\nPLANNED: dedupe into hull", style="rounded,filled,dashed", fill="#fff2cc", stroke="#d6b656"];
+
+    vis [label="ObjectResolution.isObjectVisible\n(ObjectManager, Object | ManagedObject,\nInteractionInitiatedBy)", fill="#ffffff", stroke="#82b366"];
+    res [label="ObjectResolution.resolveManagedObject\n(BookmarkService, ObjectManager, Bookmark,\nInteractionInitiatedBy)", fill="#ffffff", stroke="#82b366"];
+
+    lookup [label="BookmarkService.lookup(bookmark)\n-> Optional<Object>\n(empty when stale)", fill="#dae8fc", stroke="#6c8ebf"];
+    adapt [label="ObjectManager.adapt(pojo)\n-> ManagedObject", fill="#dae8fc", stroke="#6c8ebf"];
+    mmvis [label="MmVisibilityUtils.isVisible\nUSER: check consent / visibility\nFRAMEWORK / PASS_THROUGH: visible (by design)", fill="#dae8fc", stroke="#6c8ebf"];
+
+    out1 [label="boolean visible", fill="#d5e8d4", stroke="#82b366"];
+    out2 [label="Optional<ManagedObject>\nempty if stale OR invisible -\nexistence not disclosed (CAUSEWAY-4050)", fill="#d5e8d4", stroke="#82b366"];
+
+    c1 -> vis;
+    c2 -> vis;
+    c3 -> res;
+    c4 -> res [style=dashed, label="pending dedupe"];
+    res -> lookup [label="1. lookup"];
+    lookup -> adapt [label="2. adapt"];
+    adapt -> vis [label="3. visibility filter (USER only)"];
+    vis -> mmvis;
+    mmvis -> out1;
+    vis -> out2 [style=dotted, label="as filter inside resolveManagedObject"];
+}

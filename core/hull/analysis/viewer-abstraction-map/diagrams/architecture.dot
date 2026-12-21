@@ -1,0 +1,53 @@
+digraph hull_architecture {
+    rankdir=TB;
+    compound=true;
+    fontname="Helvetica";
+    nodesep=0.4;
+    ranksep=0.6;
+    node [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", margin="0.18,0.10"];
+    edge [fontname="Helvetica", fontsize=10];
+    labelloc="t";
+    fontsize=18;
+    label="Causeway 4 - Hull architecture (as of the CAUSEWAY-4086 pilot)";
+
+    subgraph cluster_clients {
+        label="Clients - all four delegate (or will delegate) to the hull";
+        style="rounded"; color="#666666"; fontsize=13;
+        graphql [label="GraphQL viewer\nviewers/graphql\nMIGRATED to hull (CAUSEWAY-4086)", fill="#d5e8d4", stroke="#82b366"];
+        ro [label="RestfulObjects viewer\nviewers/restfulobjects\nnot yet - Phase 4", fill="#f8cecc", stroke="#b85450"];
+        wicket [label="Wicket viewer\nviewers/wicket\nnot yet - Phase 5", fill="#f8cecc", stroke="#b85450"];
+        wf [label="WrapperFactory\ncore/runtimeservices\nnot yet - Phase 3", fill="#f8cecc", stroke="#b85450"];
+    }
+
+    subgraph cluster_hull {
+        label="core/hull - causeway-core-hull - LANDED (CAUSEWAY-4086)";
+        style="rounded,filled"; fill="#eaf5ea"; stroke="#82b366"; fontsize=13;
+        objres [label="ObjectResolution\nisObjectVisible / resolveManagedObject\nUSER-only visibility; empty result for\nstale-or-invisible (existence not disclosed)", fill="#ffffff", stroke="#82b366"];
+        objfac [label="ObjectFacade - PLANNED\nBookmark + caller -> resolution / visibility /\nmember access / action invocation /\nveto-to-error mapping", style="rounded,filled,dashed", fill="#fff2cc", stroke="#d6b656"];
+    }
+
+    subgraph cluster_uilayer {
+        label="UI layer (unchanged by this analysis)";
+        style="rounded"; color="#9673a6"; fontsize=13;
+        commons [label="viewers/commons\nUiProperty / menus / decorators\nNOT replaced by the hull", fill="#e1d5e7", stroke="#9673a6"];
+        webcomp [label="viewers/webcomponents\nbroken - out of scope", style="rounded,filled,dashed", fill="#f5f5f5", stroke="#999999", fontcolor="#666666"];
+    }
+
+    metamodel [label="core/metamodel\nhandles / Capability / MmVisibilityUtils", fill="#dae8fc", stroke="#6c8ebf"];
+    applib [label="api/applib\ncauseway-applib", fill="#dae8fc", stroke="#6c8ebf"];
+
+    graphql -> objres [label="delegates (migrated)", color="#82b366", fontcolor="#2d6a2d", penwidth=1.6];
+    ro -> objres [label="Phase 4", style=dashed, color="#b85450", fontcolor="#b85450", constraint=false];
+    wicket -> objres [label="Phase 5", style=dashed, color="#b85450", fontcolor="#b85450", constraint=false];
+    wf -> objres [label="Phase 3", style=dashed, color="#b85450", fontcolor="#b85450", constraint=false];
+
+    cluster_hull -> metamodel [label="depends on\ncore-metamodel", color="#6c8ebf", fontcolor="#4a6fa5"];
+    cluster_hull -> applib [label="depends on\napplib", color="#6c8ebf", fontcolor="#4a6fa5"];
+
+    graphql -> metamodel [label="9 handle-mint sites;\n~40 USER refs / 21 files", style=dotted, color="#999999", fontcolor="#777777", constraint=false];
+    ro -> metamodel [style=dotted, color="#cccccc", constraint=false];
+    wicket -> metamodel [style=dotted, color="#cccccc", constraint=false];
+    wf -> metamodel [style=dotted, color="#cccccc", constraint=false];
+
+    wicket -> commons [label="implements UI-layer\nabstractions", style=dotted, color="#9673a6", fontcolor="#9673a6", constraint=false];
+}

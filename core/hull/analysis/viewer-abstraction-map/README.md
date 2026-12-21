@@ -35,7 +35,7 @@ and test inventory. No files were modified during the analysis itself.
 | [05-wrapperfactory.md](05-wrapperfactory.md) | WrapperFactory deep-dive: proxy dispatch, event model, `SyncControl`, command replay, tests |
 | [06-duplication-map.md](06-duplication-map.md) | Cross-client duplication: 10 clusters with concrete file pairs |
 | [07-proposal.md](07-proposal.md) | Hull placement (decided, landed), API sketch (landed `ObjectResolution` + planned `ObjectFacade`), migration plan with test gates |
-| [08-diagrams.md](08-diagrams.md) | Visual summaries: architecture, visibility-enforcement status, duplication clusters, migration roadmap, resolution flow (PNG + Mermaid) |
+| [08-diagrams.md](08-diagrams.md) | Visual summaries: architecture, visibility-enforcement status, duplication clusters, migration roadmap, resolution flow (SVG + Mermaid) |
 
 ## Key findings (summary)
 
