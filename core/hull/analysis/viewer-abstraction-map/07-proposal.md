@@ -181,7 +181,7 @@ into "behavior-preserving" phases.
 | Phase | Work | Client touched | Gate (must stay green) |
 |-------|------|----------------|------------------------|
 | **0** | **Done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations deduped into `ObjectResolution` (`pojoIfCompatibleAndVisible` + `resolvePojo`; D1 resolved for G); `ObjectVisibility_IntegTest` wired as acceptance test - 6/6 green. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
-| **1** | **Partially done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); threading `MemberAccessContext.forUser()` through the remaining hardcoded `USER`/`ANYWHERE` callsites (42 `USER` refs / 21 files, 20 `ANYWHERE` sites; `ApplicationEntryService` + `RichCollectionWindow` are documented exceptions) is in progress. | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
+| **1** | **Done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); `MemberAccessContext.forUser()` threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - simple + rich query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's `ResourceController` (`ApplicationEntryService` + `RichCollectionWindow` are documented exceptions). | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
 | **2** | `ActionInvocation` pipeline; GraphQL `RichMutationForAction`/`SimpleMutationForAction` delegate. | GraphQL | same |
 | **3** | WrapperFactory adopts `MemberAccessContext` (make `Where` explicit - resolves the `:430` REVIEW), `MemberAccess`, `InteractionErrors`. Keep events/commands/proxying. **Security:** add object-level visibility to `invoke` (sign-off + new tests). | WrapperFactory | `WrapperFactoryDefaultTest`, `ProxyCreatorTestUsingCodegenPlugin`, `regressiontests/core-wrapperfactory`, command-executor tests, `core/mmtest` |
 | **4** | RO adopts `MemberAccessContext` (`ResourceContext` wraps it), `ObjectResolution` (+ visibility check, sign-off), `ActionInvocation` (its pipeline is the template). Add an invisible-object scenario test (none exists today). | RO | `viewers/restfulobjects/test` scenarios + new scenario |
@@ -225,9 +225,10 @@ Phase 0 is **done** (CAUSEWAY-4086): the hull and `ObjectResolution` landed; Gra
 `ObjectVisibility_IntegTest` is wired as the acceptance test (6/6 green on the `viewers/graphql/test`
 + `test2` gate).
 
-Phase 1 is **partially done** (CAUSEWAY-4086): hull `MemberAccessContext` + `MemberAccess` landed
-(`6dabe8cb491`) and GraphQL `RichMemberAccess` delegates to it.  Next: thread
-`MemberAccessContext.forUser()` through the remaining hardcoded `USER`/`ANYWHERE` callsites
-(`ApplicationEntryService` and `RichCollectionWindow` are documented exceptions), then pursue
-`ObjectFacade` (section 2) - the facade-first shape that turns resolution + visibility + member
-access + action invocation into one client-agnostic entry point.
+Phase 1 is **done** (CAUSEWAY-4086): hull `MemberAccessContext` + `MemberAccess` landed
+(`6dabe8cb491`) and GraphQL `RichMemberAccess` delegates to it; `MemberAccessContext.forUser()`
+is now threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - the simple and rich
+query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's
+`ResourceController` (`ApplicationEntryService` and `RichCollectionWindow` are documented
+exceptions).  Next: pursue `ObjectFacade` (section 2) - the facade-first shape that turns
+resolution + visibility + member access + action invocation into one client-agnostic entry point.
