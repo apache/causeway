@@ -31,8 +31,8 @@ import org.jspecify.annotations.Nullable;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.core.config.CausewayConfiguration;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.hull.ObjectResolution;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.members.cssclass.CssClassFacet;
 import org.apache.causeway.core.metamodel.facets.object.entity.EntityFacet;
 import org.apache.causeway.core.metamodel.facets.object.layout.LayoutPrefixFacet;
@@ -116,10 +116,12 @@ public class CommonMetaFetcher {
      * so that hidden ancestors are not disclosed.
      */
     private @Nullable Object visibleNavigableParent(final Object pojo) {
+        var accessContext = MemberAccessContext.forUser();
+
         var parentPojo = objectManager.adapt(pojo).objSpec().getNavigableParent(pojo);
         if (parentPojo == null)
             return null;
-        return ObjectResolution.isObjectVisible(objectManager, parentPojo, InteractionInitiatedBy.USER)
+        return ObjectResolution.isObjectVisible(objectManager, parentPojo, accessContext.initiatedBy())
                 ? parentPojo
                 : null;
     }
@@ -228,11 +230,13 @@ public class CommonMetaFetcher {
     }
 
     private Optional<ManagedObject> managedObject() {
+        var accessContext = MemberAccessContext.forUser();
+
         // CAUSEWAY-4050: resolve via the shared hull abstraction, which enforces object-level
         // visibility, so that metadata of hidden objects (eg title, version, grid, icon,
         // breadcrumbs) is not disclosed.
         return ObjectResolution.resolveManagedObject(
-                bookmarkService, objectManager, bookmark, InteractionInitiatedBy.USER);
+                bookmarkService, objectManager, bookmark, accessContext.initiatedBy());
     }
 
     private static IllegalStateException breadcrumbFailure(final String code, final String message) {

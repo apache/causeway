@@ -24,8 +24,8 @@ import java.util.Optional;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.hull.ObjectResolution;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
@@ -50,6 +50,8 @@ public class ObjectFeatureUtils {
         if (!(argumentValue instanceof Map<?, ?> input))
             throw invalidObjectInput(declaredType);
 
+        var accessContext = MemberAccessContext.forUser();
+
         var refValue = input.get("ref");
         if (refValue != null) {
             if (!(refValue instanceof String ref))
@@ -61,7 +63,7 @@ public class ObjectFeatureUtils {
                     context.objectManager,
                     declaredType,
                     bookmarkedPojo != null ? bookmarkedPojo.getTargetPojo() : null,
-                    InteractionInitiatedBy.USER);
+                    accessContext.initiatedBy());
         }
 
         var idValue = input.get("id");
@@ -93,7 +95,7 @@ public class ObjectFeatureUtils {
                     context.objectManager,
                     b,
                     declaredType,
-                    InteractionInitiatedBy.USER));
+                    accessContext.initiatedBy()));
         }
 
         throw new IllegalArgumentException(
