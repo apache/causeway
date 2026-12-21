@@ -1,6 +1,6 @@
 # Independent prepublication review of extract-webcomponents-viewer
 
-I reviewed Causeway from `f1ebab1e02c` through `0be3a126c97`, including proposal `d1019744825`, and the viewer from filtered tip `24ab96bf3a6` through `9b041824f6c`.
+I reviewed Causeway from `f1ebab1e02c` through `810fb06398e`, including proposal `d1019744825`, and the viewer from filtered tip `24ab96bf3a6` through `26a3050`.
 Both worktrees were clean before this report.
 This review covers the standalone implementation and parent preparation.
 A final review is required after the parent cutover.
@@ -13,6 +13,12 @@ No findings in the reviewed scope.
 
 ### P2 — Run browser installation without requiring installed sample artifacts
 
+**Resolved in `26a3050`.**
+Both launchers now build the sample test classpath with reactor prerequisites and invoke the Playwright CLI directly.
+The two installer runs passed all 22 browser cases and 18 application checks.
+
+Original finding at `9b04182` follows.
+
 Viewer `sample-htmx-petclinic/test.sh:32-40` and `sample-vue-petclinic/test.sh:32-40` run the Playwright installer through an isolated sample POM after a reactor install.
 Both sample POMs require the shared domain at line 52, but `sample-petclinic-domain/pom.xml:37` skips installation.
 A fresh Maven cache containing only framework dependencies therefore cannot resolve the domain for that isolated test compilation.
@@ -22,6 +28,12 @@ Use a sample-scoped installer execution in the reactor with prerequisites and te
 The ordinary browser commands passed with Chromium present.
 
 ### P3 — Correct the Vue asset recovery instructions
+
+**Resolved in `70cbb51`.**
+The missing-file diagnostic now directs users to restore the tracked entry point or build the frontend before Maven validation.
+The Vue README documents both alternatives.
+
+Original finding at `9b04182` follows.
 
 Viewer `sample-vue-petclinic/pom.xml:129` still suggests regenerating a missing entry point with a profile bound at line 211 to generate-resources.
 Validation fails before that execution can run.
@@ -42,7 +54,10 @@ I inspected the Maven, Node, browser and local CI logs without rerunning the bui
 The framework run reported 3,240 Java cases with 74 skips.
 Standalone verification reported 134 Java cases and 413 Node cases without skips.
 The successful baseline rerun and standalone launchers each recorded 22 passing browser cases.
-I did not run the browser installers or Vue regeneration.
+For the follow-up I checked MT-6, ran Bash syntax checks on both launchers and inspected install-htmx.log, install-vue.log, negative.log and restore.log.
+The deliberate validation failure reported the new recovery instructions and test compilation succeeded after restoration.
+I did not rerun the installers or regenerate Vue assets.
+The installer evidence used existing Chromium and does not cover a fresh browser download.
 
 No unmet new requirements identified within the completed standalone scope.
 Hosted CI, publication, public retrieval, final ownership, combined verification, rendered documentation and a real submodule checkout remain outside this checkpoint under tasks 3.3 and 4.2–4.8.
