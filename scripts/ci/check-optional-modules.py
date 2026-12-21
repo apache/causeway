@@ -35,6 +35,7 @@ CORE = """
 EXTRA = ["antora", "regressiontests"]
 APPS = ["helloworld", "simpleapp", "petclinic", "referenceapp"]
 VIEWER = "viewers/webcomponents"
+PROFILE = "-Pviewer-webcomponents"
 
 
 def module(root, path, children=()):
@@ -53,16 +54,27 @@ def module(root, path, children=()):
 """)
 
 
-def check(root, expected, *options):
-    result = subprocess.run(
+def validate(root, *options):
+    return subprocess.run(
         ["mvn", "-B", "-ntp", "-Dstyle.color=never", *options, "validate"],
         cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
+
+
+def check(root, expected, *options):
+    result = validate(root, *options)
     # Count actual executions, including duplicates, rather than profile declarations.
     built = re.findall(r"Building fixture:(\S+)", result.stdout)
     if result.returncode or sorted(built) != sorted(expected):
         raise AssertionError(f"{result.stdout}\nExpected {expected}, got {built}")
     print("OK", *options, f"({len(built)} modules)")
+
+
+def check_missing(root, *options):
+    result = validate(root, *options)
+    if not result.returncode or VIEWER not in result.stdout.replace("\\", "/"):
+        raise AssertionError(f"Expected a missing viewer error:\n{result.stdout}")
+    print("OK missing viewer", *options)
 
 
 def main(root):
@@ -74,15 +86,28 @@ def main(root):
     check(root, [], "-Dskip.essential")
     check(root, EXTRA, "-Dskip.essential", "-Dmodule-all")
 
-    module(root, VIEWER, ["foundation"])
-    module(root, VIEWER + "/foundation")
     markers = root / ".build"
     markers.mkdir()
+    marker = markers / "viewer-webcomponents"
+    check_missing(root, PROFILE)
+    marker.touch()
+    check_missing(root)
+    marker.unlink()
+
+    module(root, VIEWER, ["foundation"])
+    module(root, VIEWER + "/foundation")
     for app in APPS:
         module(root, "apps/" + app)
         (markers / ("app-" + app)).touch()
     check(root, CORE)
     check(root, CORE + EXTRA, "-Dmodule-all")
+    with_viewer = CORE + [VIEWER, VIEWER + "/foundation"]
+    check(root, with_viewer, PROFILE)
+    marker.touch()
+    check(root, with_viewer)
+    check(root, with_viewer + EXTRA, PROFILE, "-Dmodule-all")
+    marker.unlink()
+    check(root, CORE)
 
 
 if __name__ == "__main__":

@@ -109,3 +109,6 @@ _commit.sh
 /incubator/clients/kroviz/package.json
 create-db-schema.sql
 /antora/supplemental-ui/css/download.sh
+
+# Local Maven profile selection
+/.build/viewer-webcomponents

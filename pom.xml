@@ -97,7 +97,6 @@
                 <module>viewers/restfulobjects</module>
                 <module>viewers/wicket</module>
                 <module>viewers/graphql</module>
-<!--                <module>viewers/webcomponents</module> broken after GraphQL upgrade as of Spring Boot 4.2.0-M2 -->
         
                 <module>persistence/commons</module>
                 <module>persistence/jdbc</module>
@@ -112,7 +111,20 @@
             </modules>
         </profile>
 
-        <!-- ALL MODULES -->
+        <!-- Optional viewer, independent of module-all -->
+        <profile>
+            <id>viewer-webcomponents</id>
+            <activation>
+                <file>
+                    <exists>.build/viewer-webcomponents</exists>
+                </file>
+            </activation>
+            <modules>
+                <module>viewers/webcomponents</module>
+            </modules>
+        </profile>
+
+        <!-- ADDITIONAL CORE MODULES -->
 
         <profile>
             <id>module-all</id>
