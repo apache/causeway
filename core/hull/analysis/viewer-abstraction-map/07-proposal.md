@@ -139,8 +139,9 @@ for it.
 - **Alignment**: this is the `Outcome execute(Negotiation)` of the sketch above - the hull
   collects per-param and action vetoes during negotiation/execution, and `Denied` carries the
   governing veto. Note `ManagedAction.invoke` returns `Railway<InteractionVeto,
-  ManagedObject>`; Phase 2 can either reuse `Railway` directly or alias it as `Outcome` -
-  structurally identical.
+  ManagedObject>`; Phase 2 can either reuse `Railway` directly or alias it as `Outcome`.
+  If both stay, the direction is settled: `Railway` may later be replaced by `Outcome` (the
+  hull type can carry more - e.g. the `Granted` case gaining metadata), never the reverse.
 - **Security caveat**: `NOT_FOUND` vs `HIDDEN` can disclose that an object exists. Viewers
   that must not disclose (GraphQL, RestfulObjects) collapse both to one opaque error at the
   edge - consistent with `ObjectResolution` resolving stale/invisible objects to an empty
@@ -156,7 +157,8 @@ for it.
   `Denied(INVALID)`; (b) whether `Outcome` unifies with the `InteractionError` sketch above
   (permits `Hidden`, `Disabled`, `Invalid`, `NotFound`) or stays orthogonal - `Outcome` is the
   invocation result, `InteractionError` the per-member error vocabulary; (c) whether to reuse
-  `Railway<InteractionVeto, ManagedObject>` directly instead of defining `Outcome` at all.
+  `Railway<InteractionVeto, ManagedObject>` directly instead of defining `Outcome` at all -
+  if both coexist, `Railway` may later be replaced by `Outcome`, not the reverse.
 
 ## 3. What does NOT move into the hull
 
