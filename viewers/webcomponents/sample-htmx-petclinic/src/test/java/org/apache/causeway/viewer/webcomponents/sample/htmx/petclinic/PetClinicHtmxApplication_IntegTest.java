@@ -589,12 +589,13 @@ class PetClinicHtmxApplication_IntegTest {
                       }
                       updateName { metadata { description cssClassFa cssClassFaPosition promptStyle } }
                       delete { hidden disabled metadata { description cssClassFa cssClassFaPosition areYouSure } }
-                      bookVisit { hidden disabled }
+                      bookVisit { hidden disabled params { pet { default { _meta { id } } } } }
                     }
                   }
                 }
                 """);
         assertNoGraphQLErrors(owner);
+        assertThat(owner.at("/data/rich/petclinic_PetOwner/bookVisit/params/pet/default").isNull()).isTrue();
         assertThat(owner.at("/data/rich/petclinic_PetOwner/name/get").asString()).isEqualTo("Mary Smith");
         assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/metadata/friendlyName").asString()).isEqualTo("Pets");
         assertThat(owner.at("/data/rich/petclinic_PetOwner/pets/metadata/description").asString())
