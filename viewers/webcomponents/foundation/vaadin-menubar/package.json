@@ -12,7 +12,7 @@
   "dependencies": {
     "@vaadin/a11y-base": "25.2.8",
     "@vaadin/button": "25.2.8",
-    "@vaadin/component-base": "25.2.8",
+    "@vaadin/component-base": "25.2.18",
     "@vaadin/context-menu": "25.2.8",
     "@vaadin/item": "25.2.8",
     "@vaadin/list-box": "25.2.8",
