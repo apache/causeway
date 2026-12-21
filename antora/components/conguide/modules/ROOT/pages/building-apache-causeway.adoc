@@ -287,7 +287,7 @@ mvn -pl .,viewers/webcomponents validate
 The `-pl` argument limits these checks to the root and viewer aggregators.
 For a full build, omit `-pl` and use `mvn -Pviewer-webcomponents clean install`.
 The viewer is experimental.
-The HTMX Petclinic integration test currently imports Jackson classes missing from its test classpath, so the full build can fail after successful selection.
+See `viewers/webcomponents/README.adoc` for the supplemental model bootstrap, frontend prerequisites and browser checks.
 Both activation methods select the same profile, so combining them includes the viewer once.
 The viewer can also be selected alongside `-Dmodule-all`.
 The `-Dskip.essential` switch still suppresses the essential modules and does not supply the viewer's prerequisites.
