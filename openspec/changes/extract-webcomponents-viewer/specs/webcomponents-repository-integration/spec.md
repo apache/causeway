@@ -57,3 +57,28 @@ The migration SHALL give each live requirement a single authoritative home, pres
 - **WHEN** the site and verification playbooks run with the pinned viewer present
 - **THEN** both resolve viewer content and navigation at that revision
 - **AND** a core-only checkout can still perform its documented core build without viewer content
+
+#### Scenario: Integrated documentation checkout differs from the pin
+
+- **WHEN** the local child HEAD differs from the recorded gitlink during integrated documentation verification
+- **THEN** verification reports the mismatch before consuming the child documentation
+
+### Requirement: Safe publication and verification
+
+Maintainers SHALL verify the source baseline and imported history before publishing the viewer and SHALL preserve existing destination history.
+Child CI SHALL verify the standalone build against an identified compatible framework revision.
+
+#### Scenario: Source selection changes
+
+- **WHEN** the selected source changes or intervening viewer edits are discovered before cutover
+- **THEN** maintainers reconcile outstanding edits and repeat the baseline and tree comparison for the revised source before proceeding
+
+#### Scenario: Destination changes during rehearsal
+
+- **WHEN** a fresh remote check identifies unexpected destination refs
+- **THEN** publication stops for reconciliation without overwriting those refs or replacing the parent directory
+
+#### Scenario: Viewer build runs independently
+
+- **WHEN** CI runs for a child revision
+- **THEN** it records both source SHAs, installs matching core artifacts without the viewer and verifies the child independently of the parent checkout layout and external apps

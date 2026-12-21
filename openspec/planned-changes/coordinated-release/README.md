@@ -17,7 +17,7 @@ Update this index as work progresses.
 |---|---|---|---|
 | 1 | [Establish optional submodule builds](../../changes/archive/2026-12-21-establish-optional-submodule-builds/proposal.md) | Causeway | Archived |
 | 2a | [Restore viewer build health](../../changes/archive/2026-12-21-restore-webcomponents-build-health/proposal.md) | Causeway | Archived |
-| 2b | [Extract viewer-webcomponents with history](extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Planned |
+| 2b | [Extract viewer-webcomponents with history](../../changes/extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Active |
 | 3 | [Separate dependency updates and CI](separate-dependency-update-streams/proposal.md) | All six repositories | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Petclinic, viewer-webcomponents and Causeway | Planned |
@@ -27,7 +27,8 @@ Update this index as work progresses.
 | 9 | [Coordinate releases and verify the source distribution](coordinate-framework-and-app-releases/proposal.md) | All six repositories | Planned |
 | 10 | [Evaluate GraphQL consumer contract testing](evaluate-graphql-consumer-contracts/proposal.md) | Causeway and viewer-webcomponents | Future investigation |
 
-Merge step 2a independently and verify its passing baseline on the chosen source revision before any extraction rehearsal.
+Step 2a merged independently in [PR #3991](https://github.com/apache/causeway/pull/3991).
+Verify its passing baseline on the chosen source revision before any extraction rehearsal.
 Step 2b must reproduce the same checks in the standalone viewer and again with the pinned submodule.
 Start independent CI with extraction and extend it as apps join.
 App migrations can proceed in parallel once their framework dependencies are available.
