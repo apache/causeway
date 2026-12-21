@@ -98,7 +98,7 @@ There were no skips, failures or errors in either launcher.
 
 ## Publication checkpoint
 
-The local viewer branch CAUSEWAY-4087-extract-webcomponents-viewer ends at `9b041824f6cdeb123f11bc434b2777741971fae6`.
+The first reviewed viewer revision was `9b041824f6cdeb123f11bc434b2777741971fae6`.
 The CI script ran locally with the framework checkout at the recorded merge and the viewer source at `a608901` plus the workflow under test.
 It reported both SHAs and passed supplemental model installation, unselected core installation, child validation and clean verification.
 An intentional wrong framework revision was rejected before building.
@@ -109,3 +109,13 @@ Repeat that comparison immediately before initial publication.
 The parent retains tracked files and live specifications until the reviewed child commit is public.
 The synthetic Antora checks exercised both playbooks with an absent checkout, an exact gitlink and a mismatched HEAD.
 Real integrated site generation and single ownership remain pending cutover.
+
+## Review follow-up
+
+The viewer branch now ends at `26a30505037a13253f9737c0c106a6d718774a3c`.
+Commit `70cbb51` corrects the Vue validation diagnostic.
+Temporarily removing index.html in a disposable clone triggered that diagnostic and restoring it allowed test compilation to pass.
+Commit `26a3050` resolves the installer classpath inside the reactor.
+Both sample scripts with --install-browser passed using the isolated cache without any installed webcomponents JARs.
+The Playwright CLI ran with a pre-existing Chromium installation.
+The four suites again passed all 22 browser cases and 18 application checks.

@@ -73,3 +73,18 @@ Applications without the HTMX configuration import remain unaffected.
 Remove the local marker after testing.
 
 Result:
+
+## MT-6 — Browser setup and asset recovery
+
+[Standalone viewer verification](specs/webcomponents-repository-integration/spec.md#scenario-standalone-viewer-verification) covers the installer and missing-file guidance.
+
+**Given** a disposable viewer checkout with only framework artifacts installed in the isolated Maven cache.
+
+**When** running `./sample-htmx-petclinic/test.sh --install-browser -Dmaven.repo.local="$repo"` and then the equivalent Vue script, temporarily moving sample-vue-petclinic/src/main/resources/static/vue/index.html aside and running validation.
+
+**Then** both installers resolve the Playwright classpath without installing the shared domain.
+All four browser suites execute.
+Validation identifies the missing file and describes recovery before Maven validation.
+Restore index.html and repeat test compilation successfully.
+
+Result:
