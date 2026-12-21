@@ -150,6 +150,10 @@ class VueSecmanHttpSecurityTest {
                 .andExpect(status().isFound());
 
         final var result = mvc.perform(post("/vue/login").session(session).with(csrf())
+                        .with(request -> {
+                            request.setRequestedSessionId(initialId);
+                            return request;
+                        })
                         .param("username", "sven").param("password", "correct horse"))
                 .andExpect(status().isFound())
                 .andExpect(redirectedUrl("/vue/object/42?tab=visits"))

@@ -1,6 +1,6 @@
 # Extract viewer-webcomponents with history
 
-[Coordinated release roadmap](../README.md) · Step 2 · Causeway and viewer-webcomponents
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Coordinated release roadmap](../README.md) · Step 2b · Causeway and viewer-webcomponents
 
 ## Why
 
@@ -16,10 +16,29 @@ Viewer maintainers need an independent repository while the viewer remains a fra
 - Move viewer-specific specs and plans with traceable archive references, leaving GraphQL contracts in core.
 - Retain the embedded samples until their replacements pass.
 
-## Follow-up from [step 1](../../../changes/archive/2026-12-21-establish-optional-submodule-builds/review.md)
+## Prerequisite
 
-- Fix the missing Jackson classes in the HTMX Petclinic integration test and rerun viewer test compilation.
-- Reproduce the Vue Petclinic shared-domain JAR resolution failure during `validate` in a clean checkout and check whether it also affects packaging.
+Step 2a must be merged separately and its passing verification suite reproduced at the exact source revision before filtering any history.
+Keep compatibility repairs out of the extraction.
+Compare module, test and asset results after standalone extraction and again after parent integration.
+
+## Capabilities
+
+### New Capabilities
+
+- `webcomponents-repository-integration` covers history preservation, pinned integration, independent builds and ownership of viewer specifications.
+
+### Modified Capabilities
+
+- `generic-htmx-web-component-viewer` transfers the outdated full-project reactor requirement to the framework integration contract while preserving application opt-in.
+
+## Impact
+
+**BREAKING** for contributors who expect the viewer sources in a plain Causeway clone after cutover.
+Initialise the viewer submodule to populate the same path.
+Update Antora inputs, contributor instructions, test launchers and repository-relative references.
+Keep the existing optional-submodule-builds profile contract and Maven coordinates.
+Independent Dependabot configuration, app migrations and coordinated releases remain later steps.
 
 ## Acceptance
 

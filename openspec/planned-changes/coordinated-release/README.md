@@ -1,6 +1,6 @@
 # Independent repositories and coordinated releases
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its ten planned changes.
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its eleven changes.
 
 Causeway will coordinate one version, one signed source distribution and one ASF release vote across six Apache repositories.
 Core committers can merge changes while viewer-webcomponents is temporarily incompatible.
@@ -16,7 +16,8 @@ Update this index as work progresses.
 | Step | Proposal | Owners | Status |
 |---|---|---|---|
 | 1 | [Establish optional submodule builds](../../changes/archive/2026-12-21-establish-optional-submodule-builds/proposal.md) | Causeway | Archived |
-| 2 | [Extract viewer-webcomponents with history](extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Planned |
+| 2a | [Restore viewer build health](../../changes/archive/2026-12-21-restore-webcomponents-build-health/proposal.md) | Causeway | Archived |
+| 2b | [Extract viewer-webcomponents with history](extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Planned |
 | 3 | [Separate dependency updates and CI](separate-dependency-update-streams/proposal.md) | All six repositories | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Petclinic, viewer-webcomponents and Causeway | Planned |
@@ -26,7 +27,8 @@ Update this index as work progresses.
 | 9 | [Coordinate releases and verify the source distribution](coordinate-framework-and-app-releases/proposal.md) | All six repositories | Planned |
 | 10 | [Evaluate GraphQL consumer contract testing](evaluate-graphql-consumer-contracts/proposal.md) | Causeway and viewer-webcomponents | Future investigation |
 
-Steps 1 and 2 meet at the viewer cutover.
+Merge step 2a independently and verify its passing baseline on the chosen source revision before any extraction rehearsal.
+Step 2b must reproduce the same checks in the standalone viewer and again with the pinned submodule.
 Start independent CI with extraction and extend it as apps join.
 App migrations can proceed in parallel once their framework dependencies are available.
 Keep existing release procedures usable during migration and rehearse step 9 before the first combined release.

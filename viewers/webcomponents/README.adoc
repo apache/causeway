@@ -13,7 +13,9 @@ This README retains automated verification and manual contributor checks against
 
 == Prerequisites
 
-The Maven build requires JDK 17 or later.
+Use JDK 21 and Maven 3.9.13 for the reference build.
+Check the runtime with `mvn --version`.
+Use Node.js 26 with npm 11 and record the exact versions with `node --version` and `npm --version`.
 The dependency-free browser tests use the Node.js built-in test runner.
 Manual end-to-end verification requires a Causeway application exposing the rich GraphQL schema.
 
@@ -23,32 +25,52 @@ Run all commands from the repository root unless a command explicitly changes di
 
 === Web-component Maven lifecycle
 
-Select a JDK 17 or later installation and run the complete module verification:
+Start in a fresh Causeway checkout with no local build marker.
+Use an isolated Maven repository throughout, including the browser checks.
+Validate before installing any viewer artifacts, then bootstrap the supplemental model used by the parent when processing remote resources.
 
 [source,shell]
 ----
-export JAVA_HOME="$HOME/.sdkman/candidates/java/17.0.18-tem"
-export PATH="$JAVA_HOME/bin:$PATH"
-
-mvn -f viewers/webcomponents/pom.xml clean verify
+repo=$(mktemp -d)
+mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents validate
+mvn -Dmaven.repo.local="$repo" -f supplemental-model/pom.xml install
+mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents clean verify
 ----
 
-A successful run reports the foundation and HTMX Node test totals and completes the foundation, HTMX, vanilla sample, and Petclinic sample modules:
+The first command involving Maven must work without a packaged Petclinic domain.
+The build must include the viewer aggregator, six library modules and four sample modules.
+Inspect the reactor summary, Surefire reports and foundation and HTMX Node test summaries.
+Check that the HTMX Petclinic integration test ran and that asset verification succeeded.
+A skipped suite cannot establish a passing baseline.
 
-[source,text]
+=== Petclinic browser acceptance
+
+The following commands run the same test selections as the sample test scripts, building framework dependencies in the root reactor.
+Run each separately from the repository root using the same `repo` variable.
+Playwright needs headless Chromium and may download browsers on first use.
+See the link:sample-htmx-petclinic/README.adoc[HTMX] and link:sample-vue-petclinic/README.adoc[Vue] guides for browser installation and executable overrides.
+
+[source,shell]
 ----
-tests 103
-pass 103
-fail 0
+mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents,playwright \
+  -pl .,viewers/webcomponents/sample-htmx-petclinic -am \
+  -Dtest=PetClinicHtmxApplication_IntegTest,PetClinicHtmxSecuredApplication_IntegTest,PetClinicHtmxPlaywrightTest,PetClinicHtmxSecuredPlaywrightTest \
+  -Dsurefire.failIfNoSpecifiedTests=false test
 
-tests 4
-pass 4
-fail 0
-BUILD SUCCESS
+mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents,playwright-vue \
+  -pl .,viewers/webcomponents/sample-vue-petclinic -am \
+  -Dtest=PetClinicVueApplicationIntegTest,PetClinicVuePlaywrightTest \
+  -Dsurefire.failIfNoSpecifiedTests=false test
+
+mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents,run-sample-vue-petclinic-secured \
+  -pl .,viewers/webcomponents/sample-vue-petclinic -am \
+  -Dtest=PetClinicVueSecuredApplication_IntegTest,PetClinicVueSecuredPlaywrightAcceptance \
+  -Dsurefire.failIfNoSpecifiedTests=false test
 ----
 
-The exact test count can increase as further components are added.
-A non-zero failed-test count or Maven `BUILD FAILURE` indicates that verification has not passed.
+The Surefire flag lets prerequisite modules build without matching sample tests.
+Confirm that all eight named classes actually ran, including the four browser suites.
+Record the source revision, tool and browser versions, commands, module membership, test counts, skips and packaged asset checks before comparing builds.
 
 === Direct browser-package tests
 
@@ -68,12 +90,12 @@ Run the GraphQL model and viewer tests to detect incompatibilities with the endp
 
 [source,shell]
 ----
-mvn -f viewers/graphql/pom.xml -pl model,viewer test
+mvn -Dmaven.repo.local="$repo" -pl viewers/graphql/model,viewers/graphql/viewer -am test
 ----
 
 === BOM, source, and OpenSpec checks
 
-Validate the dependency-management entry, source formatting, and active OpenSpec change:
+Validate the dependency-management entry, source formatting, and OpenSpec specifications:
 
 [source,shell]
 ----
@@ -81,14 +103,7 @@ mvn -f bom/pom.xml validate
 
 git diff --check
 
-openspec validate add-generic-htmx-web-component-viewer --strict
-----
-
-The OpenSpec command should report:
-
-[source,text]
-----
-Change 'add-generic-htmx-web-component-viewer' is valid
+openspec validate --all --strict
 ----
 
 === Packaged browser resources
@@ -356,7 +371,7 @@ The enclosing object context should report `partial-error` rather than discardin
 
 === Maven rejects the Java version
 
-The repository enforcer requires JDK 17 or later.
+The repository enforcer requires JDK 21 or later.
 If Maven reports an older detected JDK, update both `JAVA_HOME` and the leading entry in `PATH` before rerunning the build.
 
 === Generated object type is not found

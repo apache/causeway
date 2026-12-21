@@ -18,8 +18,6 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.rich.query;
 
-import java.util.List;
-
 import graphql.schema.DataFetchingEnvironment;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
@@ -70,7 +68,7 @@ public class RichActionParamsParamDefault extends Element {
                     .map(ManagedObject::getPojo)
                     .orElse(null);
             })
-            .orElseGet(List::of);
+            .orElse(null);
     }
 
 }
