@@ -12,9 +12,14 @@ Viewer maintainers need an independent repository while the viewer remains a fra
 - Record the source revision and old-to-new commit mapping and compare the extracted tree before adapting it.
 - Preserve Causeway history and replace the directory with a pinned submodule only after its commit is available upstream.
 - Keep the existing Maven coordinates and support both the framework reactor and a standalone build against installed framework dependencies.
-- Resolve the GraphQL incompatibility noted in the root POM and audit parent paths, scripts, BOM coverage and frontend assets.
+- Check compatibility with the current GraphQL API and audit parent paths, scripts, BOM coverage and frontend assets.
 - Move viewer-specific specs and plans with traceable archive references, leaving GraphQL contracts in core.
 - Retain the embedded samples until their replacements pass.
+
+## Follow-up from [step 1](../../../changes/archive/2026-12-21-establish-optional-submodule-builds/review.md)
+
+- Fix the missing Jackson classes in the HTMX Petclinic integration test and rerun viewer test compilation.
+- Reproduce the Vue Petclinic shared-domain JAR resolution failure during `validate` in a clean checkout and check whether it also affects packaging.
 
 ## Acceptance
 

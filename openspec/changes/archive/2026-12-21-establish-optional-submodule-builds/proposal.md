@@ -1,6 +1,6 @@
 # Establish optional submodule builds
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Coordinated release roadmap, step 1](../../planned-changes/coordinated-release/README.md)
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Coordinated release roadmap, step 1](../../../planned-changes/coordinated-release/README.md)
 
 ## Why
 
