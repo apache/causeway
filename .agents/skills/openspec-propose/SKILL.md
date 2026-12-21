@@ -1,7 +1,6 @@
 ---
 name: openspec-propose
 description: Propose a new change with all artifacts generated in one step. Use when the user wants to quickly describe what they want to build and get a complete proposal with design, specs, and tasks ready for implementation.
-allowed-tools: Bash(openspec:*)
 license: MIT
 compatibility: Requires openspec CLI.
 metadata:
@@ -17,11 +16,13 @@ I'll create a change with artifacts:
 - design.md (how)
 - tasks.md (implementation steps)
 
-When ready to implement, run /opsx:apply
+When ready to implement, run $openspec-apply-change
 
 ---
 
 ## Local Workflow Customizations
+
+Follow `.agents/standards/openspec-workflow.md` for Markdown style, workflow rules and CLI path fallbacks.
 
 The steps labeled **Local Customization** are repository-specific additions layered on top of the upstream OpenSpec skill. Keep them grouped when merging future upstream updates so the local workflow policy stays easy to review and reapply.
 
@@ -33,20 +34,21 @@ The steps labeled **Local Customization** are repository-specific additions laye
 
 1. **If no clear input provided, ask what they want to build**
 
-   Use the **AskUserQuestion tool** (open-ended, no preset options) to ask:
+   Use the user input tool (open-ended, no preset options) to ask:
    > "What change do you want to work on? Describe what you want to build or fix."
 
    From their description, derive a kebab-case name (e.g., "add user authentication" → `add-user-auth`).
 
    **IMPORTANT**: Do NOT proceed without understanding what the user wants to build.
 
-2. **Local Customization: enforce one active change at a time**
+2. **Local Customization: enforce one active change per worktree**
    ```bash
    openspec list --json
    ```
    - If no active changes exist, continue.
    - If an active change already exists with the same name, continue that change instead of creating another one.
-   - If an active change exists with a different name, do **not** create a new proposal. Tell the user this workflow keeps one active OpenSpec change at a time and ask them to archive the existing change before starting a new one.
+   - If an active change exists with a different name, do **not** create a new proposal.
+     Tell the user this workflow keeps one active OpenSpec change per worktree and ask them to archive the existing change before starting a new one.
 
 3. **Local Customization: clear pending workflow commit before new proposal when needed**
 
@@ -55,7 +57,11 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - If there is no active change and workflow-related OpenSpec files are uncommitted (for example previously synced specs or archived change moves), stage only those relevant files and commit them before proceeding.
    - If unrelated uncommitted work would be swept into that commit, pause and ask the user how to proceed rather than bundling unrelated changes.
 
-4. **Local Customization: compact session before a new proposal when helpful**
+4. **Local Customization: read prior spec context**
+
+   Read the current requirements in `openspec/specs/<capability>/spec.md` and consult relevant proposals and designs under `openspec/changes/archive/`.
+
+5. **Local Customization: compact session before a new proposal when helpful**
 
    Before creating a new proposal (that is, no active change exists yet), prefer running `/compact` when conversation context is long or has drifted topics.
 
@@ -63,13 +69,13 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - If unresolved decisions or blockers are still only in chat and not captured in OpenSpec artifacts, capture those key points first, then compact.
    - If context is already concise and focused, proceed without compacting.
 
-5. **Create the change directory (only when needed)**
+6. **Create the change directory (only when needed)**
    ```bash
    openspec new change "<name>"
    ```
    This creates a scaffolded change in the planning home resolved by the CLI with `.openspec.yaml`.
 
-6. **Get the artifact build order**
+7. **Get the artifact build order**
    ```bash
    openspec status --change "<name>" --json
    ```
@@ -78,9 +84,9 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - `artifacts`: list of all artifacts with their status and dependencies
    - `planningHome`, `changeRoot`, `artifactPaths`, and `actionContext`: path and scope context. Use these instead of assuming repo-local paths.
 
-7. **Create artifacts in sequence until apply-ready**
+8. **Create artifacts in sequence until apply-ready**
 
-   Use the **TodoWrite tool** to track progress through the artifacts.
+   Use the progress tracker to track progress through the artifacts.
 
    Loop through artifacts in dependency order (artifacts with no pending dependencies first):
 
@@ -97,7 +103,8 @@ The steps labeled **Local Customization** are repository-specific additions laye
         - `resolvedOutputPath`: Resolved path or pattern to write the artifact
         - `dependencies`: Completed artifacts to read for context
       - Read any completed dependency files for context
-      - Create the artifact file using `template` as the structure and write it to `resolvedOutputPath`
+      - Use `template` and write to the concrete destination given by `resolvedOutputPath` or `changeDir` plus `outputPath`.
+        For a specs glob, create one `specs/<capability>/spec.md` per affected capability.
       - Apply `context` and `rules` as constraints - but do NOT copy them into the file
       - Show brief progress: "Created <artifact-id>"
 
@@ -107,10 +114,10 @@ The steps labeled **Local Customization** are repository-specific additions laye
       - Stop when all `applyRequires` artifacts are done
 
    c. **If an artifact requires user input** (unclear context):
-      - Use **AskUserQuestion tool** to clarify
+      - Use user input tool to clarify
       - Then continue with creation
 
-8. **Show final status**
+9. **Show final status**
    ```bash
    openspec status --change "<name>"
    ```
@@ -121,7 +128,7 @@ After completing all artifacts, summarize:
 - Change name and location
 - List of artifacts created with brief descriptions
 - What's ready: "All artifacts created! Ready for implementation."
-- Prompt: "Run `/opsx:apply` or ask me to implement to start working on the tasks."
+- Prompt: "Run `$openspec-apply-change` or ask me to implement to start working on the tasks."
 
 **Artifact Creation Guidelines**
 
@@ -137,7 +144,7 @@ After completing all artifacts, summarize:
 **Guardrails**
 - Create ALL artifacts needed for implementation (as defined by schema's `apply.requires`)
 - Always read dependency artifacts before creating a new one
-- Never create a second active OpenSpec change while another remains unarchived
+- Never create a second active OpenSpec change in the same worktree while another remains unarchived
 - If no active change exists but OpenSpec workflow files are uncommitted, commit that prior workflow checkpoint work before creating a new proposal
 - Before starting a new proposal, prefer `/compact` when context is long or topic-drifted; capture unresolved decisions in artifacts first
 - If context is critically unclear, ask the user - but prefer making reasonable decisions to keep momentum

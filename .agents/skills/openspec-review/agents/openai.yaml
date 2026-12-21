@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenSpec Review"
+  short_description: "Separate regressions from existing defects in an OpenSpec change"
+  default_prompt: "Use $openspec-review to review the active change and save review.md beside manual-tests.md."

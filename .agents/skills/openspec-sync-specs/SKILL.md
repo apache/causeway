@@ -1,7 +1,6 @@
 ---
 name: openspec-sync-specs
 description: Sync delta specs from a change to main specs. Use when the user wants to update main specs with changes from a delta spec, without archiving the change.
-allowed-tools: Bash(openspec:*)
 license: MIT
 compatibility: Requires openspec CLI.
 metadata:
@@ -9,6 +8,10 @@ metadata:
   version: "1.0"
   generatedBy: "1.6.0"
 ---
+
+**Local workflow customization**
+
+Follow `.agents/standards/openspec-workflow.md` for Markdown style, workflow rules and CLI path fallbacks.
 
 Sync delta specs from a change to main specs.
 
@@ -22,7 +25,7 @@ This is an **agent-driven** operation - you will read delta specs and directly e
 
 1. **If no change name provided, prompt for selection**
 
-   Run `openspec list --json` to get available changes. Use the **AskUserQuestion tool** to let the user select.
+   Run `openspec list --json` to get available changes. Use the user input tool to let the user select.
 
    Show changes that have delta specs (under `specs/` directory).
 
@@ -82,7 +85,7 @@ This is an **agent-driven** operation - you will read delta specs and directly e
 
 5. **Show summary**
 
-   After applying all changes, summarize:
+   Validate affected specs as described in AGENTS.md unless declined, then summarize:
    - Which capabilities were updated
    - What changes were made (requirements added/modified/removed/renamed)
 
@@ -137,7 +140,7 @@ Updated main specs:
 - Created new spec file
 - Added requirement: "Another Feature"
 
-Main specs are now updated. The change remains active - archive when implementation is complete.
+Main specs are now updated. The change remains active - archive after implementation and review.
 ```
 
 **Guardrails**

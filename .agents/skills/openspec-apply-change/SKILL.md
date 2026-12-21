@@ -1,7 +1,6 @@
 ---
 name: openspec-apply-change
 description: Implement tasks from an OpenSpec change. Use when the user wants to start implementing, continue implementation, or work through tasks.
-allowed-tools: Bash(openspec:*)
 license: MIT
 compatibility: Requires openspec CLI.
 metadata:
@@ -13,6 +12,8 @@ metadata:
 Implement tasks from an OpenSpec change.
 
 ## Local Workflow Customizations
+
+Follow `.agents/standards/openspec-workflow.md` for Markdown style, workflow rules and CLI path fallbacks.
 
 The steps labeled **Local Customization** are repository-specific additions layered on top of the upstream OpenSpec skill. Keep them grouped when merging future upstream updates so the local workflow policy stays easy to review and reapply.
 
@@ -27,9 +28,9 @@ The steps labeled **Local Customization** are repository-specific additions laye
    If a name is provided, use it. Otherwise:
    - Infer from conversation context if the user mentioned a change
    - Auto-select if only one active change exists
-   - If ambiguous, run `openspec list --json` to get available changes and use the **AskUserQuestion tool** to let the user select
+   - If ambiguous, run `openspec list --json` to get available changes and use the user input tool to let the user select
 
-   Always announce: "Using change: <name>" and how to override (e.g., `/opsx:apply <other>`).
+   Always announce: "Using change: <name>" and how to override (e.g., `$openspec-apply-change <other>`).
 
 2. **Check status to understand the schema**
    ```bash
@@ -40,14 +41,11 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - `planningHome`, `changeRoot`, and `actionContext`: planning scope and edit constraints
    - Which artifact contains the tasks (typically "tasks" for spec-driven, check status for others)
 
-3. **Local Customization: commit planning artifacts before apply when needed**
+3. **Local Customization: consolidate the planning work into one proposal commit before apply**
 
-   Inspect git status before implementation begins.
-
-   - If the selected change's planning artifacts are already committed, continue.
-   - If files under the selected change's planning artifacts are uncommitted, stage only the files relevant to that change and create a commit before proceeding into apply.
-   - If unrelated uncommitted work would be swept into that commit, pause and ask the user how to proceed rather than bundling unrelated changes.
-   - This is a phase-boundary checkpoint only; do not create an additional "end-of-apply" commit in this skill.
+   Follow Proposal Commit in `.agents/standards/openspec-workflow.md` before the first implementation task.
+   Inspect the index and publication status before consolidating any planning commits.
+   Skip consolidation when resuming implementation or following up on review.
 
 4. **Get apply instructions**
 
@@ -62,8 +60,8 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - Dynamic instruction based on current state
 
    **Handle states:**
-   - If `state: "blocked"` (missing artifacts): show message, suggest using openspec-continue-change
-   - If `state: "all_done"`: congratulate, suggest archive
+   - If `state: "blocked"` (missing artifacts): show message, suggest resuming steps 7 and 8 of `$openspec-propose` for the existing change
+   - If `state: "all_done"`: read context, skip completed tasks and check steps 8–10 for outstanding work
    - Otherwise: proceed to implementation
 
 5. **Read context files**
@@ -97,12 +95,26 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - Error or blocker encountered → report and wait for guidance
    - User interrupts
 
-8. **On completion or pause, show status**
+8. **Local Customization: commit the implementation as reviewable, single-kind commits**
+
+   Follow Reviewable Implementation Commits in `.agents/standards/openspec-workflow.md` and `.agents/standards/commit-messages.md`.
+   Separate `(refactor)`, `(new)` and `(change)` commits and compile each with its tests as described in AGENTS.md.
+   Keep task ticks and artifact updates for the workflow commit in step 9.
+
+9. **Local Customization: write the manual testing pack**
+
+   Maintain `manual-tests.md` alongside the tasks as described in Manual Testing Pack in the workflow standard.
+   Cover every requirement and behaviour change, including follow-up fixes.
+   Commit the pack when changed with task ticks and artifact updates, separately from implementation.
+
+10. **On completion or pause, show status**
 
    Display:
    - Tasks completed this session
    - Overall progress: "N/M tasks complete"
-   - If all done: suggest archive
+   - If all done, hand off to independent review under the workflow standard.
+     For standalone apply, coordinate review and commit the report separately, then stop before archive.
+     For oneshot, continue to its review stage.
    - If paused: explain why and wait for guidance
 
 **Output During Implementation**
@@ -133,7 +145,9 @@ Working on task 4/7: <task description>
 - [x] Task 2
 ...
 
-All tasks complete! Ready to archive this change.
+Manual testing pack: <changeRoot>/manual-tests.md (N scenarios)
+
+Implementation complete. Report independent review status before archive.
 ```
 
 **Output On Pause (Issue Encountered)**
@@ -159,8 +173,10 @@ What would you like to do?
 **Guardrails**
 - Keep going through tasks until done or blocked
 - Always read context files before starting (from the apply instructions output)
-- Commit the selected change's planning artifacts before entering apply when that phase boundary has uncommitted work
-- Do not create a post-implementation commit in apply; archive handles the next commit checkpoint when needed
+- Before the first implementation task, consolidate the change's unpushed planning commits and uncommitted planning edits into one proposal commit
+- Commit the implementation as single-kind `(refactor)` / `(new)` / `(change)` commits, each compiling, with task ticks and artifact updates in a separate workflow commit without CI tags
+- Never rewrite pushed history (to split or retitle commits) unless the user asks
+- Leave a current `manual-tests.md` in the change directory before reporting apply complete
 - Do not treat commit/sync/archive workflow actions as implementation tasks
 - If task is ambiguous, pause and ask before implementing
 - If implementation reveals issues, pause and suggest artifact updates

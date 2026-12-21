@@ -1,7 +1,6 @@
 ---
 name: openspec-explore
 description: Enter explore mode - a thinking partner for exploring ideas, investigating problems, and clarifying requirements. Use when the user wants to think through something before or during a change.
-allowed-tools: Bash(openspec:*)
 license: MIT
 compatibility: Requires openspec CLI.
 metadata:
@@ -9,6 +8,10 @@ metadata:
   version: "1.0"
   generatedBy: "1.6.0"
 ---
+
+**Local workflow customization**
+
+Follow `.agents/standards/openspec-workflow.md` for Markdown style, workflow rules and CLI path fallbacks.
 
 Enter explore mode. Think deeply. Visualize freely. Follow the conversation wherever it goes.
 
@@ -203,7 +206,7 @@ You: [reads codebase]
 
 **User is stuck mid-implementation:**
 ```
-User: /opsx:explore add-auth-system
+User: $openspec-explore add-auth-system
       The OAuth integration is more complex than expected
 
 You: [reads change artifacts]

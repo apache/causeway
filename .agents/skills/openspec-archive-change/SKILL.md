@@ -1,7 +1,6 @@
 ---
 name: openspec-archive-change
 description: Archive a completed change in the experimental workflow. Use when the user wants to finalize and archive a change after implementation is complete.
-allowed-tools: Bash(openspec:*)
 license: MIT
 compatibility: Requires openspec CLI.
 metadata:
@@ -13,6 +12,8 @@ metadata:
 Archive a completed change in the experimental workflow.
 
 ## Local Workflow Customizations
+
+Follow `.agents/standards/openspec-workflow.md` for Markdown style, workflow rules and CLI path fallbacks.
 
 The steps labeled **Local Customization** are repository-specific additions layered on top of the upstream OpenSpec skill. Keep them grouped when merging future upstream updates so the local workflow policy stays easy to review and reapply.
 
@@ -28,7 +29,7 @@ The steps labeled **Local Customization** are repository-specific additions laye
 
    - If a change name was provided, use it.
    - If no change name was provided and exactly one active change exists, use it automatically.
-   - If multiple active changes exist, use the **AskUserQuestion tool** to let the user select.
+   - If multiple active changes exist, use the user input tool to let the user select.
    - If no active changes exist, stop and tell the user there is nothing to archive.
 
    Show only active changes (not already archived) when prompting. Include the schema used for each change if available.
@@ -44,7 +45,7 @@ The steps labeled **Local Customization** are repository-specific additions laye
 
    **If any artifacts are not `done`:**
    - Display warning listing incomplete artifacts
-   - Use **AskUserQuestion tool** to confirm user wants to proceed
+   - Use user input tool to confirm user wants to proceed
    - Proceed if user confirms
 
 3. **Check task completion status**
@@ -55,29 +56,34 @@ The steps labeled **Local Customization** are repository-specific additions laye
 
    **If incomplete tasks found:**
    - Display warning showing count of incomplete tasks
-   - Use **AskUserQuestion tool** to confirm user wants to proceed
+   - Use user input tool to confirm user wants to proceed
    - Proceed if user confirms
 
    **If no tasks file exists:** Proceed without task-related warning.
 
 4. **Local Customization: create a pre-archive commit when required**
 
-   Inspect git status before syncing or moving the change.
+   Inspect Git status and isolate any outstanding work for this change.
+   Finish missing implementation and manual testing checkpoints using the apply skill's commit rules.
+   Keep planning edits, review reports and implementation in their respective commits.
+   Leave unrelated changes untouched.
 
-   - If the selected change has no relevant uncommitted work, continue.
-   - If the selected change has uncommitted implementation work, planning artifacts that missed the apply checkpoint, delta specs, or other directly related archive inputs, stage only relevant files and create a pre-archive commit before continuing.
-   - If unrelated uncommitted work would be swept into that commit, pause and ask the user how to proceed rather than bundling unrelated changes.
-   - This pre-archive commit is where any missing apply-to-archive checkpoint commit is caught up; do not add archive as an implementation task.
+   **Local Customization: check independent review before validation**
+
+   Follow Independent review in `.agents/standards/openspec-workflow.md`.
+   Reuse a current independent report or an explicit waiver.
+   Otherwise coordinate `openspec-review` with a second agent and commit the report separately.
+   Resolve or obtain dispositions for regressions and unmet requirements before continuing.
 
 5. **Local Customization: run local build and test validation before archive when applicable**
 
    After any needed pre-archive commit and before syncing specs or moving the change:
 
-   - Determine the applicable local validation commands for this repository.
-   - Run the relevant local build and test checks when the repository provides them.
+   - Select validation commands by affected project as described in `AGENTS.md`.
+   - Run applicable checks unless the user declines and report anything unverified.
    - If both build and tests pass, continue.
    - If no local build or test workflow applies to this repository, note that and continue.
-   - If one or more applicable checks fail, show a concise summary of the failures and use the **AskUserQuestion tool** to confirm whether the user wants to continue with archive anyway.
+   - If one or more applicable checks fail, show a concise summary of the failures and use the user input tool to confirm whether the user wants to continue with archive anyway.
 
 6. **Sync delta specs directly**
 
@@ -88,6 +94,9 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - Determine what changes will be applied (adds, modifications, removals, renames)
    - Apply those changes directly during this workflow using the same intelligent merging rules as `openspec-sync-specs`
    - Do **not** prompt to skip sync and do **not** launch a subagent for sync
+
+   Validate affected main specs after sync unless declined.
+   If validation fails, ask before continuing.
 
 7. **Perform the archive**
 
@@ -119,6 +128,7 @@ The steps labeled **Local Customization** are repository-specific additions laye
    - Build and test validation status (passed / failed but user confirmed / not applicable)
    - Whether specs were synced (if applicable)
    - Whether pre-archive and post-archive commits were created
+   - Report the review outcome and link to archived `review.md` and `manual-tests.md` when present
    - Note about any warnings (incomplete artifacts/tasks)
 
 **Output On Success**
@@ -128,10 +138,10 @@ The steps labeled **Local Customization** are repository-specific additions laye
 
 **Change:** <change-name>
 **Schema:** <schema-name>
-**Archived to:** the archive path derived from `planningHome.changesDir`/YYYY-MM-DD-<name>/
+**Archived to:** the archive path derived from `planningHome.changesDir`/archive/YYYY-MM-DD-<name>/
 **Specs:** ✓ Synced to main specs (or "No delta specs")
 
-All artifacts complete. All tasks complete.
+Report actual artifact and task status, including any confirmed exceptions.
 ```
 
 **Guardrails**
@@ -143,6 +153,8 @@ All artifacts complete. All tasks complete.
 - Always sync delta specs during archive; do not offer a skip path
 - Do not use a subagent for archive-time spec sync
 - Ask for confirmation before archiving when tasks remain incomplete
-- Before archive, run applicable local build and test validation; ask for confirmation if an applicable check fails
+- Before archive, run applicable local build and test validation unless declined; ask for confirmation if an applicable check fails
 - Create a pre-archive commit when the selected change has relevant uncommitted work, and a post-archive commit after sync and archive complete
+- Omit CI tags on workflow commits (see `.agents/standards/commit-messages.md`).
+- Keep the synced specs and archived change in the repository. Leave unrelated drafts intact
 - Do not treat commit/sync/archive workflow actions as implementation tasks
