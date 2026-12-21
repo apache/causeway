@@ -38,7 +38,10 @@ The BOM currently lists the aggregator, foundation and HTMX.
 Record the intended treatment of Vue and the three security libraries and check effective consumer versions.
 For a standalone build, bootstrap supplemental-model, then install core with the viewer unselected into an isolated Maven repository.
 Build a fresh child clone outside the parent tree using that repository.
-Test parent resolution with an empty relativePath in the child root and verify a clean combined reactor without preinstalled framework snapshots.
+Maven 3.9.13 could not resolve causeway-parent from a fresh combined reactor with an empty relativePath.
+Use ../../parent/pom.xml in the viewer aggregator so a combined build reads the matching parent from the checkout.
+Standalone builds fall back to the explicitly versioned installed parent when the relative file is absent.
+Keep standalone checkouts away from unrelated parent POMs with identical coordinates.
 Keep module-to-aggregator parent paths local to the child.
 Have child CI check out a recorded compatible Causeway commit in a separate directory and run the same standalone build.
 Record both SHAs in the build output so a moving framework branch cannot silently change the result.

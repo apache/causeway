@@ -21,16 +21,16 @@
 
 - [x] 3.1 Inventory viewer specifications, mixed contracts, supporting files, plans and archived evidence by owner.
 - [x] 3.2 Establish the child OpenSpec tree and migrate viewer-owned material with corrected paths and a source-to-destination index.
-- [ ] 3.3 Verify single ownership, retained GraphQL contracts and historical references across both repositories.
+- [x] 3.3 Verify single ownership, retained GraphQL contracts and historical references across both repositories.
 - [x] 3.4 Prepare the root site.yml and both Antora playbooks to resolve pinned viewer navigation and check core-only documentation dependencies.
 
 ## 4. Integrate the published revision
 
 - [x] 4.1 Recheck source and destination refs, reconcile intervening edits and repeat the baseline and import comparison if the source changes.
-- [ ] 4.2 Publish the reviewed child history and mapping through the agreed Apache process without overwriting destination refs.
-- [ ] 4.3 Verify the exact child revision is retrievable from a fresh public HTTPS clone before changing the parent.
+- [x] 4.2 Publish the reviewed child history and mapping through the agreed Apache process without overwriting destination refs.
+- [x] 4.3 Verify the exact child revision is retrievable from a fresh public HTTPS clone before changing the parent.
 - [ ] 4.4 Replace the tracked directory with the pinned direct HTTPS submodule and update contributor guidance.
-- [ ] 4.5 Verify clean default and module-all core builds without the viewer and check missing-checkout diagnostics.
+- [x] 4.5 Verify clean default and module-all core builds without the viewer and check missing-checkout diagnostics.
 - [ ] 4.6 Initialise only the viewer, compare its SHA with the pin and verify profile, marker and combined selection.
 - [ ] 4.7 Repeat the baseline against the integrated pin, compare coverage and results, confirm application-level HTMX opt-in and check the pinned documentation build.
-- [ ] 4.8 Confirm that integrated documentation rejects a mismatched child HEAD and that core-only verification still works without viewer content.
+- [x] 4.8 Confirm that integrated documentation rejects a mismatched child HEAD and that core-only verification still works without viewer content.

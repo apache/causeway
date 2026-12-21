@@ -2,7 +2,7 @@
 
 Paths below are relative to openspec in the [source revision](https://github.com/apache/causeway/tree/f1ebab1e02c5fea0dab6c8e031f59d61ef693366/openspec) and in the named destination repository.
 The viewer destination is apache/causeway-viewer-webcomponents at the commit pinned by Causeway after cutover.
-Until that cutover the parent remains authoritative.
+The viewer checkout now owns the transferred requirements and plans.
 Archive links stay in Causeway and refer to the evidence at extraction time.
 
 ## Specifications

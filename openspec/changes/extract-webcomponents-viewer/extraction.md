@@ -119,3 +119,41 @@ Commit `26a3050` resolves the installer classpath inside the reactor.
 Both sample scripts with --install-browser passed using the isolated cache without any installed webcomponents JARs.
 The Playwright CLI ran with a pre-existing Chromium installation.
 The four suites again passed all 22 browser cases and 18 application checks.
+
+## Parent integration checks
+
+The initial publication was verified by a fresh public HTTPS clone at `26a30505037a13253f9737c0c106a6d718774a3c`.
+It contains 143 commits including the import, adaptations and revision map.
+With only supplemental-model bootstrapped, Maven 3.9.13 failed to resolve causeway-parent during combined project discovery.
+Viewer commit `c081e904a4f697d5188e88d4d9c9276ffe0e0e35` restores the framework-relative path.
+A standalone checkout with no relative parent still passed clean verification against the installed framework.
+
+In an isolated checkout without the viewer, explicit selection failed with the expected missing POM path.
+Default verification passed 165 projects (3,106 Java cases, 74 skips) and module-all clean verification passed 186 projects (3,579 cases, 105 skips).
+The builds used Maven batch mode, four reactor threads, JDK 21 and an isolated repository.
+Neither fetched viewer sources.
+
+In a disposable parent with the corrected local gitlink, profile-only and marker-only validation each selected 176 projects.
+Both selectors together with module-all selected 197.
+Every selection contained the eleven viewer projects once.
+Combined clean verification matched all 3,240 Java cases, 74 skips outside the viewer, 134 viewer Java passes and 413 Node passes.
+The packaged bundles and Vue asset references matched step 2a.
+A Spring context with the viewer on its classpath lacked htmxRouteCodec until the module configuration was imported.
+
+The Antora verification playbook rendered both viewer guides and the navigation entry with the checkout present and omitted them when absent.
+Both runs reported the same 75 errors and 18 warnings, including unresolved reference guide links.
+No new diagnostic was introduced by the viewer.
+A deliberate checkout of the earlier child SHA against the corrected gitlink failed with the expected mismatch before rendering.
+
+The 16 viewer capabilities and 12 viewer drafts are now owned by the child.
+The old full-project reactor requirement was retired during transfer and its removal delta is already satisfied.
+During archive, keep the retired capability absent in Causeway.
+The 53 remaining framework specifications include all nine rich-graphql capabilities.
+
+The [first hosted viewer verification](https://github.com/apache/causeway-viewer-webcomponents/actions/runs/50876261052) passed on the initial published SHA.
+Both Vue commands passed in the local combined rehearsal.
+The first HTMX attempt received two late 404 responses for Peter McTavish’s grid and agreement after owner deletion.
+The entire unmodified HTMX suite passed on repeat.
+The three passing commands covered 22 Playwright and 18 application cases without skips.
+The main Antora playbook also rendered navigation with the child detached at the corrected commit.
+Publication of that correction and fresh public retrieval of the final pin remain outstanding.

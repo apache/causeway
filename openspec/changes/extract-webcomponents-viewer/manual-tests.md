@@ -42,7 +42,7 @@ Result:
 **When** running `bash scripts/ci/check-viewer-docs.sh`, following the archive references and validating each repository with `openspec validate --specs --strict`.
 
 **Then** the generated playbooks omit absent content and reject the wrong child HEAD.
-Check that the integrated site renders both viewer guides and that every migrated requirement has one live owner after cutover (*unverified*).
+Check that the integrated site renders both viewer guides and that every migrated requirement has one live owner after cutover.
 
 Result:
 
@@ -55,7 +55,7 @@ Result:
 **When** comparing current refs with `git ls-remote` and inspecting the viewer CI output.
 
 **Then** reconcile changed refs before publishing, repeat checks for a changed source and never overwrite existing history.
-Verify both SHAs in hosted CI (*unverified*).
+Check the reported viewer and Causeway SHAs in hosted CI.
 
 Result:
 
