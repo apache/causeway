@@ -28,12 +28,12 @@ The hull wraps the existing public handle API (`PropertyHandle`/`CollectionHandl
 them). Dependency constraint: `causeway-applib` + `causeway-core-metamodel` only.
 
 ```java
-// InteractionContext - the (initiatedBy, where, intent) triple, threaded through everything
-public record InteractionContext(
+// MemberAccessContext - LANDED (CAUSEWAY-4086), in core/hull.  The (initiatedBy, where, accessIntent) triple, threaded through everything:
+public record MemberAccessContext(
         InteractionInitiatedBy initiatedBy,
         Where where,
         AccessIntent accessIntent) {
-    // factories: forUser(), forFramework(), forPassThrough(); defaults Where.ANYWHERE
+    // factories LANDED: forUser(), forFramework(), forPassThrough() - all default Where.ANYWHERE + AccessIntent.ACCESS
 }
 
 // ObjectResolution - LANDED (CAUSEWAY-4086), in core/hull. Actual shape (a @UtilityClass):
@@ -47,21 +47,21 @@ public record InteractionContext(
 // Only InteractionInitiatedBy.USER enforces visibility; FRAMEWORK/PASS_THROUGH skip it by design.
 
 // ObjectFacade - PLANNED (long-term vision). Given a Bookmark + who is asking
-// (InteractionInitiatedBy / InteractionContext), a hull service returns a facade on the domain
+// (InteractionInitiatedBy / MemberAccessContext), a hull service returns a facade on the domain
 // object that encapsulates: visibility/consent, bookmark resolution + staleness, member access,
 // action invocation, and veto->error mapping. ObjectResolution.resolveManagedObject (empty for
 // invisible/stale, no existence disclosure) is step one toward this - not yet the facade.
 public interface ObjectFacade {
     Bookmark bookmark();
-    boolean isVisible(InteractionContext context);
-    <T> Optional<T> readProperty(ObjectSpecification prop, InteractionContext context);
-    void writeProperty(ObjectSpecification prop, Object value, InteractionContext context);
+    boolean isVisible(MemberAccessContext context);
+    <T> Optional<T> readProperty(ObjectSpecification prop, MemberAccessContext context);
+    void writeProperty(ObjectSpecification prop, Object value, MemberAccessContext context);
     // action invocation + veto->InteractionError mapping happen here, not per client
 }
 
-// MemberAccess - checked, context-bound member access (replaces RichMemberAccess + consent wrappers)
-public record BoundMember(
-        ManagedObject target, ObjectMember member, InteractionContext context) {
+// MemberAccess - LANDED (CAUSEWAY-4086), in core/hull (phase 1: consent checks only) - checked, context-bound member access (replaces RichMemberAccess + consent wrappers)
+public record MemberAccess(
+        ManagedObject target, ObjectMember member, MemberAccessContext context) {
     Consent visibility();
     Consent usability();
     Optional<ManagedObject> read();                    // checked get (veto -> Optional.empty or throw)
@@ -71,7 +71,7 @@ public record BoundMember(
 
 // ActionInvocation - negotiate -> validate -> execute pipeline
 public final class ActionInvocationPipeline {
-    public Negotiation negotiate(ManagedObject target, ObjectAction action, InteractionContext context);
+    public Negotiation negotiate(ManagedObject target, ObjectAction action, MemberAccessContext context);
     public Outcome execute(Negotiation negotiation);  // collects per-param + action vetoes
 }
 
@@ -86,9 +86,9 @@ public sealed interface InteractionError permits Hidden, Disabled, Invalid, NotF
 
 // MemberListing - visible members honoring mixins
 public final class MemberListing {
-    Stream<OneToOneAssociation> properties(ObjectSpecification spec, InteractionContext context);
-    Stream<OneToManyAssociation> collections(ObjectSpecification spec, InteractionContext context);
-    Stream<ObjectAction> actions(ObjectSpecification spec, InteractionContext context);
+    Stream<OneToOneAssociation> properties(ObjectSpecification spec, MemberAccessContext context);
+    Stream<OneToManyAssociation> collections(ObjectSpecification spec, MemberAccessContext context);
+    Stream<ObjectAction> actions(ObjectSpecification spec, MemberAccessContext context);
 }
 ```
 
@@ -181,11 +181,11 @@ into "behavior-preserving" phases.
 | Phase | Work | Client touched | Gate (must stay green) |
 |-------|------|----------------|------------------------|
 | **0** | **Done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations deduped into `ObjectResolution` (`pojoIfCompatibleAndVisible` + `resolvePojo`; D1 resolved for G); `ObjectVisibility_IntegTest` wired as acceptance test - 6/6 green. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
-| **1** | `MemberAccess`; GraphQL `RichMemberAccess` delegates to it. Replace the ~40 hardcoded `USER` references (21 files) and `ANYWHERE` sites with a GraphQL-level `InteractionContext`. | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
+| **1** | **Partially done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); threading `MemberAccessContext.forUser()` through the remaining hardcoded `USER`/`ANYWHERE` callsites (42 `USER` refs / 21 files, 20 `ANYWHERE` sites; `ApplicationEntryService` + `RichCollectionWindow` are documented exceptions) is in progress. | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
 | **2** | `ActionInvocation` pipeline; GraphQL `RichMutationForAction`/`SimpleMutationForAction` delegate. | GraphQL | same |
-| **3** | WrapperFactory adopts `InteractionContext` (make `Where` explicit - resolves the `:430` REVIEW), `MemberAccess`, `InteractionErrors`. Keep events/commands/proxying. **Security:** add object-level visibility to `invoke` (sign-off + new tests). | WrapperFactory | `WrapperFactoryDefaultTest`, `ProxyCreatorTestUsingCodegenPlugin`, `regressiontests/core-wrapperfactory`, command-executor tests, `core/mmtest` |
-| **4** | RO adopts `InteractionContext` (`ResourceContext` wraps it), `ObjectResolution` (+ visibility check, sign-off), `ActionInvocation` (its pipeline is the template). Add an invisible-object scenario test (none exists today). | RO | `viewers/restfulobjects/test` scenarios + new scenario |
-| **5** | **First add e2e/observation tests to Wicket** (it has none), then adopt `InteractionContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`. | Wicket | `viewers/wicket/ui-test` + newly added tests |
+| **3** | WrapperFactory adopts `MemberAccessContext` (make `Where` explicit - resolves the `:430` REVIEW), `MemberAccess`, `InteractionErrors`. Keep events/commands/proxying. **Security:** add object-level visibility to `invoke` (sign-off + new tests). | WrapperFactory | `WrapperFactoryDefaultTest`, `ProxyCreatorTestUsingCodegenPlugin`, `regressiontests/core-wrapperfactory`, command-executor tests, `core/mmtest` |
+| **4** | RO adopts `MemberAccessContext` (`ResourceContext` wraps it), `ObjectResolution` (+ visibility check, sign-off), `ActionInvocation` (its pipeline is the template). Add an invisible-object scenario test (none exists today). | RO | `viewers/restfulobjects/test` scenarios + new scenario |
+| **5** | **First add e2e/observation tests to Wicket** (it has none), then adopt `MemberAccessContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`. | Wicket | `viewers/wicket/ui-test` + newly added tests |
 | **6** | Retire legacy `Managed*`/`*Interaction`/`ParameterNegotiationModel` usage as the hull covers it; audit every remaining `MemberHandle.Unsafe` call site and document why it is safe. | all | `core/mmtest` + all client gates |
 
 Each phase is one behavior-preserving commit series; the security additions (object-level visibility outside
@@ -223,6 +223,11 @@ Phase 0 is **done** (CAUSEWAY-4086): the hull and `ObjectResolution` landed; Gra
 (`ObjectFeatureUtils.asPojo` + `SimpleAction.asPojo`) are deduped into `ObjectResolution`
 (`pojoIfCompatibleAndVisible` + `resolvePojo`, removing the worst duplication - D1); and
 `ObjectVisibility_IntegTest` is wired as the acceptance test (6/6 green on the `viewers/graphql/test`
-+ `test2` gate). Next: pursue `ObjectFacade` (section 2) - the facade-first shape that turns resolution +
-visibility + member access + action invocation into one client-agnostic entry point - then
-`InteractionContext` and `MemberAccess` (phase 1).
++ `test2` gate).
+
+Phase 1 is **partially done** (CAUSEWAY-4086): hull `MemberAccessContext` + `MemberAccess` landed
+(`6dabe8cb491`) and GraphQL `RichMemberAccess` delegates to it.  Next: thread
+`MemberAccessContext.forUser()` through the remaining hardcoded `USER`/`ANYWHERE` callsites
+(`ApplicationEntryService` and `RichCollectionWindow` are documented exceptions), then pursue
+`ObjectFacade` (section 2) - the facade-first shape that turns resolution + visibility + member
+access + action invocation into one client-agnostic entry point.
