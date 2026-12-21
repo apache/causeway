@@ -26,6 +26,7 @@ import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.objectmanager.ObjectManager;
+import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 
 import lombok.experimental.UtilityClass;
 
@@ -104,6 +105,64 @@ public final class ObjectResolution {
                 .map(objectManager::adapt)
                 .filter(managedObject -> isObjectVisible(
                         objectManager, managedObject, initiatedBy));
+    }
+
+    /**
+     * The shared "resolution core" for a candidate domain-object pojo: filters it by
+     * declared-type compatibility, then by object-level visibility (CAUSEWAY-4050).
+     * <p>
+     * Returns empty rather than throwing, so that a nonexisting, incompatible or invisible
+     * object is indistinguishable to the caller (avoiding disclosure of existence).
+     *
+     * @param pojoOrNull the candidate pojo; may be null, eg for a stale 'ref' in the execution context
+     */
+    public static Optional<Object> pojoIfCompatibleAndVisible(
+            final ObjectManager objectManager,
+            final ObjectSpecification declaredType,
+            final Object pojoOrNull,
+            final InteractionInitiatedBy initiatedBy) {
+        return Optional.ofNullable(pojoOrNull)
+                .filter(declaredType::isPojoCompatible)
+                .filter(candidate -> isObjectVisible(objectManager, candidate, initiatedBy));
+    }
+
+    /**
+     * Resolves the pojo for the given {@code bookmark}, enforcing object-level visibility only
+     * (CAUSEWAY-4050), with no declared-type compatibility check.
+     * Use {@link #resolvePojo(BookmarkService, ObjectManager, Bookmark, ObjectSpecification, InteractionInitiatedBy)}
+     * when the resolved object must also be compatible with a declared type.
+     *
+     * @return the visible pojo, or empty if the bookmark is stale (the object no longer exists)
+     *         or the object is not visible; in both cases the result is empty, so existence is
+     *         not disclosed.
+     */
+    public static Optional<Object> resolvePojo(
+            final BookmarkService bookmarkService,
+            final ObjectManager objectManager,
+            final Bookmark bookmark,
+            final InteractionInitiatedBy initiatedBy) {
+        return bookmarkService.lookup(bookmark)
+                .filter(candidate -> isObjectVisible(objectManager, candidate, initiatedBy));
+    }
+
+    /**
+     * Resolves the pojo for the given {@code bookmark} through the shared resolution core
+     * ({@link #pojoIfCompatibleAndVisible}), enforcing declared-type compatibility and
+     * object-level visibility (CAUSEWAY-4050).
+     *
+     * @return the visible, compatible pojo, or empty if the bookmark is stale, the object is
+     *         not compatible with the declared type, or the object is not visible; in all
+     *         cases the result is empty, so existence is not disclosed.
+     */
+    public static Optional<Object> resolvePojo(
+            final BookmarkService bookmarkService,
+            final ObjectManager objectManager,
+            final Bookmark bookmark,
+            final ObjectSpecification declaredType,
+            final InteractionInitiatedBy initiatedBy) {
+        return bookmarkService.lookup(bookmark)
+                .flatMap(candidate -> pojoIfCompatibleAndVisible(
+                        objectManager, declaredType, candidate, initiatedBy));
     }
 
 }

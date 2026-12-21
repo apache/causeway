@@ -24,7 +24,7 @@ digraph duplication {
     subgraph cluster_hullapi {
         label="Hull API (doc 07)";
         style="rounded"; color="#666666"; fontsize=13;
-        hres [label="ObjectResolution\nLANDED - GraphQL migrated;\nasPojo dedupe pending (Phase 0)", fill="#d5e8d4", stroke="#82b366"];
+        hres [label="ObjectResolution\nLANDED - GraphQL migrated;\nasPojo dedupe done (Phase 0)", fill="#d5e8d4", stroke="#82b366"];
         hma [label="MemberAccess\nPLANNED - Phase 1", fill="#fff2cc", stroke="#d6b656"];
         hact [label="ActionInvocation\nnegotiate / execute\nPLANNED - Phase 2", fill="#fff2cc", stroke="#d6b656"];
         herr [label="InteractionErrors\nPLANNED", fill="#fff2cc", stroke="#d6b656"];

@@ -36,6 +36,7 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.ObjectResolution;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -227,7 +228,8 @@ public class SimpleAction
             // represented as "empty" so that its existence is not disclosed.
             return Optional.of(bookmarkedPojo)
                     .map(BookmarkedPojo::getTargetPojo)
-                    .filter(pojo -> ObjectFeatureUtils.isObjectVisible(pojo, context));
+                    .filter(pojo -> ObjectResolution.isObjectVisible(
+                            context.objectManager, pojo, InteractionInitiatedBy.USER));
         }
 
         var idValue = (String)argumentValue.get("id");
@@ -244,13 +246,15 @@ public class SimpleAction
             } else {
                 bookmarkIfAny = context.bookmarkService.bookmarkFor(paramClass, idValue);
             }
-            return bookmarkIfAny
-                    .map(context.bookmarkService::lookup)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    // CAUSEWAY-4050: enforce object-level visibility; an invisible object is
-                    // represented as "empty" so that its existence is not disclosed.
-                    .filter(pojo -> ObjectFeatureUtils.isObjectVisible(pojo, context));
+            // CAUSEWAY-4050: shared resolution core; enforces object-level visibility, so an
+            // invisible object is represented as "empty" and its existence is not disclosed.
+            // Deliberately no type-compatibility check, to preserve this resolver's existing
+            // behavior; see ObjectResolution#resolvePojo for the variant that has one.
+            return bookmarkIfAny.flatMap(bookmark -> ObjectResolution.resolvePojo(
+                    context.bookmarkService,
+                    context.objectManager,
+                    bookmark,
+                    InteractionInitiatedBy.USER));
         }
         throw new IllegalArgumentException("Either 'id' or 'ref' must be specified for a DomainObject input type");
     }

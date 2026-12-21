@@ -26,7 +26,7 @@
 <path fill="lightgrey" stroke="black" d="M304.42,-115.95C304.42,-115.95 28,-115.95 28,-115.95 22,-115.95 16,-109.95 16,-103.95 16,-103.95 16,-28.05 16,-28.05 16,-22.05 22,-16.05 28,-16.05 28,-16.05 304.42,-16.05 304.42,-16.05 310.42,-16.05 316.42,-22.05 316.42,-28.05 316.42,-28.05 316.42,-103.95 316.42,-103.95 316.42,-109.95 310.42,-115.95 304.42,-115.95"/>
 <text xml:space="preserve" text-anchor="middle" x="166.21" y="-97.35" font-family="Helvetica,sans-Serif" font-size="12.00">GraphQL viewer</text>
 <text xml:space="preserve" text-anchor="middle" x="166.21" y="-83.1" font-family="Helvetica,sans-Serif" font-size="12.00">via hull ObjectResolution:</text>
-<text xml:space="preserve" text-anchor="middle" x="166.21" y="-68.85" font-family="Helvetica,sans-Serif" font-size="12.00">&#45; ObjectFeatureUtils.isObjectVisible</text>
+<text xml:space="preserve" text-anchor="middle" x="166.21" y="-68.85" font-family="Helvetica,sans-Serif" font-size="12.00">&#45; asPojo resolvers deduped</text>
 <text xml:space="preserve" text-anchor="middle" x="166.21" y="-54.6" font-family="Helvetica,sans-Serif" font-size="12.00">&#45; CommonMetaFetcher.visibleNavigableParent</text>
 <text xml:space="preserve" text-anchor="middle" x="166.21" y="-40.35" font-family="Helvetica,sans-Serif" font-size="12.00"> &#160;&#160;(fail&#45;closed breadcrumbs)</text>
 <text xml:space="preserve" text-anchor="middle" x="166.21" y="-26.1" font-family="Helvetica,sans-Serif" font-size="12.00">&#45; CommonMetaFetcher.managedObject</text>

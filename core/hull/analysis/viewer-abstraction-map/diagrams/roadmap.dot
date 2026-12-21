@@ -9,7 +9,7 @@ digraph roadmap {
     fontsize=17;
     label="Migration roadmap (doc 07) - behavior-preserving, gated\ngreen = landed; yellow = planned; red = includes SECURITY addition (explicit sign-off); gray = cleanup";
 
-    p0 [label="Phase 0\nPARTIALLY DONE\n- core/hull + ObjectResolution\n- GraphQL migrated\n- TODO: asPojo dedupe,\n   ObjectVisibility_IntegTest", fill="#d5e8d4", stroke="#82b366"];
+    p0 [label="Phase 0\nDONE (CAUSEWAY-4086)\n- core/hull + ObjectResolution\n- GraphQL migrated\n- asPojo dedupe done,\n   ObjectVisibility_IntegTest 6/6", fill="#d5e8d4", stroke="#82b366"];
     p1 [label="Phase 1\nMemberAccess\nGraphQL delegates;\n~40 USER refs ->\nInteractionContext", fill="#fff2cc", stroke="#d6b656"];
     p2 [label="Phase 2\nActionInvocation\nGraphQL mutations\ndelegate", fill="#fff2cc", stroke="#d6b656"];
     p3 [label="Phase 3\nWrapperFactory\n+ SECURITY: object-level\nvisibility in invoke\n(sign-off + tests)", fill="#f8cecc", stroke="#b85450"];

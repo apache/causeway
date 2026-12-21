@@ -5,10 +5,13 @@ abstraction in [07-proposal.md](07-proposal.md) that would absorb it.
 
 ## D1. Object resolution by id / bookmark / ref  ->  hull `ObjectResolution`
 
+**Status: GraphQL portion RESOLVED (CAUSEWAY-4086, phase 0)** - the two GraphQL `asPojo` implementations
+were deduped into hull `ObjectResolution`; RO/W/WF still resolve independently (S1).
+
 | Client | Implementation |
 |--------|----------------|
-| G | `ObjectFeatureUtils.asPojo` (rich/simple) |
-| G | `SimpleAction.asPojo` (simple/query) - **near-duplicate of the above; CAUSEWAY-4050 had to patch both** |
+| G | `ObjectFeatureUtils.asPojo` (rich/simple) - **RESOLVED:** ref branch delegates to hull `ObjectResolution.pojoIfCompatibleAndVisible`, id branch to `ObjectResolution.resolvePojo` |
+| G | `SimpleAction.asPojo` (simple/query) - **was the near-duplicate of the above (CAUSEWAY-4050 had to patch both); RESOLVED:** delegates to the same hull methods (visibility-only `resolvePojo` overload, by design - no declared-type check on this path) |
 | RO | `ResourceAbstract.objectAdapterFor` + `IResourceContext.objectAdapterForOidFromHref` |
 | W | `BookmarkedObjectWkt` / `BookmarkedObjectHolder` (via `UiObjectWkt.ofBookmark`) |
 | WF | `DomainObjectInvocationHandler.invoke` (`objectManager.adapt(target)`) |
@@ -20,8 +23,9 @@ here also closes [S1].
 
 ## D2. Object-level visibility check  ->  hull `ObjectResolution` / `UiObject.isVisible`
 
-- G: `ObjectFeatureUtils.isObjectVisible` - now delegates to hull `ObjectResolution` (CAUSEWAY-4086);
-applied in both `asPojo` resolvers + `CommonMetaFetcher` breadcrumbs/`managedObject()`.
+- G: hull `ObjectResolution.isObjectVisible` (CAUSEWAY-4086) - called directly by `SimpleAction` (ref
+filter) and `CommonMetaFetcher` (breadcrumbs/`managedObject()`); both `asPojo` resolvers apply it via
+`ObjectResolution.pojoIfCompatibleAndVisible`/`resolvePojo` (D1 dedupe).
 - commons: `UiObject.isVisible()` (`UiObject.java:30-32`).
 - RO / W / WF: absent on resolution paths.
 
@@ -115,8 +119,9 @@ member for this target, honoring mixins".
 ## Strongest evidence of duplication
 
 1. **GraphQL's two `asPojo` implementations** ([D1]) - the CAUSEWAY-4050 commit had to edit both in lockstep
-   (`ObjectFeatureUtils.java` + `SimpleAction.java`), and still left RO/W/WF unpatched. The hull's
-   `ObjectResolution` now exists (CAUSEWAY-4086); deduping the two `asPojo` implementations into it is pending.
+   (`ObjectFeatureUtils.java` + `SimpleAction.java`), and still left RO/W/WF unpatched. **RESOLVED
+   (CAUSEWAY-4086, phase 0):** both now delegate to hull `ObjectResolution`
+   (`pojoIfCompatibleAndVisible` + `resolvePojo`); RO/W/WF unification remains (S1).
 2. **Same-named exception classes in GraphQL and WrapperFactory** ([D8]) - two independent packages,
    `HiddenException`/`DisabledException`/`InvalidException`.
 3. **Four consent-check wrappers over one triple** ([D3]) and **four property-read paths** ([D4]).

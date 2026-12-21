@@ -18,7 +18,7 @@ no client should need to know consent/visibility rules, handle mechanics, or vet
 **Branch.** The analysis was generated on branch `4050-obj.vis.guard`, at the CAUSEWAY-4050 commit
 ("enforce object-level visibility"), which added object-level visibility enforcement to the GraphQL
 viewer only (see [Security findings](#security-findings)). The docs now live on branch `4086-kernel`,
-whose head is the hull pilot `4aaeeacd7b4` ("CAUSEWAY-4086: pilot (hull)"): it created the `core/hull`
+seeded by the hull pilot `4aaeeacd7b4` ("CAUSEWAY-4086: pilot (hull)"): it created the `core/hull`
 module and made the GraphQL viewer its first consumer. Line references below are as of the pilot commit.
 
 **Method.** Static analysis of main-source code (grep + read), import-frequency stats, pom dependency graph,
@@ -59,7 +59,8 @@ and test inventory. No files were modified during the analysis itself.
 3. **Object-level visibility (CAUSEWAY-4050) is enforced inconsistently.** GraphQL's `RichMemberAccess` is the closest existing
    shape to the abstraction we want, but it hardcodes `USER` in ~40 places across 21 files (9 handle-construction
    sites, 3 of them in `RichMemberAccess` itself), and its two `asPojo` resolvers (`ObjectFeatureUtils.asPojo` +
-   `SimpleAction.asPojo`) duplicate the bookmark-to-pojo + visibility logic that RO/W/WF each implement differently.
+   `SimpleAction.asPojo`) duplicated the bookmark-to-pojo + visibility logic that RO/W/WF each implement
+   differently - **the two GraphQL ones are now deduped into hull `ObjectResolution` (CAUSEWAY-4086, phase 0)**.
    Since CAUSEWAY-4086 the visibility check is centralized in hull `ObjectResolution`, and GraphQL delegates to it;
    RO/W/WF adoption is the security fix.
 
@@ -107,22 +108,26 @@ module `org.apache.causeway.core.hull`), under the `core/` aggregator, depending
 `causeway-applib` + `causeway-core-metamodel`. Its first class is `ObjectResolution`
 (object-level visibility + bookmark resolution, CAUSEWAY-4050 semantics). The GraphQL viewer is the
 first consumer: its object-visibility checks and meta resolution now delegate to the hull
-(`ObjectFeatureUtils.isObjectVisible`, `CommonMetaFetcher.visibleNavigableParent`,
-`CommonMetaFetcher.managedObject()`).
+(`ObjectResolution.isObjectVisible`, `CommonMetaFetcher.visibleNavigableParent`,
+`CommonMetaFetcher.managedObject()`), and its two `asPojo` resolvers are deduped into
+`ObjectResolution.pojoIfCompatibleAndVisible`/`resolvePojo` (phase 0 done).
 
 The long-term vision: the hull offers a service that, given a `Bookmark` and who is asking
 (`InteractionInitiatedBy`/context), returns an `ObjectFacade` - a handle on the domain object that hides
 visibility/consent checks, bookmark resolution and staleness, member access, action invocation, and
 veto-to-error mapping. `ObjectResolution` is the first step toward that facade, not the facade itself.
 
-Next (details in [07-proposal.md](07-proposal.md)): finish phase 0 - dedupe GraphQL's two `asPojo` resolvers
-(`ObjectFeatureUtils.asPojo` + `SimpleAction.asPojo`) into the hull and wire `ObjectVisibility_IntegTest` as
-the acceptance test - then pursue `ObjectFacade`, followed by `InteractionContext`, `MemberAccess`,
-`ActionInvocation`, `InteractionErrors`, `MemberListing`. Seed from the GraphQL viewer (best gates), then
-adopt into WrapperFactory, RO, and finally Wicket (add tests first). Keep `viewers/commons` UI-level
-abstractions where they are; the hull sits below the UI layer.
+Phase 0 is **done** (CAUSEWAY-4086): GraphQL's two `asPojo` resolvers (`ObjectFeatureUtils.asPojo` +
+`SimpleAction.asPojo`) are deduped into hull `ObjectResolution` (`pojoIfCompatibleAndVisible` +
+`resolvePojo`), and `ObjectVisibility_IntegTest` is wired as the acceptance test (6/6 green). Next
+(details in [07-proposal.md](07-proposal.md)): pursue `ObjectFacade`, followed by `InteractionContext`,
+`MemberAccess`, `ActionInvocation`, `InteractionErrors`, `MemberListing`. Seed from the GraphQL viewer
+(best gates), then adopt into WrapperFactory, RO, and finally Wicket (add tests first). Keep
+`viewers/commons` UI-level abstractions where they are; the hull sits below the UI layer.
 
 ---
 *Generated 2026-12-20 on branch `4050-obj.vis.guard`; updated 2026-12-21 for the hull pilot
 (CAUSEWAY-4086, commit `4aaeeacd7b4`): the "kernel" concept became the **hull**, the module landed as
-`core/hull`, and these docs moved into it.*
+`core/hull`, and these docs moved into it; updated again 2026-12-21 for phase 0 (CAUSEWAY-4086):
+GraphQL's two `asPojo` resolvers deduped into `ObjectResolution`, `ObjectVisibility_IntegTest` wired as
+the acceptance test (6/6 green).*

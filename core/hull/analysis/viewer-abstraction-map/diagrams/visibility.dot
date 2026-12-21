@@ -13,7 +13,7 @@ digraph visibility {
     subgraph cluster_enforced {
         label="ENFORCED (via hull)";
         style="rounded"; color="#82b366"; fontsize=13;
-        graphql [label="GraphQL viewer\nvia hull ObjectResolution:\n- ObjectFeatureUtils.isObjectVisible\n- CommonMetaFetcher.visibleNavigableParent\n   (fail-closed breadcrumbs)\n- CommonMetaFetcher.managedObject", fill="#d5e8d4", stroke="#82b366"];
+        graphql [label="GraphQL viewer\nvia hull ObjectResolution:\n- asPojo resolvers deduped\n- CommonMetaFetcher.visibleNavigableParent\n   (fail-closed breadcrumbs)\n- CommonMetaFetcher.managedObject", fill="#d5e8d4", stroke="#82b366"];
     }
 
     subgraph cluster_not {

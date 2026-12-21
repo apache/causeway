@@ -9,10 +9,10 @@ digraph resolution {
     fontsize=17;
     label="ObjectResolution (LANDED) - resolution flow with visibility enforcement";
 
-    c1 [label="ObjectFeatureUtils.isObjectVisible\n(Object, Context)\nGraphQL field visibility", fill="#d5e8d4", stroke="#82b366"];
+    c1 [label="ObjectFeatureUtils.asPojo\nref -> pojoIfCompatibleAndVisible\nid -> resolvePojo (type check)", fill="#d5e8d4", stroke="#82b366"];
     c2 [label="CommonMetaFetcher\n.visibleNavigableParent\n(fail-closed breadcrumbs)", fill="#d5e8d4", stroke="#82b366"];
     c3 [label="CommonMetaFetcher\n.managedObject()\n(metadata of hidden objects not disclosed)", fill="#d5e8d4", stroke="#82b366"];
-    c4 [label="GraphQL asPojo x2\n(ObjectFeatureUtils + SimpleAction)\nPLANNED: dedupe into hull", style="rounded,filled,dashed", fill="#fff2cc", stroke="#d6b656"];
+    c4 [label="SimpleAction.asPojo\nid -> resolvePojo\nvisibility-only", style="rounded,filled", fill="#d5e8d4", stroke="#82b366"];
 
     vis [label="ObjectResolution.isObjectVisible\n(ObjectManager, Object | ManagedObject,\nInteractionInitiatedBy)", fill="#ffffff", stroke="#82b366"];
     res [label="ObjectResolution.resolveManagedObject\n(BookmarkService, ObjectManager, Bookmark,\nInteractionInitiatedBy)", fill="#ffffff", stroke="#82b366"];
@@ -27,7 +27,7 @@ digraph resolution {
     c1 -> vis;
     c2 -> vis;
     c3 -> res;
-    c4 -> res [style=dashed, label="pending dedupe"];
+    c4 -> res [label="deduped (done)"];
     res -> lookup [label="1. lookup"];
     lookup -> adapt [label="2. adapt"];
     adapt -> vis [label="3. visibility filter (USER only)"];

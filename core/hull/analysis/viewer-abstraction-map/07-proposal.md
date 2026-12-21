@@ -40,6 +40,10 @@ public record InteractionContext(
 //   isObjectVisible(ObjectManager, Object|ManagedObject, InteractionInitiatedBy) - overloads
 //   resolveManagedObject(BookmarkService, ObjectManager, Bookmark, InteractionInitiatedBy)
 //       -> Optional<ManagedObject>  // empty if stale OR invisible: existence not disclosed
+//   pojoIfCompatibleAndVisible(ObjectManager, ObjectSpecification, Object (nullable), InteractionInitiatedBy)
+//       -> Optional<Object>  // shared resolution core: declared-type compatible AND visible, else empty
+//   resolvePojo(BookmarkService, ObjectManager, Bookmark, [ObjectSpecification,] InteractionInitiatedBy)
+//       -> Optional<Object>  // overloads: with declared-type check, and visibility-only (no type check)
 // Only InteractionInitiatedBy.USER enforces visibility; FRAMEWORK/PASS_THROUGH skip it by design.
 
 // ObjectFacade - PLANNED (long-term vision). Given a Bookmark + who is asking
@@ -108,7 +112,7 @@ into "behavior-preserving" phases.
 
 | Phase | Work | Client touched | Gate (must stay green) |
 |-------|------|----------------|------------------------|
-| **0** | **Partially done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`. Remaining: dedupe GraphQL's two `asPojo` implementations into `ObjectResolution`, and wire `ObjectVisibility_IntegTest` as the acceptance test. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
+| **0** | **Done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations deduped into `ObjectResolution` (`pojoIfCompatibleAndVisible` + `resolvePojo`; D1 resolved for G); `ObjectVisibility_IntegTest` wired as acceptance test - 6/6 green. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
 | **1** | `MemberAccess`; GraphQL `RichMemberAccess` delegates to it. Replace the ~40 hardcoded `USER` references (21 files) and `ANYWHERE` sites with a GraphQL-level `InteractionContext`. | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
 | **2** | `ActionInvocation` pipeline; GraphQL `RichMutationForAction`/`SimpleMutationForAction` delegate. | GraphQL | same |
 | **3** | WrapperFactory adopts `InteractionContext` (make `Where` explicit - resolves the `:430` REVIEW), `MemberAccess`, `InteractionErrors`. Keep events/commands/proxying. **Security:** add object-level visibility to `invoke` (sign-off + new tests). | WrapperFactory | `WrapperFactoryDefaultTest`, `ProxyCreatorTestUsingCodegenPlugin`, `regressiontests/core-wrapperfactory`, command-executor tests, `core/mmtest` |
@@ -144,11 +148,13 @@ GraphQL) are flagged separately and require explicit approval because they chang
 5. **`viewers/webcomponents` is currently broken** (commented out of the root pom after the Spring Boot
    GraphQL upgrade) - out of scope, but note it as a future hull consumer.
 
-## 7. Suggested first step
+## 7. Next step
 
-The hull and `ObjectResolution` have already landed (CAUSEWAY-4086), and GraphQL delegates at
-`isObjectVisible`/`visibleNavigableParent`/`managedObject`. Finish phase 0: move the two GraphQL `asPojo`
-implementations (`ObjectFeatureUtils.asPojo` + `SimpleAction.asPojo`) into `ObjectResolution` - removing the
-worst duplication (D1) - and wire `ObjectVisibility_IntegTest` as the acceptance test. Then pursue
-`ObjectFacade` (section 2): the facade-first shape that turns resolution + visibility + member access +
-action invocation into one client-agnostic entry point.
+Phase 0 is **done** (CAUSEWAY-4086): the hull and `ObjectResolution` landed; GraphQL delegates at
+`isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations
+(`ObjectFeatureUtils.asPojo` + `SimpleAction.asPojo`) are deduped into `ObjectResolution`
+(`pojoIfCompatibleAndVisible` + `resolvePojo`, removing the worst duplication - D1); and
+`ObjectVisibility_IntegTest` is wired as the acceptance test (6/6 green on the `viewers/graphql/test`
++ `test2` gate). Next: pursue `ObjectFacade` (section 2) - the facade-first shape that turns resolution +
+visibility + member access + action invocation into one client-agnostic entry point - then
+`InteractionContext` and `MemberAccess` (phase 1).

@@ -10,14 +10,15 @@ Legend: **G** = GraphQL viewer, **RO** = RestfulObjects viewer, **W** = Wicket v
 
 | Client | Mechanism | Call sites |
 |--------|-----------|-----------|
-| G | `BookmarkService.lookup` + `ObjectManager.adapt`, filtered by `ObjectResolution.isObjectVisible` (hull) | `ObjectFeatureUtils.asPojo` (rich + simple), `SimpleAction.asPojo` (action args) - **two near-duplicate implementations**, both patched by CAUSEWAY-4050; dedupe into the hull pending |
+| G | `BookmarkService.lookup` + `ObjectManager.adapt`, filtered by `ObjectResolution.isObjectVisible` (hull) | `ObjectFeatureUtils.asPojo` (rich + simple), `SimpleAction.asPojo` (action args) - **two near-duplicate implementations**, both patched by CAUSEWAY-4050; **deduped into hull `ObjectResolution` (CAUSEWAY-4086)** |
 | RO | `Bookmark.forLogicalTypeNameAndIdentifier` -> `ObjectManager.loadObject` -> filter null/unspecified/empty -> else 404 | `ResourceAbstract.objectAdapterFor` (~:150-160) |
 | W | `BookmarkedObjectWkt` / `BookmarkedObjectHolder` lazy-loads via bookmark | `UiObjectWkt.ofBookmark/ofPageParameters/ofAdapter` (`UiObjectWkt.java:76-110`) |
 | WF | `ObjectManager.adapt(target)` on every intercepted invocation | `DomainObjectInvocationHandler.invoke` (~:110) |
 
 Object-level visibility (`MmVisibilityUtils.isVisible(mo, USER)`): enforced in **G** and `viewers/commons`
 `UiObject.isVisible()` (`UiObject.java:30-32`); **not enforced** in RO/W/WF resolution paths. Since CAUSEWAY-4086
-the check is centralized in the hull's `ObjectResolution` and G delegates to it (`ObjectFeatureUtils.isObjectVisible`;
+the check is centralized in the hull's `ObjectResolution` and G delegates to it (`ObjectResolution.isObjectVisible`
+in `SimpleAction.asPojo`; `pojoIfCompatibleAndVisible`/`resolvePojo` in `ObjectFeatureUtils.asPojo`;
 `CommonMetaFetcher.visibleNavigableParent`/`managedObject()`); RO/W/WF adoption is the security fix.
 See [S1](README.md#security-findings).
 

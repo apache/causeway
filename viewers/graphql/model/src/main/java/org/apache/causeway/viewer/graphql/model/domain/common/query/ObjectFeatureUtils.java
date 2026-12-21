@@ -55,9 +55,13 @@ public class ObjectFeatureUtils {
             if (!(refValue instanceof String ref))
                 throw invalidObjectInput(declaredType);
             var bookmarkedPojo = environment.getGraphQlContext().<BookmarkedPojo>get(keyFor(ref));
-            return compatiblePojo(declaredType, bookmarkedPojo != null
-                    ? bookmarkedPojo.getTargetPojo()
-                    : null, context);
+            // CAUSEWAY-4050: shared resolution core; an incompatible or invisible object is
+            // represented as "empty", so its existence is not disclosed.
+            return ObjectResolution.pojoIfCompatibleAndVisible(
+                    context.objectManager,
+                    declaredType,
+                    bookmarkedPojo != null ? bookmarkedPojo.getTargetPojo() : null,
+                    InteractionInitiatedBy.USER);
         }
 
         var idValue = input.get("id");
@@ -82,9 +86,14 @@ public class ObjectFeatureUtils {
                     ? Optional.of(Bookmark.forLogicalTypeNameAndIdentifier(
                             selectedSpecification.logicalTypeName(), id))
                     : context.bookmarkService.bookmarkFor(declaredType.correspondingClass(), id);
-            return bookmark
-                    .flatMap(context.bookmarkService::lookup)
-                    .flatMap(pojo -> compatiblePojo(declaredType, pojo, context));
+            // CAUSEWAY-4050: shared resolution core; a stale bookmark, or an incompatible or
+            // invisible object, is represented as "empty", so existence is not disclosed.
+            return bookmark.flatMap(b -> ObjectResolution.resolvePojo(
+                    context.bookmarkService,
+                    context.objectManager,
+                    b,
+                    declaredType,
+                    InteractionInitiatedBy.USER));
         }
 
         throw new IllegalArgumentException(
@@ -158,32 +167,6 @@ public class ObjectFeatureUtils {
         var convertedValue = unmarshalValue(elementType, argumentValue, environment, context);
         ResourceValueTypes.validateFileAccept(parameter, convertedValue);
         return ManagedObject.adaptParameter(parameter, convertedValue);
-    }
-
-    private static Optional<Object> compatiblePojo(
-            final ObjectSpecification declaredType,
-            final Object pojo,
-            final Context context) {
-        return Optional.ofNullable(pojo)
-                .filter(declaredType::isPojoCompatible)
-                .filter(candidate -> isObjectVisible(candidate, context));
-    }
-
-    /**
-     * CAUSEWAY-4050: enforces object-level visibility (eg hidden instances, removed or transient entities)
-     * on domain object pojos that were resolved by 'id' or 'ref',
-     * mirroring the member-level enforcement applied elsewhere in this viewer.
-     * <p>
-     * An invisible object is represented as "empty", so that callers cannot distinguish
-     * it from a nonexisting object (avoiding disclosure of existence).
-     */
-    public static boolean isObjectVisible(
-            final Object pojo,
-            final Context context) {
-        return ObjectResolution.isObjectVisible(
-                context.objectManager,
-                pojo,
-                InteractionInitiatedBy.USER);
     }
 
     private static IllegalArgumentException invalidObjectInput(

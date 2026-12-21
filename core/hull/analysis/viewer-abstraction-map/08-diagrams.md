@@ -75,7 +75,7 @@ skip the check by design — and stale-or-invisible resolves to an empty result 
 ```mermaid
 flowchart LR
     subgraph enforced["ENFORCED (via hull)"]
-        graphql["GraphQL viewer<br/>via hull ObjectResolution:<br/>- ObjectFeatureUtils.isObjectVisible<br/>- CommonMetaFetcher.visibleNavigableParent<br/>(fail-closed breadcrumbs)<br/>- CommonMetaFetcher.managedObject"]
+        graphql["GraphQL viewer<br/>via hull ObjectResolution:<br/>- asPojo resolvers deduped<br/>  (ObjectFeatureUtils + SimpleAction)<br/>- CommonMetaFetcher.visibleNavigableParent<br/>(fail-closed breadcrumbs)<br/>- CommonMetaFetcher.managedObject"]
     end
     subgraph notyet["NOT ENFORCED — fix in later phases"]
         ro["RestfulObjects viewer<br/>no object-level visibility check<br/>fix: Phase 4 — sign-off +<br/>new invisible-object scenario test<br/>(none exists today)"]
@@ -100,7 +100,8 @@ flowchart LR
 ![Duplication clusters](diagrams/duplication.svg)
 
 The ten cross-client duplication clusters from [06-duplication-map.md](06-duplication-map.md), each mapped to the
-hull API that will absorb it. Only D1/D2 are partially landed (via `ObjectResolution`); the rest are planned.
+hull API that will absorb it. D1/D2 are landed for GraphQL (via `ObjectResolution`, incl. the asPojo
+dedupe); the rest are planned.
 
 <details><summary>Mermaid source</summary>
 
@@ -117,7 +118,7 @@ flowchart LR
     d9["D9  interaction context<br/>(initiatedBy + where)"]
     d10["D10  mixin member resolution"]
     subgraph hullapi["Hull API (doc 07)"]
-        hres["ObjectResolution<br/>LANDED — GraphQL migrated;<br/>asPojo dedupe pending (Phase 0)"]
+        hres["ObjectResolution<br/>LANDED — GraphQL migrated;<br/>asPojo dedupe done (Phase 0)"]
         hma["MemberAccess<br/>PLANNED — Phase 1"]
         hact["ActionInvocation<br/>negotiate / execute<br/>PLANNED — Phase 2"]
         herr["InteractionErrors<br/>PLANNED"]
@@ -157,7 +158,7 @@ sign-off plus new tests; see [07-proposal.md](07-proposal.md) §4 for the full g
 
 ```mermaid
 flowchart LR
-    p0["Phase 0<br/>PARTIALLY DONE<br/>- core/hull + ObjectResolution<br/>- GraphQL migrated<br/>- TODO: asPojo dedupe,<br/>ObjectVisibility_IntegTest"]
+    p0["Phase 0<br/>DONE (CAUSEWAY-4086)<br/>- core/hull + ObjectResolution<br/>- GraphQL migrated<br/>- asPojo dedupe done<br/>- ObjectVisibility_IntegTest 6/6"]
     p1["Phase 1<br/>MemberAccess<br/>GraphQL delegates;<br/>~40 USER refs -><br/>InteractionContext"]
     p2["Phase 2<br/>ActionInvocation<br/>GraphQL mutations<br/>delegate"]
     p3["Phase 3<br/>WrapperFactory<br/>+ SECURITY: object-level<br/>visibility in invoke<br/>(sign-off + tests)"]
@@ -181,19 +182,20 @@ flowchart LR
 
 ![ObjectResolution flow](diagrams/resolution.svg)
 
-The landed `ObjectResolution` (CAUSEWAY-4086): three GraphQL call sites already delegate to it; the two
-remaining `asPojo` implementations (`ObjectFeatureUtils.asPojo`, `SimpleAction.asPojo`) are the pending
-Phase-0 dedupe. `resolveManagedObject` composes bookmark lookup → adapt → USER-only visibility filter, so
-stale or invisible objects resolve to an empty `Optional` — existence is not disclosed (CAUSEWAY-4050).
+The landed `ObjectResolution` (CAUSEWAY-4086): every GraphQL call site now delegates to it -
+`CommonMetaFetcher.visibleNavigableParent` / `.managedObject()`, and both `asPojo` implementations
+(`ObjectFeatureUtils.asPojo`, `SimpleAction.asPojo`), the latter deduped into the hull in Phase 0.
+`resolveManagedObject` composes bookmark lookup → adapt → USER-only visibility filter, so stale or
+invisible objects resolve to an empty `Optional` — existence is not disclosed (CAUSEWAY-4050).
 
 <details><summary>Mermaid source</summary>
 
 ```mermaid
 flowchart TD
-    c1["ObjectFeatureUtils.isObjectVisible<br/>(Object, Context)<br/>GraphQL field visibility"]
+    c1["ObjectFeatureUtils.asPojo<br/>ref -> pojoIfCompatibleAndVisible<br/>id -> resolvePojo (type check)"]
     c2["CommonMetaFetcher<br/>.visibleNavigableParent<br/>(fail-closed breadcrumbs)"]
     c3["CommonMetaFetcher<br/>.managedObject()<br/>(metadata of hidden objects not disclosed)"]
-    c4["GraphQL asPojo x2<br/>(ObjectFeatureUtils + SimpleAction)<br/>PLANNED: dedupe into hull"]
+    c4["SimpleAction.asPojo<br/>id -> resolvePojo<br/>visibility-only"]
     vis["ObjectResolution.isObjectVisible<br/>(ObjectManager, Object | ManagedObject,<br/>InteractionInitiatedBy)"]
     res["ObjectResolution.resolveManagedObject<br/>(BookmarkService, ObjectManager, Bookmark,<br/>InteractionInitiatedBy)"]
     lookup["BookmarkService.lookup(bookmark)<br/>-&gt; Optional&lt;Object&gt;<br/>(empty when stale)"]
@@ -204,7 +206,7 @@ flowchart TD
     c1 --> vis
     c2 --> vis
     c3 --> res
-    c4 -.->|"pending dedupe"| res
+    c4 -->|"deduped (done)"| res
     res -->|"1. lookup"| lookup
     lookup -->|"2. adapt"| adapt
     adapt -->|"3. visibility filter (USER only)"| vis
@@ -215,8 +217,7 @@ flowchart TD
     classDef planned fill:#fff2cc,stroke:#d6b656
     classDef meta fill:#dae8fc,stroke:#6c8ebf
     classDef hull fill:#ffffff,stroke:#82b366
-    class c1,c2,c3,out1,out2 landed
-    class c4 planned
+    class c1,c2,c3,c4,out1,out2 landed
     class lookup,adapt,mmvis meta
     class vis,res hull
 ```

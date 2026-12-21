@@ -66,21 +66,29 @@ handle-construction sites (3 in `RichMemberAccess` alone). This is the main thin
 
 ## 4. Object resolution + CAUSEWAY-4050
 
-Two near-duplicate resolvers turn `id`/`ref` inputs into pojos:
+Two resolvers turn `id`/`ref` inputs into pojos:
 
 - `domain/common/query/ObjectFeatureUtils.asPojo` - used by rich/simple mutations and queries
-- `domain/simple/query/SimpleAction.asPojo` (`:200`) - used by the simple API's action invocation; resolves
+- `domain/simple/query/SimpleAction.asPojo` (`:201`) - used by the simple API's action invocation; resolves
   `ref` via `BookmarkedPojo` in-context and `id` via bookmark lookup (with `logicalTypeName` for abstract
-  types), and filters via `ObjectFeatureUtils.isObjectVisible`
+  types); filters via the hull's `ObjectResolution`
 
 Both: bookmark-or-id -> `bookmarkService.lookup` -> spec-compatibility -> visibility filter. Since
-CAUSEWAY-4086 the filter itself delegates to the hull (`ObjectFeatureUtils.java:180-187`):
+CAUSEWAY-4086 both resolvers delegate to the hull's `ObjectResolution` - `ObjectFeatureUtils.asPojo`
+uses `pojoIfCompatibleAndVisible` (ref branch) and the type-checking `resolvePojo` overload (id branch);
+`SimpleAction.asPojo` uses the visibility-only `resolvePojo` (no type check, behavior-preserving):
 
 ```java
-public static boolean isObjectVisible(final Object pojo, final Context context) {
-    return ObjectResolution.isObjectVisible(
-            context.objectManager, pojo, InteractionInitiatedBy.USER);
-}
+// ObjectFeatureUtils.asPojo, 'ref' branch
+return ObjectResolution.pojoIfCompatibleAndVisible(
+        context.objectManager, declaredType,
+        bookmarkedPojo != null ? bookmarkedPojo.getTargetPojo() : null,
+        InteractionInitiatedBy.USER);
+
+// ObjectFeatureUtils.asPojo, 'id' branch
+return bookmark.flatMap(b -> ObjectResolution.resolvePojo(
+        context.bookmarkService, context.objectManager, b,
+        declaredType, InteractionInitiatedBy.USER));
 ```
 
 `CommonMetaFetcher` uses the hull directly too: `visibleNavigableParent` (fail-closed breadcrumbs) and
@@ -88,8 +96,9 @@ public static boolean isObjectVisible(final Object pojo, final Context context) 
 
 An invisible object is represented as "empty" so its existence is not disclosed (`ObjectFeatureUtils` javadoc).
 CAUSEWAY-4050 had to patch both `asPojo` resolvers (`ObjectFeatureUtils.java` + `SimpleAction.java`) in
-lockstep - direct evidence of the duplication. The hull's `ObjectResolution` now exists; the remaining
-step is to dedupe the two `asPojo` implementations into it.
+lockstep - direct evidence of the duplication. The hull's `ObjectResolution` now exists; CAUSEWAY-4086
+deduped both `asPojo` implementations into it, and `ObjectVisibility_IntegTest` (6 tests) guards the
+resulting behavior.
 New fixtures at CAUSEWAY-4050: `test/domain/dept/Archive.java`, `ArchiveRepository.java`,
 `e2e/special/ObjectVisibility_IntegTest.java` (253 lines) + `schema.gql` additions.
 
