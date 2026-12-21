@@ -92,22 +92,45 @@ public final class MemberListing {
 }
 ```
 
-### Outcome<T> - decided design (Phase 2 prerequisite)
+### Outcome - decided design (Phase 2 prerequisite)
 
-`ActionInvocation.execute` (sketch above) returns `Outcome<T>`. Decided design:
+`ActionInvocation.execute` (sketch above) returns `Outcome`. Revised after checking the
+existing action pipeline: **the payload is always a `ManagedObject`, so `Outcome` is not
+generic**. Evidence:
+
+- `ObjectAction.execute(...)` already returns `ManagedObject`
+  (`spec/feature/ObjectAction.java:115`).
+- `ManagedAction.invoke(...)` already returns `Railway<InteractionVeto, ManagedObject>`
+  (`ManagedAction.java:130`, `:142`) - the metamodel's own invocation result is
+  veto-or-`ManagedObject`, an `Outcome` in all but name.
+- `ManagedAction.route(...)` (`:162-180`) normalises every result into one
+  `ManagedObject`: null/unspecified/empty -> `ManagedObject.empty(returnType)`; otherwise
+  the `RoutingService`s may adapt the result pojo, falling back to the raw result.
+- `ObjectManager.adapt(...)` (`:200-225`) shows the whole range fits one `ManagedObject`:
+  null -> `empty`/`unspecified`, singular -> `adaptSingular`, plural ->
+  `ManagedObject.packed(...)` over a `Can` of adapted elements. Value types, collections
+  and even non-introspectable result types therefore need no separate `Outcome` case.
+- `ActionInteraction.Result` (`ActionInteraction.java:56-60`) already carries the outcome
+  as `ManagedObject actionReturnedObject` - singular, neither a `Can` nor generic.
+- GraphQL agrees: `SimpleMutationForAction.fetchData` (`viewers/graphql/model`,
+  `.../domain/simple/mutation/SimpleMutationForAction.java:189-190`) calls
+  `objectAction.execute(...)` and unwraps `resultManagedObject.getPojo()`.
+
+So the hull type is:
 
 ```java
 // core/hull: result of a negotiated action invocation
-public sealed interface Outcome<T> {
-    record Granted<T>(Can<T> payload) implements Outcome<T> {}
-    record Denied(InteractionVeto veto) implements Outcome<?> {}
+public sealed interface Outcome {
+    record Granted(ManagedObject payload) implements Outcome {}
+    record Denied(InteractionVeto veto) implements Outcome {}
 }
 ```
 
-- **`Can<T>`** (`causeway-commons` `collections.Can`) is the payload container: never null,
-  cardinality 0/1/n - empty means "granted, no result" (void action), one element a scalar
-  result, n elements a vector. The vector case therefore needs no separate record: `Granted`
-  covers scalar and vector alike.
+"Granted, no result" (void action) is a `Granted` whose payload is
+`ManagedObject.empty(returnType)`, per `route(...)`. If the hull ever needs raw pojo results
+that resist adaptation, the generic can be reintroduced; nothing in today's pipeline asks
+for it.
+
 - **`InteractionVeto`** (`core/metamodel` `interactions/managed`) is already
   `record(VetoType, Consent)`, and its `VetoType` - `NOT_FOUND`, `HIDDEN`, `READONLY`,
   `INVALID`, `ACTION_NOT_SAFE`, `ACTION_NOT_IDEMPOTENT`, `ACTION_PARAM_INVALID` - is the
@@ -115,20 +138,25 @@ public sealed interface Outcome<T> {
   re-deriving it.
 - **Alignment**: this is the `Outcome execute(Negotiation)` of the sketch above - the hull
   collects per-param and action vetoes during negotiation/execution, and `Denied` carries the
-  governing veto.
+  governing veto. Note `ManagedAction.invoke` returns `Railway<InteractionVeto,
+  ManagedObject>`; Phase 2 can either reuse `Railway` directly or alias it as `Outcome` -
+  structurally identical.
 - **Security caveat**: `NOT_FOUND` vs `HIDDEN` can disclose that an object exists. Viewers
   that must not disclose (GraphQL, RestfulObjects) collapse both to one opaque error at the
   edge - consistent with `ObjectResolution` resolving stale/invisible objects to an empty
   `Optional` (CAUSEWAY-4050). Note `InteractionVeto.notFound` already uses a single
   "does not exist, is disabled or is not visible" reason for exactly this reason.
-- **Dependency note**: `Can` lives in `causeway-commons`, which reaches `core/hull` only
-  transitively today (`hull -> metamodel -> core/config`, compile scope; `api/applib`
-  declares commons `provided`, hence non-transitive). Phase 2 should declare
-  `causeway-commons` explicitly in `core/hull/pom.xml` rather than rely on that chain.
+- **Dependency note**: with a non-generic `Outcome` no new dependency is needed at all -
+  `ManagedObject` and `InteractionVeto` both live in `core/metamodel`, which `core/hull`
+  already declares. (The earlier `Can<T>`-in-`causeway-commons` concern is moot; if hull
+  siblings still need `Can` - parameter lists, say - note that commons reaches `core/hull`
+  only transitively today, `hull -> metamodel -> core/config` compile scope, and should
+  then be declared explicitly in `core/hull/pom.xml`.)
 - **Open points**: (a) a type-incompatible result - a separate `Outcome` case, or folded into
   `Denied(INVALID)`; (b) whether `Outcome` unifies with the `InteractionError` sketch above
   (permits `Hidden`, `Disabled`, `Invalid`, `NotFound`) or stays orthogonal - `Outcome` is the
-  invocation result, `InteractionError` the per-member error vocabulary.
+  invocation result, `InteractionError` the per-member error vocabulary; (c) whether to reuse
+  `Railway<InteractionVeto, ManagedObject>` directly instead of defining `Outcome` at all.
 
 ## 3. What does NOT move into the hull
 
