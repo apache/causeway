@@ -40,7 +40,7 @@ Step 10 is optional.
 The Causeway repository records five direct Git submodule pins.
 Each child owns its development history, CI, dependency updates, specifications and application or viewer behaviour.
 Core retains shared framework contracts including the GraphQL API and cross-repository release requirements.
-Classify the [existing viewer plans](../web-component-viewer/) by ownership before moving them.
+The [framework plans](../web-component-viewer/) identify the viewer-owned drafts and the shared integration work.
 Preserve archived evidence and cross-references for changes spanning repositories.
 
 | Path in apache/causeway | Apache repository | Responsibility |
