@@ -229,7 +229,7 @@ where `module-xxx` and `module-yyy` correspond to profile names, as provided wit
 | Description
 
 | module-all
-| All Apache Causeway Modules
+| Adds Antora and regression tests. Select the webcomponents viewer separately.
 
 | module-antora
 | Official Project Documentation
@@ -262,6 +262,109 @@ mvn clean install -Dmodule-xxx -Dskip.essential
 ----
 
 
+
+=== Optional webcomponents viewer
+
+A normal root build excludes the viewer even when its sources are present.
+Use a clean checkout and explicitly select the profile in CI.
+From the repository root, check reactor selection with:
+
+[source,bash]
+----
+mvn -Pviewer-webcomponents -pl .,viewers/webcomponents validate
+----
+
+For a persistent choice in this worktree, create an empty marker.
+Git ignores this file.
+
+[source,bash]
+----
+mkdir -p .build
+touch .build/viewer-webcomponents
+mvn -pl .,viewers/webcomponents validate
+----
+
+The `-pl` argument limits these checks to the root and viewer aggregators.
+For a full build, omit `-pl` and use `mvn -Pviewer-webcomponents clean install`.
+The viewer is experimental.
+The HTMX Petclinic integration test currently imports Jackson classes missing from its test classpath, so the full build can fail after successful selection.
+Both activation methods select the same profile, so combining them includes the viewer once.
+The viewer can also be selected alongside `-Dmodule-all`.
+The `-Dskip.essential` switch still suppresses the essential modules and does not supply the viewer's prerequisites.
+
+Remove the marker to restore the default selection:
+
+[source,bash]
+----
+rm .build/viewer-webcomponents
+mvn validate
+----
+
+If Maven reports a missing child module at `viewers/webcomponents`, check for `viewers/webcomponents/pom.xml`.
+In the current tree, restore missing tracked sources from the same Causeway revision after checking for local edits.
+In a sparse checkout, include that path.
+After migration, initialise the pinned checkout as described below.
+To work on core only, remove the marker and omit the profile.
+
+Run `python3 scripts/ci/check-optional-modules.py` to check root reactor selection using temporary stand-in projects.
+The check uses Maven and leaves your checkout and marker unchanged.
+
+=== Planned Git submodules
+
+The viewer is currently tracked in this repository.
+The four applications are separate repositories.
+The following paths are planned direct submodules of Causeway.
+Use submodule commands only after the corresponding path is registered in `.gitmodules` and committed as a Git link.
+
+[cols="1m,2",options="header"]
+|===
+| Path | Public clone URL
+| viewers/webcomponents | https://github.com/apache/causeway-viewer-webcomponents.git
+| apps/helloworld | https://github.com/apache/causeway-app-helloworld.git
+| apps/simpleapp | https://github.com/apache/causeway-app-simpleapp.git
+| apps/petclinic | https://github.com/apache/causeway-app-petclinic.git
+| apps/referenceapp | https://github.com/apache/causeway-app-referenceapp.git
+|===
+
+For example, after viewer migration, initialise only that component from a clean parent checkout.
+Compare the revision recorded in the parent with the checked-out child revision.
+The two hashes should match.
+
+[source,bash]
+----
+component=viewers/webcomponents
+git submodule update --init -- "$component"
+git rev-parse "HEAD:$component"
+git -C "$component" rev-parse HEAD
+----
+
+The child normally starts with a detached HEAD.
+To develop from the pin, first create a branch there:
+
+[source,bash]
+----
+git -C "$component" switch -c my-viewer-change
+----
+
+Commit and submit the changes in the child repository first.
+Once the reviewed commit is available from the public child repository, fetch it and select its exact SHA in a clean child checkout.
+Set `reviewed_sha` to the published commit, using the merged SHA if the review changed the commit.
+Stage and inspect the pin in the parent:
+
+[source,bash]
+----
+git -C "$component" fetch origin
+git -C "$component" switch --detach "$reviewed_sha"
+git add -- "$component"
+git diff --cached --submodule=log -- "$component"
+----
+
+Submit the pin update for review in Causeway.
+Maven does not initialise submodules or advance pins.
+
+The four apps remain independent Maven builds against installed framework artifacts.
+The names `.build/app-helloworld`, `.build/app-simpleapp`, `.build/app-petclinic` and `.build/app-referenceapp` are reserved for future second-stage builds.
+They have no effect on the framework reactor.
 
 == Checking for Vulnerabilities
 
