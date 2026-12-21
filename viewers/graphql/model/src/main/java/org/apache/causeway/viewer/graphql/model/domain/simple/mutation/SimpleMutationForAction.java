@@ -33,10 +33,9 @@ import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.jspecify.annotations.Nullable;
 
-import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.commons.collections.Can;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
@@ -167,26 +166,28 @@ public class SimpleMutationForAction extends Element {
 
         ManagedObject managedObject = ManagedObject.adaptSingular(objectSpec, sourcePojo);
 
+        var accessContext = MemberAccessContext.forUser();
+
         // CAUSEWAY-4050: enforce object-level visibility of the mutation target
-        if (!MmVisibilityUtils.isVisible(managedObject, InteractionInitiatedBy.USER))
+        if (!MmVisibilityUtils.isVisible(managedObject, accessContext.initiatedBy()))
             throw new HiddenException(objectSpec.getFeatureIdentifier());
 
-        var visibleConsent = objectAction.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var visibleConsent = objectAction.isVisible(managedObject, accessContext.initiatedBy(), accessContext.where());
         if (visibleConsent.isVetoed())
 			throw new HiddenException(objectAction.getFeatureIdentifier());
 
-        var usableConsent = objectAction.isUsable(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var usableConsent = objectAction.isUsable(managedObject, accessContext.initiatedBy(), accessContext.where());
         if (usableConsent.isVetoed())
 			throw new DisabledException(objectAction.getFeatureIdentifier());
 
         var head = objectAction.interactionHead(managedObject);
         var argumentManagedObjects = argumentManagedObjectsFor(environment, objectAction);
 
-        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, InteractionInitiatedBy.USER);
+        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, accessContext.initiatedBy());
         if (validityConsent.isVetoed())
 			throw new IllegalArgumentException(validityConsent.reasonAsString().orElse("Invalid"));
 
-        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, InteractionInitiatedBy.USER);
+        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, accessContext.initiatedBy());
         return resultManagedObject.getPojo();
     }
 

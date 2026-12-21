@@ -28,9 +28,8 @@ import graphql.schema.GraphQLOutputType;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
@@ -120,8 +119,10 @@ public class SimpleMutationForProperty extends Element {
 
         var mo = ManagedObject.adaptSingular(objectSpec, sourcePojo);
 
+        var accessContext = MemberAccessContext.forUser();
+
         // CAUSEWAY-4050: enforce object-level visibility of the mutation target
-        if (!MmVisibilityUtils.isVisible(mo, InteractionInitiatedBy.USER))
+        if (!MmVisibilityUtils.isVisible(mo, accessContext.initiatedBy()))
             throw new HiddenException(objectSpec.getFeatureIdentifier());
 
         Map<String, Object> arguments = dataFetchingEnvironment.getArguments();
@@ -134,7 +135,7 @@ public class SimpleMutationForProperty extends Element {
         ResourceValueTypes.validateFileAccept(oneToOneAssociation, argumentPojo);
         ManagedObject argumentManagedObject = ManagedObject.adaptProperty(oneToOneAssociation, argumentPojo);
 
-        var propHandle = new PropertyHandle(mo, oneToOneAssociation, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var propHandle = new PropertyHandle(mo, oneToOneAssociation, accessContext.initiatedBy(), accessContext.where());
 
         var visibleConsent = propHandle.visibility();
         if (visibleConsent.isVetoed())
