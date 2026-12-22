@@ -1,14 +1,14 @@
 ## 1. Confirm core coverage
 
-- [ ] 1.1 Inventory tracked Maven roots, workflows and inherited version declarations, distinguishing core ownership from viewer consumption.
+- [x] 1.1 Inventory tracked Maven roots, workflows and inherited version declarations, distinguishing core ownership from viewer consumption.
 - [ ] 1.2 Check weekly Maven and Actions discovery on main without a child checkout, repair any coverage gaps and preserve existing labels and limits.
-- [ ] 1.3 Record GitHub and ASF settings for version jobs, alerts and security PRs separately, including any administrator confirmation required.
+- [x] 1.3 Record GitHub and ASF settings for version jobs, alerts and security PRs separately, including any administrator confirmation required.
 
 ## 2. Document independent maintenance
 
-- [ ] 2.1 Document how viewer CI builds the unreleased core snapshot, checks main and refreshes one auto-merge PR for a newer compatible source revision.
-- [ ] 2.2 Document how to group reviewed child updates, verify an exact pair with the combined profile and revert a pin.
-- [ ] 2.3 Add an onboarding checklist covering branches, manifests, security controls and standalone consumer CI for the four apps.
+- [x] 2.1 Document how viewer CI builds the unreleased core snapshot, checks main and refreshes one auto-merge PR for a newer compatible source revision.
+- [x] 2.2 Document how to group reviewed child updates, verify an exact pair with the combined profile and revert a pin.
+- [x] 2.3 Add an onboarding checklist covering branches, manifests, security controls and standalone consumer CI for the four apps.
 
 ## 3. Demonstrate routing
 
