@@ -364,6 +364,57 @@ The four apps remain independent Maven builds against installed framework artifa
 The names `.build/app-helloworld`, `.build/app-simpleapp`, `.build/app-petclinic` and `.build/app-referenceapp` are reserved for future second-stage builds.
 They have no effect on the framework reactor.
 
+=== Dependency updates across repositories
+
+Review a change where the version is declared.
+Causeway handles its Maven dependencies, including inherited BOM versions, and its own GitHub Actions.
+The viewer handles its own POMs, npm manifests and lockfiles, and Actions.
+Check each repository's Dependabot update logs for skipped directories and unresolved parents.
+Treat version updates, vulnerability alerts and automated security fixes as three separate controls.
+
+The viewer records a compatible Causeway commit in `.github/framework-revision`.
+Its pull request build installs the supplemental model and core from that commit in a fresh Maven repository before verifying against the resulting local snapshot.
+A separate build checks core main daily, on viewer main pushes and on manual dispatch.
+On success it can refresh one viewer baseline PR and request auto-merge subject to repository rules.
+A failed check leaves the recorded baseline available for other viewer PRs.
+
+Neither viewer dependencies nor baseline changes advance the Causeway pin.
+Group compatible viewer updates by selecting a reviewed descendant as described above.
+Include the child PRs, both SHAs and the following check results in the parent review.
+In a fresh Causeway clone, set `reviewed_sha` to the full published viewer commit SHA.
+Run these checks from the Causeway root with a fresh Maven repository.
+
+[source,bash]
+----
+(
+    set -e
+    component=viewers/webcomponents
+    git submodule update --init -- "$component"
+    git -C "$component" fetch origin
+    git -C "$component" switch --detach "${reviewed_sha:?Set reviewed_sha to the full viewer SHA}"
+    test "$(git -C "$component" rev-parse HEAD)" = "$reviewed_sha"
+    git rev-parse HEAD
+    git -C "$component" rev-parse HEAD
+    repo=$(mktemp -d)
+    mvn -Dmaven.repo.local="$repo" -f supplemental-model/pom.xml install
+    mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents clean verify
+)
+----
+
+If a merged pin fails, propose the previous known-good SHA using the same procedure and repeat the build.
+Check whether that rollback reopens a security issue.
+
+==== Application onboarding checklist
+
+Apply these checks separately when HelloWorld, SimpleApp, Petclinic and ReferenceApp join.
+
+* Record the actual default branch, approved v4 line and v4-SNAPSHOT development branch before choosing update targets.
+* Inventory each Maven root, workflow and applicable frontend manifest and lockfile, identifying versions inherited from Causeway.
+* Verify the app's own scheduled jobs and record the first PR and its CI result.
+* Confirm alerts and security PRs independently with ASF administrators where necessary.
+* Build the standalone app against explicit framework versions outside the Causeway checkout, with no parent reactor or sibling paths.
+* Record the tested app SHA and propose any integration pin separately.
+
 == Checking for Vulnerabilities
 
 Apache Causeway configures the link:https://www.owasp.org/index.php/Main_Page[OWASP] link:https://www.owasp.org/index.php/OWASP_Dependency_Check[dependency check] link:http://jeremylong.github.io/DependencyCheck/dependency-check-maven/index.html[Maven plugin] to determine whether the framework uses libraries that are known to have security vulnerabilities.
