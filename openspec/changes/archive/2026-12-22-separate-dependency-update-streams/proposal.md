@@ -1,6 +1,6 @@
 # Separate dependency updates and CI
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Roadmap step 3](../../planned-changes/coordinated-release/README.md) · [Viewer proposal](https://github.com/apache/causeway-viewer-webcomponents/blob/CAUSEWAY-4087-separate-dependency-update-streams/openspec/changes/separate-dependency-update-streams/proposal.md)
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Roadmap step 3](../../../planned-changes/coordinated-release/README.md) · [Viewer proposal](https://github.com/apache/causeway-viewer-webcomponents/blob/d718acd8cb2cddde3cb922ef00bc184357dcd1aa/openspec/changes/archive/2026-12-22-separate-dependency-update-streams/proposal.md)
 
 ## Why
 
@@ -25,7 +25,7 @@ Viewer contributors also need to test unreleased framework changes before the ne
 ### Modified Capabilities
 
 None.
-The [existing integration contract](../../specs/webcomponents-repository-integration/spec.md) already supports standalone CI against an identified framework revision.
+The [existing integration contract](../../../specs/webcomponents-repository-integration/spec.md) already supports standalone CI against an identified framework revision.
 
 ## Impact
 

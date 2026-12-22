@@ -41,7 +41,7 @@ Result:
 
 [Repository onboarding and controls](specs/dependency-update-ownership/spec.md#requirement-repository-onboarding-and-controls)
 
-**Given** the [contributor guide](../../../antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc) and a candidate app such as HelloWorld.
+**Given** the [contributor guide](../../../../antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc) and a candidate app such as HelloWorld.
 
 **When** following the checklist and comparing repository settings with .asf.yaml and the default branch.
 

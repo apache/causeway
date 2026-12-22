@@ -1,6 +1,6 @@
 ## Context
 
-[Step 2b](../archive/2026-12-21-extract-webcomponents-viewer/extraction.md) replaced the viewer directory with a Git submodule.
+[Step 2b](../2026-12-21-extract-webcomponents-viewer/extraction.md) replaced the viewer directory with a Git submodule.
 Causeway tracks the viewer commit, while the viewer records a compatible Causeway commit for standalone CI.
 These references serve different builds and can advance independently.
 
