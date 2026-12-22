@@ -1,6 +1,6 @@
 # Independent repositories and coordinated releases
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its eleven changes.
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its twelve changes.
 
 Causeway will coordinate one version, one signed source distribution and one ASF release vote across six Apache repositories.
 Core committers can merge changes while viewer-webcomponents is temporarily incompatible.
@@ -19,6 +19,7 @@ Update this index as work progresses.
 | 2a | [Restore viewer build health](../../changes/archive/2026-12-21-restore-webcomponents-build-health/proposal.md) | Causeway | Archived |
 | 2b | [Extract viewer-webcomponents with history](../../changes/archive/2026-12-21-extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Archived |
 | 3 | [Separate dependency updates and CI](../../changes/archive/2026-12-22-separate-dependency-update-streams/proposal.md) | All six repositories | Archived |
+| 3b | [Migrate viewer OpenSpec history](../../changes/migrate-viewer-openspec-history/proposal.md) | Causeway and viewer-webcomponents | Active |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Petclinic, viewer-webcomponents and Causeway | Planned |
 | 6 | [Integrate ReferenceApp](integrate-referenceapp/proposal.md) | ReferenceApp and Causeway | Planned |
