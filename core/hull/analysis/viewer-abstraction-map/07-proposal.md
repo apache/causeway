@@ -69,11 +69,16 @@ public record MemberAccess(
     Can<ManagedObject> choices();
 }
 
-// ActionInvocation - negotiate -> validate -> execute pipeline
-public final class ActionInvocationPipeline {
-    public Negotiation negotiate(ManagedObject target, ObjectAction action, MemberAccessContext context);
-    public Outcome execute(Negotiation negotiation);  // collects per-param + action vetoes
-}
+// ActionInvocation - LANDED (CAUSEWAY-4086), in core/hull: negotiate -> validate -> execute pipeline.
+// Actual shape (a @UtilityClass, static methods):
+//   negotiate(ManagedObject target, ObjectAction action, MemberAccessContext context, Can<ManagedObject> arguments)
+//       -> ActionInvocationNegotiation   // record: (action, actionOwner, context, arguments)
+//   execute(ActionInvocationNegotiation) -> ActionInvocationOutcome
+//       // checks, in order: isVisible -> isUsable -> interactionHead -> isArgumentSetValid;
+//       // first veto governs -> Denied(veto); else action.execute(head, arguments, initiatedBy)
+//       // -> Granted(payload); a null result normalises to ManagedObject.empty(returnType)
+// ActionInvocationOutcome is the non-generic sealed interface from 'Outcome - decided design'
+// below, landed as-is (nested Granted/Denied records).
 
 // InteractionErrors - sealed hierarchy; per-client adapters map to client error types
 public sealed interface InteractionError permits Hidden, Disabled, Invalid, NotFound {
@@ -92,7 +97,7 @@ public final class MemberListing {
 }
 ```
 
-### Outcome - decided design (Phase 2 prerequisite)
+### Outcome - decided design (landed with phase 2)
 
 `ActionInvocation.execute` (sketch above) returns `Outcome`. Revised after checking the
 existing action pipeline: **the payload is always a `ManagedObject`, so `Outcome` is not
@@ -130,6 +135,12 @@ public sealed interface Outcome {
 `ManagedObject.empty(returnType)`, per `route(...)`. If the hull ever needs raw pojo results
 that resist adaptation, the generic can be reintroduced; nothing in today's pipeline asks
 for it.
+
+**Landed (CAUSEWAY-4086 phase 2)** as `ActionInvocationOutcome` - nested records
+`Granted(ManagedObject payload)` / `Denied(InteractionVeto veto)`, non-generic, distinct from
+`Railway` (see the Alignment bullet below); the pipeline itself is
+`ActionInvocationPipeline.negotiate` / `ActionInvocationPipeline.execute`, per the updated
+sketch in section 2.
 
 - **`InteractionVeto`** (`core/metamodel` `interactions/managed`) is already
   `record(VetoType, Consent)`, and its `VetoType` - `NOT_FOUND`, `HIDDEN`, `READONLY`,
@@ -182,7 +193,7 @@ into "behavior-preserving" phases.
 |-------|------|----------------|------------------------|
 | **0** | **Done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations deduped into `ObjectResolution` (`pojoIfCompatibleAndVisible` + `resolvePojo`; D1 resolved for G); `ObjectVisibility_IntegTest` wired as acceptance test - 6/6 green. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
 | **1** | **Done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); `MemberAccessContext.forUser()` threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - simple + rich query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's `ResourceController` (`ApplicationEntryService` + `RichCollectionWindow` are documented exceptions). | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
-| **2** | `ActionInvocation` pipeline; GraphQL `RichMutationForAction`/`SimpleMutationForAction` delegate. | GraphQL | same |
+| **2** | **Done (CAUSEWAY-4086):** hull `ActionInvocationPipeline` landed (`negotiate` -> `execute`; `ActionInvocationOutcome` = `Granted`/`Denied`); the four GraphQL action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`, `RichActionInvokeResult`, `SimpleAction`) delegate, denials mapped at the viewer edge via `ActionInvocationOutcomeMapper`. | GraphQL | same - green: 160 tests, 0 failures, 1 pre-existing `@Disabled` skip |
 | **3** | WrapperFactory adopts `MemberAccessContext` (make `Where` explicit - resolves the `:430` REVIEW), `MemberAccess`, `InteractionErrors`. Keep events/commands/proxying. **Security:** add object-level visibility to `invoke` (sign-off + new tests). | WrapperFactory | `WrapperFactoryDefaultTest`, `ProxyCreatorTestUsingCodegenPlugin`, `regressiontests/core-wrapperfactory`, command-executor tests, `core/mmtest` |
 | **4** | RO adopts `MemberAccessContext` (`ResourceContext` wraps it), `ObjectResolution` (+ visibility check, sign-off), `ActionInvocation` (its pipeline is the template). Add an invisible-object scenario test (none exists today). | RO | `viewers/restfulobjects/test` scenarios + new scenario |
 | **5** | **First add e2e/observation tests to Wicket** (it has none), then adopt `MemberAccessContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`. | Wicket | `viewers/wicket/ui-test` + newly added tests |
@@ -230,5 +241,21 @@ Phase 1 is **done** (CAUSEWAY-4086): hull `MemberAccessContext` + `MemberAccess`
 is now threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - the simple and rich
 query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's
 `ResourceController` (`ApplicationEntryService` and `RichCollectionWindow` are documented
-exceptions).  Next: pursue `ObjectFacade` (section 2) - the facade-first shape that turns
+exceptions).
+
+Phase 2 is **done** (CAUSEWAY-4086): hull `ActionInvocationPipeline` landed - `negotiate(...)`
+bundles the arguments into an `ActionInvocationNegotiation`, and `execute(...)` checks
+`isVisible` -> `isUsable` -> `interactionHead` -> `isArgumentSetValid` in that order, returning
+`ActionInvocationOutcome.Granted(payload)` (void actions normalise to
+`ManagedObject.empty(returnType)`, pojo `null`) or `Denied(veto)`.  The four GraphQL
+action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`,
+`RichActionInvokeResult`, `SimpleAction`) delegate to it, mapping denials at the viewer edge via
+`ActionInvocationOutcomeMapper` (`HIDDEN` -> `HiddenException`, `READONLY` -> `DisabledException`,
+otherwise `IllegalArgumentException` carrying the veto's reason).  Behavior-preserving: same
+check order, same exception types and feature identifiers as the pre-pipeline resolvers; the sole
+divergence is the unreachable double-fault case (hidden/readonly *and* malformed arguments), where
+old and new both reject without any state change.  Gate green: `viewers/graphql/test` (134 tests)
++ `test2` (26 tests, 1 pre-existing `@Disabled` skip) - 160 tests, 0 failures.
+
+Next: pursue `ObjectFacade` (section 2) - the facade-first shape that turns
 resolution + visibility + member access + action invocation into one client-agnostic entry point.
