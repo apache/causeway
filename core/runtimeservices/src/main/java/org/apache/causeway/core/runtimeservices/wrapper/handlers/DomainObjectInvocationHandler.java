@@ -54,7 +54,9 @@ import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.facets.ImperativeFacet;
 import org.apache.causeway.core.metamodel.facets.ImperativeFacet.Intent;
 import org.apache.causeway.core.metamodel.interactions.InteractionHead;
+import org.apache.causeway.core.metamodel.interactions.InteractionUtils;
 import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction.AccessIntent;
+import org.apache.causeway.core.metamodel.interactions.vis.ObjectVisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmAssertionUtils;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
@@ -115,6 +117,8 @@ implements WrapperInvocationHandler {
         if(!targetAdapter.specialization().isMixin()) {
             MmAssertionUtils.assertIsBookmarkSupported(targetAdapter);
         }
+
+        checkObjectVisibility(wrapperInvocation, targetAdapter);
 
         if (classMetaData.isTitleMethod(method) )
             return handleTitleMethod(wrapperInvocation, targetAdapter);
@@ -447,6 +451,43 @@ implements WrapperInvocationHandler {
             .usability()
             .interactionResult()
             .ifPresent(this::notifyListenersAndVetoIfRequired);
+    }
+
+    /**
+     * Checks the object-level visibility of the target of the given {@code WrapperInvocation},
+     * and vetoes the invocation (fail-closed) if the target object is hidden.
+     *
+     * <p>Mirrors the object-level visibility semantics of {@code MmVisibilityUtils.isVisible(..)},
+     * with the following exemptions:
+     * <ul>
+     * <li>non-entities, e.g. view models; a mixin is not exempt: the mixee's visibility is checked instead</li>
+     * <li>entities without an OID, i.e. transient or new; unreachable via {@code wrap(..)} regardless, so defensive</li>
+     * <li>invocations not initiated by a user, e.g. framework; consistent with the hull</li>
+     * </ul>
+     */
+    private void checkObjectVisibility(
+            final WrapperInvocation wrapperInvocation,
+            final ManagedObject targetAdapter) {
+        var visibilityAdapter = targetAdapter;
+        if(visibilityAdapter.objSpec().isMixin()) {
+            // a mixin is not a security boundary: check the visibility of the mixee instead
+            final ManagedObject managedMixee = wrapperInvocation.origin().managedMixee();
+            if(managedMixee == null)
+                throw _Exceptions.illegalState("Missing the required managedMixee for mixin '{}'", visibilityAdapter.objSpec());
+            visibilityAdapter = managedMixee;
+        }
+        if(!visibilityAdapter.objSpec().isEntity())
+            return;                                       // view models are exempt
+        if(!MmEntityUtils.getEntityState(visibilityAdapter).hasOid())
+            return;                                       // transient or new; defensive
+        if(!accessContext(wrapperInvocation).initiatedBy().isUser())
+            return;                                       // e.g. framework; consistent with hull
+        var visibilityContext = ObjectVisibilityContext.createForRegular(
+                visibilityAdapter, InteractionInitiatedBy.USER, Where.OBJECT_FORMS);
+        var interactionResult = InteractionUtils.isVisibleResult(
+                visibilityAdapter.objSpec(), visibilityContext);
+        if(interactionResult.isVetoing())
+            notifyListenersAndVetoIfRequired(interactionResult);
     }
 
     // -- NOTIFY LISTENERS
