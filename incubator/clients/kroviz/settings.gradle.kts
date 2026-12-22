@@ -36,12 +36,17 @@ rootProject.name = "kroviz"
 
 // The kroviz client is split by concern, not by target:
 //
-//   :snapshots  recorded RESTful Objects responses, shared by the test suites of
-//               the other modules
+//   :kvision    the KVision based Kotlin/JS user interface (the primary web client)
 //   :model      platform independent RESTful Objects DTO layer (JS *and* JVM), so
 //               that it can be reused by other front ends, e.g. a Vaadin client
+//   :vaadin     (placeholder) Vaadin based JVM client, reusing the JVM target of
+//               ':model'
+//   :snapshots  recorded RESTful Objects responses, shared by the test suites of
+//               the other modules
 //
-// The root project holds the KVision based user interface.  All three projects are
-// built from this single Maven module.
-include(":snapshots")
+// The root project is a pure aggregator; the shared repository configuration
+// lives in the root 'build.gradle.kts'.
+include(":kvision")
+include(":vaadin")
 include(":model")
+include(":snapshots")

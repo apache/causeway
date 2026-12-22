@@ -17,14 +17,7 @@
 //  under the License.
 //
 plugins {
-    val kotlinVersion: String by System.getProperties()
-    kotlin("multiplatform") version kotlinVersion
-}
-
-repositories {
-    maven("https://repository.int.kn/nexus/content/repositories/thirdparty/")
-    mavenCentral()
-    mavenLocal()
+    kotlin("multiplatform")
 }
 
 // Recorded RESTful Objects responses (as Kotlin constants) used as test fixtures by

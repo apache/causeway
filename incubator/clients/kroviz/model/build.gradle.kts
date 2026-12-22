@@ -17,15 +17,8 @@
 //  under the License.
 //
 plugins {
-    val kotlinVersion: String by System.getProperties()
-    kotlin("multiplatform") version kotlinVersion
-    kotlin("plugin.serialization") version kotlinVersion
-}
-
-repositories {
-    maven("https://repository.int.kn/nexus/content/repositories/thirdparty/")
-    mavenCentral()
-    mavenLocal()
+    kotlin("multiplatform")
+    kotlin("plugin.serialization")
 }
 
 // Versions

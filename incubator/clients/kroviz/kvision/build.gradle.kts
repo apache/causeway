@@ -19,19 +19,9 @@
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 
 plugins {
-    val kotlinVersion: String by System.getProperties()
-    kotlin("multiplatform") version kotlinVersion
-    kotlin("plugin.serialization") version kotlinVersion
-    val kvisionVersion: String by System.getProperties()
-    id("io.kvision") version kvisionVersion
-}
-
-var version = "2.0.0-SNAPSHOT"
-
-repositories {
-    maven ("https://repository.int.kn/nexus/content/repositories/thirdparty/")
-    mavenCentral()
-    mavenLocal()
+    kotlin("multiplatform")
+    kotlin("plugin.serialization")
+    id("io.kvision")
 }
 
 // Versions
@@ -124,6 +114,9 @@ afterEvaluate {
         dependsOn(webpackTask)
         group = "package"
         destinationDirectory.set(libsDir)
+        // The module is named ':kvision', but the artifact keeps its historical
+        // 'kroviz' base name, which the Maven wrapper pom expects.
+        archiveFileName.set("kroviz-${project.version}.jar")
         from(webpackOutput) {
             include("**/*.*")
             into("/public/kroviz/")

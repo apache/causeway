@@ -1,0 +1,93 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+' Vaadin split — the planned Vaadin client alongside the existing KVision
+' client, both sharing the multiplatform :model core.  State colors and the
+' [ exists ] / [ planned ] labels match uml-modules.puml.
+
+actor "End User\n(Browser)" as User
+
+' =====================================================================
+' Front end A - the KVision client, exists today
+' =====================================================================
+package ":kvision  —  Kotlin/JS + KVision      [ exists ]" as KV #FDE9D9 {
+  component "KVision UI Views\n& Components\n(ui/**)" as KUI
+  component "ResponseHandler chain +\nAggregators\n(handler/** - core/aggregator/**)" as KH
+  component "Transport\nRoXmlHttpRequest (XHR)" as KX
+  KUI <--> KH
+  KH <--> KX
+}
+
+' =====================================================================
+' Front end B - the Vaadin client, planned
+' =====================================================================
+package ":vaadin  —  JVM + Vaadin Flow      [ planned ]" as VA #FFF2CC {
+  component "Vaadin UI Views\n& Components\n(Grids, Forms, Actions)" as VUI
+  component "Vaadin Application Layer\n(state, view wiring)" as VAPP
+  component "JVM HTTP/JSON Transport\n(replaces RoXmlHttpRequest)" as VTR
+  VUI <--> VAPP
+  VAPP <--> VTR
+}
+
+User <--> KUI : HTTP\n(served as webjar from the backend)
+User <--> VUI : WebSocket / HTTP\n(Vaadin UI Events)
+
+note top of VA
+    Placeholder today: <b>vaadin/src</b> is empty.
+    The :vaadin module already declares <b>:model</b>
+    (JVM target).
+end note
+
+note top of KV
+    KVision independent today (imports <i>io.kvision</i>
+    zero times) but still lives in :kvision.  The next
+    step of the split is to move it into a shared
+    <b>:client</b> project consumed by both front ends.
+end note
+
+' =====================================================================
+' Shared, platform independent
+' =====================================================================
+package ":model  —  Kotlin multiplatform (js + jvm)      [ exists ]" as MODEL #DCE6F1 {
+  component "RESTful Objects Transfer Objects (to/**)\nTObject - Property - Collection\nAction - Argument - Link - Icon - ...\nthe only place the RO wire\nformat is understood" as TO
+  component "Strings - Xml - Log\n(expect/actual per target)" as MH
+  TO -[hidden]- MH
+}
+
+KV .> MODEL : "compile (js)"
+VA ..> MODEL : "compile (jvm)"
+
+' =====================================================================
+' Backend
+' =====================================================================
+interface "Restful Objects\nHTTP/JSON API\n(/restful/...)" as RoApi
+package "Apache Causeway Backend (Spring Boot)" {
+
+  component "Restful Objects Viewer\n(JAX-RS / REST endpoints,\nRO representations,\ncontent negotiation)" as RoViewer
+
+  component "Causeway Runtime &\nInteraction Layer\n(Sessions, Transactions,\nAuthorization & Rules)" as CausewayRuntime
+
+  component "Causeway Metamodel\n(Properties, Collections,\nActions, Layouts)" as Metamodel
+
+  package "Domain Layer (applib)" {
+    component "Domain Entities\n(@DomainObject,\n@Property, @Collection)" as Entities
+    component "Domain Services\n(@DomainService,\n@Action, Repositories)" as Services
+  }
+
+  component "Persistence Adapter\n(JPA / EclipseLink,\nEntity Lifecycle Hooks)" as Persistence
+}
+
+database "Relational Database\n(PostgreSQL / H2 / etc.)" as DB
+
+KX -d-> RoApi : HTTPS / JSON\n(Restful Objects Spec)
+VTR -d-> RoApi : HTTPS / JSON\n(Restful Objects Spec)
+RoApi --> RoViewer
+RoViewer -r-> CausewayRuntime
+CausewayRuntime --> Metamodel : Inspects rules &\nmember metadata
+CausewayRuntime --> Entities : Invokes actions,\nreads/mutates state
+CausewayRuntime --> Services : Executes domain\nservice operations
+Entities --> Persistence
+Services --> Persistence
+Persistence <--> DB : JDBC / SQL
+@enduml
