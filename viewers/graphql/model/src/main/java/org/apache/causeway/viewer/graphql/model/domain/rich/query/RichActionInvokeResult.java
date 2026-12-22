@@ -27,6 +27,7 @@ import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.jspecify.annotations.Nullable;
 
+import org.apache.causeway.core.hull.ActionInvocationPipeline;
 import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -34,9 +35,8 @@ import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
+import org.apache.causeway.viewer.graphql.model.domain.common.ActionInvocationOutcomeMapper;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.ActionInteractor;
-import org.apache.causeway.viewer.graphql.model.exceptions.DisabledException;
-import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 
 import lombok.extern.slf4j.Slf4j;
@@ -113,23 +113,10 @@ public class RichActionInvokeResult extends Element {
 
         var accessContext = MemberAccessContext.forUser();
 
-        var visibleConsent = objectAction.isVisible(managedObject, accessContext.initiatedBy(), accessContext.where());
-        if (visibleConsent.isVetoed())
-			throw new HiddenException(objectAction.getFeatureIdentifier());
-
-        var usableConsent = objectAction.isUsable(managedObject, accessContext.initiatedBy(), accessContext.where());
-        if (usableConsent.isVetoed())
-			throw new DisabledException(objectAction.getFeatureIdentifier());
-
-        var head = objectAction.interactionHead(managedObject);
         var argumentManagedObjects = actionInteractor.argumentManagedObjectsFor(environment, objectAction, context.bookmarkService);
 
-        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, accessContext.initiatedBy());
-        if (validityConsent.isVetoed())
-			throw new IllegalArgumentException(validityConsent.reasonAsString().orElse("Invalid"));
-
-        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, accessContext.initiatedBy());
-        return resultManagedObject.getPojo();
+        var negotiation = ActionInvocationPipeline.negotiate(managedObject, objectAction, accessContext, argumentManagedObjects);
+        return ActionInvocationOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
     }
 
 }

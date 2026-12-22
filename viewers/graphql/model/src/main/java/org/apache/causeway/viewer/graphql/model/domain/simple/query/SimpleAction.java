@@ -36,6 +36,7 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.ActionInvocationPipeline;
 import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.hull.ObjectResolution;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
@@ -48,10 +49,9 @@ import org.apache.causeway.core.metamodel.spec.feature.OneToOneActionParameter;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
+import org.apache.causeway.viewer.graphql.model.domain.common.ActionInvocationOutcomeMapper;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.ObjectInteractor;
 import org.apache.causeway.viewer.graphql.model.domain.common.query.ObjectFeatureUtils;
-import org.apache.causeway.viewer.graphql.model.exceptions.DisabledException;
-import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 import org.apache.causeway.viewer.graphql.model.types.TypeMapper;
 
@@ -317,25 +317,10 @@ public class SimpleAction
 
         var accessContext = MemberAccessContext.forUser();
 
-        var visibleConsent = objectAction.isVisible(managedObject, accessContext.initiatedBy(), accessContext.where());
-        if (visibleConsent.isVetoed())
-			throw new HiddenException(objectAction.getFeatureIdentifier());
-
-        var usableConsent = objectAction.isUsable(managedObject, accessContext.initiatedBy(), accessContext.where());
-        if (usableConsent.isVetoed())
-			throw new DisabledException(objectAction.getFeatureIdentifier());
-
-        var head = objectAction.interactionHead(managedObject);
         var argumentManagedObjects = argumentManagedObjectsFor(environment, objectAction, context.bookmarkService);
 
-        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, accessContext.initiatedBy());
-        if (validityConsent.isVetoed())
-			throw new IllegalArgumentException(validityConsent.reasonAsString().orElse("Invalid"));
-
-        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, accessContext.initiatedBy());
-        return resultManagedObject != null
-                ? resultManagedObject.getPojo()
-                : null;
+        var negotiation = ActionInvocationPipeline.negotiate(managedObject, objectAction, accessContext, argumentManagedObjects);
+        return ActionInvocationOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
     }
 
 }

@@ -35,6 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.ActionInvocationPipeline;
 import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -49,8 +50,8 @@ import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
 import org.apache.causeway.viewer.graphql.model.domain.SchemaType;
 import org.apache.causeway.viewer.graphql.model.domain.TypeNames;
+import org.apache.causeway.viewer.graphql.model.domain.common.ActionInvocationOutcomeMapper;
 import org.apache.causeway.viewer.graphql.model.domain.common.query.ObjectFeatureUtils;
-import org.apache.causeway.viewer.graphql.model.exceptions.DisabledException;
 import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 import org.apache.causeway.viewer.graphql.model.types.TypeMapper;
@@ -172,23 +173,10 @@ public class SimpleMutationForAction extends Element {
         if (!MmVisibilityUtils.isVisible(managedObject, accessContext.initiatedBy()))
             throw new HiddenException(objectSpec.getFeatureIdentifier());
 
-        var visibleConsent = objectAction.isVisible(managedObject, accessContext.initiatedBy(), accessContext.where());
-        if (visibleConsent.isVetoed())
-			throw new HiddenException(objectAction.getFeatureIdentifier());
-
-        var usableConsent = objectAction.isUsable(managedObject, accessContext.initiatedBy(), accessContext.where());
-        if (usableConsent.isVetoed())
-			throw new DisabledException(objectAction.getFeatureIdentifier());
-
-        var head = objectAction.interactionHead(managedObject);
         var argumentManagedObjects = argumentManagedObjectsFor(environment, objectAction);
 
-        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, accessContext.initiatedBy());
-        if (validityConsent.isVetoed())
-			throw new IllegalArgumentException(validityConsent.reasonAsString().orElse("Invalid"));
-
-        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, accessContext.initiatedBy());
-        return resultManagedObject.getPojo();
+        var negotiation = ActionInvocationPipeline.negotiate(managedObject, objectAction, accessContext, argumentManagedObjects);
+        return ActionInvocationOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
     }
 
     // TODO: adapted from SimpleAction - rationalize?
