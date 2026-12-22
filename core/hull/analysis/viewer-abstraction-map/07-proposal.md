@@ -80,7 +80,7 @@ public record MemberAccess(
 // ActionInvocationOutcome is the non-generic sealed interface from 'Outcome - decided design'
 // below, landed as-is (nested Granted/Denied records).
 
-// InteractionErrors - sealed hierarchy; per-client adapters map to client error types
+// InteractionError - LANDED (CAUSEWAY-4086 phase 3) in core/hull: sealed hierarchy; per-client adapters map to client error types
 public sealed interface InteractionError permits Hidden, Disabled, Invalid, NotFound {
     InteractionVeto veto();
     record Hidden(ObjectMember member, InteractionVeto veto) implements InteractionError {};
@@ -194,7 +194,7 @@ into "behavior-preserving" phases.
 | **0** | **Done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations deduped into `ObjectResolution` (`pojoIfCompatibleAndVisible` + `resolvePojo`; D1 resolved for G); `ObjectVisibility_IntegTest` wired as acceptance test - 6/6 green. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
 | **1** | **Done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); `MemberAccessContext.forUser()` threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - simple + rich query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's `ResourceController` (`ApplicationEntryService` + `RichCollectionWindow` are documented exceptions). | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
 | **2** | **Done (CAUSEWAY-4086):** hull `ActionInvocationPipeline` landed (`negotiate` -> `execute`; `ActionInvocationOutcome` = `Granted`/`Denied`); the four GraphQL action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`, `RichActionInvokeResult`, `SimpleAction`) delegate, denials mapped at the viewer edge via `ActionInvocationOutcomeMapper`. | GraphQL | same - green: 160 tests, 0 failures, 1 pre-existing `@Disabled` skip |
-| **3** | WrapperFactory adopts `MemberAccessContext` (make `Where` explicit - resolves the `:430` REVIEW), `MemberAccess`, `InteractionErrors`. Keep events/commands/proxying. **Security:** add object-level visibility to `invoke` (sign-off + new tests). | WrapperFactory | `WrapperFactoryDefaultTest`, `ProxyCreatorTestUsingCodegenPlugin`, `regressiontests/core-wrapperfactory`, command-executor tests, `core/mmtest` |
+| **3** | **Done (CAUSEWAY-4086):** WrapperFactory handler routes consent checks through hull `MemberAccessContext`/`MemberAccess` - `Where` explicit, the `:430` REVIEW removed (`23ce39f2495`); command-executor advisor policy delegates its framework checks to `MemberAccess` (`8b977675ec3`); hull `InteractionError` landed (`00ef69aac70`). Keep events/commands/proxying. **Security (deferred):** object-level visibility in `invoke` remains flagged pending sign-off - not implemented. | WrapperFactory | green: runtimeservices gate classes 17 tests (incl. 13 command-executor), `regressiontests/core-wrapperfactory` 3, `core/mmtest` 1072 - all 0 failures |
 | **4** | RO adopts `MemberAccessContext` (`ResourceContext` wraps it), `ObjectResolution` (+ visibility check, sign-off), `ActionInvocation` (its pipeline is the template). Add an invisible-object scenario test (none exists today). | RO | `viewers/restfulobjects/test` scenarios + new scenario |
 | **5** | **First add e2e/observation tests to Wicket** (it has none), then adopt `MemberAccessContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`. | Wicket | `viewers/wicket/ui-test` + newly added tests |
 | **6** | Retire legacy `Managed*`/`*Interaction`/`ParameterNegotiationModel` usage as the hull covers it; audit every remaining `MemberHandle.Unsafe` call site and document why it is safe. | all | `core/mmtest` + all client gates |
@@ -256,6 +256,23 @@ check order, same exception types and feature identifiers as the pre-pipeline re
 divergence is the unreachable double-fault case (hidden/readonly *and* malformed arguments), where
 old and new both reject without any state change.  Gate green: `viewers/graphql/test` (134 tests)
 + `test2` (26 tests, 1 pre-existing `@Disabled` skip) - 160 tests, 0 failures.
+
+Phase 3 is **done** (CAUSEWAY-4086), minus the deferred security addition: hull `InteractionError`
+landed (`00ef69aac70`); the WrapperFactory handler routes every consent check through hull
+`MemberAccess`/`MemberAccessContext` (`23ce39f2495`) - the hard-coded `Where.ANYWHERE` field and
+its REVIEW note are gone, `Where` is explicit in the access context, and the command-executor
+advisor policy delegates its framework visibility/usability checks to `MemberAccess`
+(`8b977675ec3`).  Behavior-preserving: `MemberAccess.forFramework()` is exactly the prior
+`isVisible(target, FRAMEWORK, ANYWHERE)` call, and the handler keeps its event construction, veto
+dispatch and `toException` mapping unchanged.  Two documented edges stay as-is:
+`handleActionMethod` keeps its own invocation pipeline (the hull pipeline has no event/command
+hooks yet), and the wrapper keeps `toException(InteractionEvent)` as its exception edge (the
+applib `Hidden`/`Disabled`/`Invalid` exceptions each take an `InteractionEvent`, so
+`InteractionError` is not mapped there yet - it lands complete in hull for future clients).
+**Security addition deferred:** object-level visibility in `invoke` was flagged for sign-off; the
+approval request failed closed (no answerer available), so it is not implemented and remains
+flagged.  Gate green: runtimeservices gate classes 17 tests (incl. 13 command-executor),
+`regressiontests/core-wrapperfactory` 3 tests, `core/mmtest` 1072 tests - all 0 failures.
 
 Next: pursue `ObjectFacade` (section 2) - the facade-first shape that turns
 resolution + visibility + member access + action invocation into one client-agnostic entry point.
