@@ -21,11 +21,13 @@ package org.apache.causeway.viewer.restfulobjects.test.scenarios.archive;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
+import org.apache.causeway.commons.internal.functions._Predicates;
 import org.apache.causeway.viewer.restfulobjects.test.domain.dom.Archive;
 import org.apache.causeway.viewer.restfulobjects.test.domain.dom.ArchiveRepository;
 import org.apache.causeway.viewer.restfulobjects.test.scenarios.Abstract_IntegTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Propagation;
 
 import jakarta.inject.Inject;
@@ -38,15 +40,14 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>
  *     The {@link Archive} fixture declares a {@code hidden()} method, which installs a
- *     {@code HiddenObjectFacet} on the type. The GraphQL viewer enforces object-level
- *     visibility (via {@code ObjectResolution.isObjectVisible} / {@code MmVisibilityUtils.isVisible});
- *     enforcement in the RO viewer is deferred pending sign-off, so the RO read path
- *     (which currently resolves via bookmark and loads the object without any
- *     object-level visibility check) still serves hidden instances with 200 OK: the object
- *     shell (links, extensions.oid, domainType, instanceId) is rendered, but no members are
- *     rendered at all (empty {@code members} map, fallback title). The tests below pin that
- *     current behavior, so that flipping to enforcement (404 NOT_FOUND) is a deliberate,
- *     visible change.
+ *     {@code HiddenObjectFacet} on the type. The RO viewer enforces object-level
+ *     visibility in its object-resolution path (via {@code ObjectResolution.isObjectVisible}
+ *     in {@code ResourceAbstract.getObjectAdapterElseThrowNotFound}): a hidden instance is
+ *     indistinguishable from a nonexisting object, and yields 404 NOT_FOUND, exactly as for
+ *     a stale bookmark. Enforcement was the deferred security addition of the phase-4
+ *     adoption; it landed after sign-off, and the hidden-case test below pins the resulting
+ *     404 behavior. The visible case verifies the converse: a visible instance is served
+ *     normally.
  * </p>
  */
 @Slf4j
@@ -85,7 +86,7 @@ class ObjectVisibility_IntegTest extends Abstract_IntegTest {
     }
 
     @Test
-    void hidden_archive_is_still_rendered__pinning_current_behavior() {
+    void hidden_archive_is_not_disclosed() {
 
         // given - an archive whose hidden() returns true (CAUSEWAY-4050 object-level hiding)
         Bookmark bookmark = transactionService.callTransactional(Propagation.REQUIRED, () -> {
@@ -94,19 +95,18 @@ class ObjectVisibility_IntegTest extends Abstract_IntegTest {
         }).valueAsNonNullElseFail();
 
         // when
-        var response = restGetJson("/objects/%s/%s".formatted(bookmark.logicalTypeName(), bookmark.identifier()), log);
+        // object-level visibility is enforced by the RO viewer's resolution path, so the
+        // hidden instance is not disclosed and yields the same 404 as a nonexisting object.
+        var response = restClient(log).build()
+            .get()
+            .uri("/objects/%s/%s".formatted(bookmark.logicalTypeName(), bookmark.identifier()))
+            .accept(MediaType.APPLICATION_JSON)
+            .retrieve()
+            .onStatus(_Predicates.alwaysTrue(), assertStatusNotFoundResponseErrorHandler());
 
         // then
-        // PIN: object-level visibility enforcement in the RO viewer is deferred pending sign-off
-        // (CAUSEWAY-4086 phase 4), so a hidden instance currently still renders with 200 OK:
-        // the object shell (links, oid, domainType, instanceId) is served, but no members are
-        // rendered at all (empty "members" map, fallback title).
-        // When enforcement is implemented, this test must flip to expect 404 NOT_FOUND.
         var entity = response.body(String.class);
-        assertThat(entity)
-            .containsPattern("\"domainType\"\\s*:\\s*\"university.dept.Archive\"")
-            .containsPattern("\"instanceId\"\\s*:\\s*\"%s\"".formatted(bookmark.identifier()))
-            .containsPattern("\"members\"\\s*:\\s*\\{\\s*\\}");
+        assertThat(entity).doesNotContain("Confidential");
     }
 
 }

@@ -41,6 +41,7 @@ import org.apache.causeway.commons.internal.functions._Predicates;
 import org.apache.causeway.commons.io.TextUtils;
 import org.apache.causeway.commons.io.UrlUtils;
 import org.apache.causeway.core.config.viewer.web.WebAppContextPath;
+import org.apache.causeway.core.hull.ObjectResolution;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.context.HasMetaModelContext;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
@@ -152,6 +153,12 @@ implements HasMetaModelContext {
         var bookmark = Bookmark.forLogicalTypeNameAndIdentifier(domainType, instanceIdDecoded);
         return metaModelContext.getObjectManager().loadObject(bookmark) // might return ManagedObject.EMPTY
                 .filter(_Predicates.not(ManagedObjects::isNullOrUnspecifiedOrEmpty))
+                // CAUSEWAY-4050: enforce object-level visibility; a hidden instance yields the
+                // same NOT_FOUND as a stale bookmark, so its existence is not disclosed.
+                .filter(managedObject -> ObjectResolution.isObjectVisible(
+                        metaModelContext.getObjectManager(),
+                        managedObject,
+                        InteractionInitiatedBy.USER))
                 .orElseThrow(()->onRoException.apply(
                         RestfulObjectsApplicationException
                                 .createWithMessage(HttpStatus.NOT_FOUND,
