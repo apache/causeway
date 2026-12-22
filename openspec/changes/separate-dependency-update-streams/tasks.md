@@ -1,7 +1,7 @@
 ## 1. Confirm core coverage
 
 - [x] 1.1 Inventory tracked Maven roots, workflows and inherited version declarations, distinguishing core ownership from viewer consumption.
-- [ ] 1.2 Check weekly Maven and Actions discovery on main without a child checkout, repair any coverage gaps and preserve existing labels and limits.
+- [x] 1.2 Check weekly Maven and Actions discovery on main without a child checkout, repair any coverage gaps and preserve existing labels and limits.
 - [x] 1.3 Record GitHub and ASF settings for version jobs, alerts and security PRs separately, including any administrator confirmation required.
 
 ## 2. Document independent maintenance
@@ -13,4 +13,4 @@
 ## 3. Demonstrate routing
 
 - [x] 3.1 Compare a real viewer-only bot PR with core Maven and Actions job evidence, recording repository, branch, paths and outcome.
-- [ ] 3.2 Verify that both dependency merges and automatic viewer baseline updates leave the core pin unchanged and rehearse integrated verification of a selected candidate in a disposable checkout.
+- [x] 3.2 Verify that both dependency merges and automatic viewer baseline updates leave the core pin unchanged and rehearse integrated verification of a selected candidate in a disposable checkout.

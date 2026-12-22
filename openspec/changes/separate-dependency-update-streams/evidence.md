@@ -43,3 +43,28 @@ Its [PR run](https://github.com/apache/causeway-viewer-webcomponents/actions/run
 Only the viewer implementation PR had merged when checked.
 Causeway main still pinned c081e90.
 Repeat the gitlink comparison after a dependency PR and a baseline PR merge.
+
+## Accepted verification for archive
+
+On 2026-12-22 the maintainer accepted the following evidence for tasks 1.2 and 3.2.
+The checks below supersede the earlier recommendations to wait for hosted runs and merges.
+
+### Task 1.2 — Core discovery
+
+In a fresh Causeway checkout without an initialised viewer, the two active Dependabot entries selected the repository root on main weekly for Maven and GitHub Actions.
+The Maven limit remained 50 with the dependencies and Spring Boot 4.x labels.
+The checkout contained 195 tracked POMs including the two archived fixtures and all three core workflow files.
+The Dependabot configuration and core POMs were unchanged across extraction.
+All three [Causeway PR checks](https://github.com/apache/causeway/pull/3993/checks) passed at 722d049c2f4.
+The prior successful core jobs, unchanged inputs and independent viewer discovery support acceptance.
+CI verifies the build and does not demonstrate hosted Dependabot discovery.
+Monitor the next weekly core Maven and Actions jobs routinely because neither had run since extraction at archive time.
+
+### Task 3.2 — Independent pins
+
+In a disposable clone at 55b76e0b6f3, initialise the viewer and fetch each GitHub test merge ref inside the submodule.
+For viewer PRs 5 and 17, checking out refs/pull/5/merge (6a2e588) and refs/pull/17/merge (10cc9f6) left both the parent HEAD and index gitlinks at c081e90.
+These were simulated merge results for the dependency and baseline updates respectively.
+Neither PR had merged upstream.
+Causeway main also retained c081e90 after the viewer implementation merge.
+Together with the 176-project candidate build above, this verifies independent child movement and deliberate parent integration.
