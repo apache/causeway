@@ -1,6 +1,7 @@
 # Framework plans related to the webcomponents viewer
 
 The [viewer repository](https://github.com/apache/causeway-viewer-webcomponents/tree/main/openspec/planned-changes/web-component-viewer) owns viewer proposals, the routing roadmap and Vaadin plans.
+The [archive transfer index](../../viewer-archives.md) lists viewer-only and shared historical changes.
 The [migration index](https://github.com/apache/causeway-viewer-webcomponents/blob/main/migration/ownership.md) links the source specifications and archive evidence.
 For the exact version selected by this framework checkout, initialise `viewers/webcomponents` and read its `openspec` directory.
 
