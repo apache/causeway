@@ -46,12 +46,15 @@ import org.apache.causeway.commons.internal.base._NullSafe;
 import org.apache.causeway.commons.internal.collections._Arrays;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
 import org.apache.causeway.commons.internal.reflection._GenericResolver;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.consent.InteractionResult;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.facets.ImperativeFacet;
 import org.apache.causeway.core.metamodel.facets.ImperativeFacet.Intent;
 import org.apache.causeway.core.metamodel.interactions.InteractionHead;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction.AccessIntent;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmAssertionUtils;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
@@ -211,10 +214,13 @@ implements WrapperInvocationHandler {
         // throw new RuntimeException("Unable to find the mixed-in action corresponding to " + objectAction.getIdentifier().toFullIdentityString());
     }
 
-    private InteractionInitiatedBy getInteractionInitiatedBy(final WrapperInvocation wrapperInvocation) {
-        return wrapperInvocation.syncControl().isSkipRules()
-                ? InteractionInitiatedBy.FRAMEWORK
-                : InteractionInitiatedBy.USER;
+    private MemberAccessContext accessContext(final WrapperInvocation wrapperInvocation) {
+        return new MemberAccessContext(
+                wrapperInvocation.syncControl().isSkipRules()
+                        ? InteractionInitiatedBy.FRAMEWORK
+                        : InteractionInitiatedBy.USER,
+                Where.ANYWHERE,
+                AccessIntent.ACCESS);
     }
 
     private boolean isEnhancedEntityMethod(final Method method) {
@@ -242,7 +248,7 @@ implements WrapperInvocationHandler {
 
         runValidationTask(wrapperInvocation, ()->{
             var interactionResult =
-                    targetNoSpec.isValidResult(targetAdapter, getInteractionInitiatedBy(wrapperInvocation));
+                    targetNoSpec.isValidResult(targetAdapter, accessContext(wrapperInvocation).initiatedBy());
             notifyListenersAndVetoIfRequired(interactionResult);
         });
 
@@ -269,8 +275,8 @@ implements WrapperInvocationHandler {
 
         return runExecutionTask(wrapperInvocation, ()->{
 
-            var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
-            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, prop, interactionInitiatedBy);
+            var context = accessContext(wrapperInvocation);
+            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, prop, context.initiatedBy());
 
             var currentReferencedObj = MmUnwrapUtils.single(currentReferencedAdapter);
 
@@ -298,7 +304,7 @@ implements WrapperInvocationHandler {
 
         runValidationTask(wrapperInvocation, ()->{
             prop.isAssociationValid(
-                    mo, argumentAdapter, getInteractionInitiatedBy(wrapperInvocation))
+                    mo, argumentAdapter, accessContext(wrapperInvocation).initiatedBy())
                     .interactionResult()
                     .ifPresent(this::notifyListenersAndVetoIfRequired);
         });
@@ -307,7 +313,7 @@ implements WrapperInvocationHandler {
                 .forProperty(InteractionHead.regular(mo), prop, argumentAdapter));
 
         return runExecutionTask(wrapperInvocation, ()->{
-            MemberHandle.Unsafe.set(mo, prop, getInteractionInitiatedBy(wrapperInvocation), argumentAdapter);
+            MemberHandle.Unsafe.set(mo, prop, accessContext(wrapperInvocation).initiatedBy(), argumentAdapter);
             return null;
         }, ()->new ExceptionLogger("setter " + prop.getId(), mo));
     }
@@ -326,8 +332,8 @@ implements WrapperInvocationHandler {
 
         return runExecutionTask(wrapperInvocation, ()->{
 
-            var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
-            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, coll, interactionInitiatedBy);
+            var context = accessContext(wrapperInvocation);
+            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, coll, context.initiatedBy());
 
             var currentReferencedObj = MmUnwrapUtils.single(currentReferencedAdapter);
 
@@ -396,11 +402,11 @@ implements WrapperInvocationHandler {
                 .forAction(head, objectAction, argAdapters));
 
         return runExecutionTask(wrapperInvocation, ()->{
-            var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
+            var context = accessContext(wrapperInvocation);
 
             var returnedAdapter = objectAction.execute(
                     head, argAdapters,
-                    interactionInitiatedBy);
+                    context.initiatedBy());
             return MmUnwrapUtils.single(returnedAdapter);
         }, ()->new ExceptionLogger("action " + objectAction.getId(), targetAdapter));
     }
@@ -411,7 +417,7 @@ implements WrapperInvocationHandler {
             final ObjectAction objectAction,
             final Can<ManagedObject> argAdapters) {
         objectAction
-            .isArgumentSetValid(head, argAdapters, getInteractionInitiatedBy(wrapperInvocation))
+            .isArgumentSetValid(head, argAdapters, accessContext(wrapperInvocation).initiatedBy())
             .interactionResult()
             .ifPresent(this::notifyListenersAndVetoIfRequired);
     }
@@ -423,18 +429,12 @@ implements WrapperInvocationHandler {
             return arg;
     }
 
-    /**
-     * REVIEW: ideally should provide some way to allow to caller to indicate the 'where' context.  Having
-     * a hard-coded value like this is an approximation.
-     */
-    private final Where where = Where.ANYWHERE;
-
     private void checkVisibility(
             final WrapperInvocation wrapperInvocation,
             final ManagedObject targetObjectAdapter,
             final ObjectMember objectMember) {
-        objectMember
-            .isVisible(targetObjectAdapter, getInteractionInitiatedBy(wrapperInvocation), where)
+        new MemberAccess(targetObjectAdapter, objectMember, accessContext(wrapperInvocation))
+            .visibility()
             .interactionResult()
             .ifPresent(this::notifyListenersAndVetoIfRequired);
     }
@@ -443,7 +443,8 @@ implements WrapperInvocationHandler {
             final WrapperInvocation wrapperInvocation,
             final ManagedObject targetObjectAdapter,
             final ObjectMember objectMember) {
-        objectMember.isUsable(targetObjectAdapter, getInteractionInitiatedBy(wrapperInvocation), where)
+        new MemberAccess(targetObjectAdapter, objectMember, accessContext(wrapperInvocation))
+            .usability()
             .interactionResult()
             .ifPresent(this::notifyListenersAndVetoIfRequired);
     }
