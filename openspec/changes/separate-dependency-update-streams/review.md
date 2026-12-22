@@ -1,7 +1,7 @@
 # Independent review of separate-dependency-update-streams
 
-Reviewed the Causeway parent from baseline `758ef25c3ac`, the parent of proposal `e5e0ffe9cb7`, through `8a5333f6e36`.
-This refresh extends the initial review of `1472062703b`.
+Reviewed the Causeway parent from baseline `758ef25c3ac`, the parent of proposal `e5e0ffe9cb7`, through `a08c754b54e`.
+This refresh extends the reviews of `1472062703b` and `8a5333f6e36`.
 The index and worktree were clean before this report.
 Viewer implementation review belongs to the companion change.
 
@@ -19,7 +19,7 @@ Successful pre-extraction update jobs alone cannot establish current Maven cover
 
 ## Verification and open questions
 
-I compared the six commits, reviewed the artifacts against the existing integration contract, inspected the root update configuration and checked both gitlinks.
+I compared the eight commits, reviewed the artifacts against the existing integration contract, inspected the root update configuration and checked both gitlinks.
 The tracked inventory contains 195 POMs including two archived fixtures.
 Strict OpenSpec validation and Git whitespace checks passed.
 I did not rerun the combined Maven build or query GitHub.
@@ -35,8 +35,22 @@ Viewer PR #5 identifies the repository, target branch, two affected workflows an
 The core comparison documents earlier Maven and Actions jobs and their corresponding declarations.
 That evidence supports the comparison without establishing post-extraction discovery.
 
-Tasks 1.2 and 3.2 in `openspec/changes/separate-dependency-update-streams/tasks.md:4,16` remain open.
-Collect successful post-extraction core discovery logs for both ecosystems and confirm the parent pin after both types of child merge.
-The recorded candidate build supplies local integration evidence only.
-Alert and security PR settings still require administrator confirmation.
-No further findings.
+### Accepted checks
+
+The maintainer accepted tasks 1.2 and 3.2 on 2026-12-22 based on the record in `openspec/changes/separate-dependency-update-streams/evidence.md:47–70`.
+For 1.2 the fresh checkout without viewer sources retained weekly root Maven and Actions configuration, labels, limit and core manifests.
+Earlier successful jobs and the viewer update provide corroboration.
+The passing parent PR checks establish build health only.
+
+For 3.2 the recorded GitHub test merge refs for dependency PR #5 (`6a2e588`) and baseline PR #17 (`10cc9f6`) each left the parent HEAD and index pins at `c081e90`.
+These simulated merge results demonstrate independent checkout movement.
+The 176-project combined build exercised a separately selected candidate, not either merge ref.
+I checked the recorded evidence and parent revision without repeating the disposable clone tests.
+
+### Follow-up monitoring
+
+Neither viewer PR had actually merged when the evidence was recorded.
+The first post-extraction weekly Maven and Actions discovery runs were also pending.
+Observe those jobs and the pin after actual merges as routine follow-up under the accepted disposition.
+Alert and security PR settings remain unknown pending administrator confirmation.
+No additional findings remain open for this change.
