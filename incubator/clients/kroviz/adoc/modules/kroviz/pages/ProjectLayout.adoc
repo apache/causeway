@@ -1,0 +1,229 @@
+= Project Layout
+:Notice: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at.
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+
+This page documents the directory layout of the kroViz client module, what belongs to
+the build versus what is local tooling state, and lists known layout quirks with
+improvement candidates.
+
+== Repository Context
+
+* kroViz is *not* a standalone repository. It is a single module inside the Causeway
+  mono-repo: `incubator/clients/kroviz` relative to the `git` root of the Causeway
+  checkout (e.g. `~/projects/causeway/incubator/clients/kroviz`).
+* It participates in the incubator Maven build (`pom.xml`, artifact
+  `org.apache.causeway.incubator.clients:causeway-client-kroviz`), which in turn drives
+  the real Kotlin build through Gradle (see <<build-system>>).
+
+== Gradle Multi-Project Structure
+
+The root project `kroviz` is a *pure aggregator*: it owns the Gradle wrapper, declares
+the shared build plugins (`apply false`) and repositories, but contains no sources of
+its own.  The code lives in four sub-projects (declared in `settings.gradle.kts`):
+
+|===
+| Project | Source Layout | Purpose
+
+| `:kvision`
+| Maven-style `src/main` / `src/test`
+(a.k.a. `jsMain` / `jsTest`, wired explicitly in its `build.gradle.kts`)
+| KVision-based Kotlin/JS user interface — the primary web client; the only project
+the Maven wrapper builds and packages
+
+| `:model`
+| KMP-style `src/{commonMain,commonTest,jsMain,jvmMain}`
+| Platform independent RESTful Objects transfer objects (DTO layer, JS *and* JVM),
+reusable by other front ends (e.g. a Vaadin client)
+
+| `:vaadin`
+| plain JVM `src/{main,test}/kotlin` (empty — placeholder)
+| Reserved slot for the future Vaadin based JVM client, which will reuse the JVM
+target of `:model`; the `:model` / `:snapshots` dependencies are already wired up
+
+| `:snapshots`
+| KMP-style `src/commonMain`
+| Recorded RESTful Objects responses as Kotlin sources; fixtures shared by the test
+suites of the other modules
+|===
+
+Dependency edges: `:kvision` -> `:model` (JS target), `:vaadin` -> `:model` (JVM
+target), and `:model`, `:kvision`, `:vaadin` all depend on `:snapshots` for tests.
+
+== Directory Tree
+
+[source,text]
+----
+kroviz/
+├── adoc/                        # Antora documentation
+│   ├── antora.yml
+│   └── modules/kroviz/
+│       ├── nav.adoc
+│       ├── images/              # screenshots & graphics for the docs
+│       ├── pages/               # about, credits, DevelopmentGuide, UsersGuide,
+│       │                        #   regression-test, ProjectLayout
+│       └── partials/
+│           ├── module-nav.adoc  # nav entries (included by the incubator nav)
+│           └── design/          # architecture/design docs: .adoc + rendered .png pairs,
+│                                #   incl. uml-modules.puml (module split) and
+│                                #   vaadin_split.puml (Vaadin client vs. KVision)
+│
+├── build.gradle.kts             # pure aggregator: shared plugins (apply false) +
+│                                #   shared repositories for all sub-projects
+├── settings.gradle.kts          # root project + :kvision + :vaadin + :model + :snapshots
+├── gradle.properties            # kotlin/kvision/serialization/coroutines versions, JVM args
+├── gradlew.sh                   # Gradle wrapper, UN*X  (note: non-standard name, see below)
+├── gradlew.bat                  # Gradle wrapper, Windows
+├── gradle/wrapper/              # gradle-wrapper.jar + gradle-wrapper.properties
+├── pom.xml                      # Maven wrapper (parent: causeway-incubator); runs the
+│                                #   Gradle wrapper (:kvision tasks) during the Causeway build
+├── README.md                    # entry point for humans
+├── LICENSE
+├── TODO.adoc                    # stale backlog (see <<improvement-candidates>>)
+├── .gitignore
+│
+├── kvision/                     # :kvision sub-project (Kotlin/JS only)
+│   ├── build.gradle.kts         #   Kotlin/JS(IR) + KVision plugin, webpack config,
+│   │                            #   custom 'jar' task (artifact name: kroviz-*.jar)
+│   ├── .npmrc                   #   npm registry pin
+│   ├── webpack.config.d/        #   KVision webpack config fragments
+│   │                            #   (bootstrap, css, file, handlebars, jquery, moment, webpack)
+│   ├── karma.config.d/          #   Karma config fragments (proxy.js: dev proxy to RO server)
+│   ├── package.json.d/          #   package.json fragments (project.info)
+│   └── src/                     #   KVision UI sources
+│       ├── main/
+│       │   ├── kotlin/org/apache/causeway/client/kroviz/
+│       │   │   ├── core/            # response handling & client state
+│       │   │   │   ├── aggregator/  #   assembles/extends RO objects
+│       │   │   │   ├── event/       #   event model (response observers)
+│       │   │   │   └── model/{,meta/}
+│       │   │   ├── handler/         # 17 REST response handlers
+│       │   │   ├── to/bs/           # client-side (bootstrap) transfer objects
+│       │   │   ├── ui/              # builder/, core/, diagram/, dialog/, kv/override/,
+│       │   │   │                    #   menu/, panel/
+│       │   │   └── utils/{,js/}     # helpers; utils/js = Kotlin/JS interop helpers
+│       │   ├── resources/           # shipped with the bundle
+│       │   │   ├── bootstrap3.xsd   #   (XSDs live at the root *and* in sub-dirs)
+│       │   │   ├── component/component.xsd
+│       │   │   ├── links/links.xsd
+│       │   │   ├── css/kroviz.css
+│       │   │   ├── fonts/ChicagoFLF.ttf
+│       │   │   ├── hbs/template1.{en,pl}.hbs
+│       │   │   └── img/             # favicon.*, kroviz-logo.svg plus demo/stock images
+│       │   └── web/index.html       # webpack entry page (wired into jsMain resources)
+│       └── test/
+│           ├── kotlin/org/apache/causeway/client/kroviz/
+│           │   #   mirrors main packages: core/{aggregator,event,model}, handler,
+│           │   #   snapshots/{demo2_0_0,knife,simpleapp1_16_0}, to/bs, ui/{diagram,table}, util
+│           ├── resources/           # object-layout_collection.xml, sample.svg
+│           └── setup.js             # Karma test setup
+│
+├── model/                       # :model sub-project (KMP: commonMain, commonTest, jsMain, jvmMain)
+│   ├── build.gradle.kts
+│   └── src/*/kotlin/org/apache/causeway/client/kroviz/{model,to/mb}/
+│                                # ~25 common DTO sources, ~13 common tests;
+│                                #   jsMain/jvmMain hold one platform shim each
+│
+├── vaadin/                      # :vaadin sub-project (Kotlin/JVM, placeholder)
+│   ├── build.gradle.kts         #   kotlin("jvm"); deps on :model and :snapshots wired up
+│   └── src/{main,test}/kotlin   #   empty until the Vaadin client is implemented
+│
+├── snapshots/                   # :snapshots sub-project (KMP: commonMain only)
+│   ├── build.gradle.kts
+│   └── src/commonMain/kotlin/org/apache/causeway/client/kroviz/snapshots/
+│       ├── demo2_0_0/           # 26 recorded responses (Causeway 2.0.0 'demo' app)
+│       ├── knife/               # 1   (Knife42 sample app)
+│       └── simpleapp1_16_0/     # 38  (Causeway 1.16.0 SimpleApp, pre-2.0.0-M3)
+│
+├── translation/                 # gettext catalogs: messages-{en,de,es}.po + messages.pot
+│
+# ── local-only state (gitignored unless noted) ─────────────────────────────
+├── build/                       # Gradle output (aggregator: shared npm/yarn working
+│                                #   copy in build/js)
+├── kvision/build/  model/build/  snapshots/build/  vaadin/build/
+├── target/                      # Maven output (from the wrapper pom)
+├── .gradle/                     # Gradle project cache
+├── .kotlin/                     # Kotlin session state  ← NOT gitignored (see below)
+└── {kvision,model,snapshots}/.kotlin-js-store/   # per-JS-project yarn.lock
+----
+== Build System
+
+kroviz is built by *two* build tools that wrap each other:
+
+. The Causeway Maven reactor reaches this module via `pom.xml` (parent
+  `org.apache.causeway.incubator:causeway-incubator`) and executes the Gradle wrapper
+  (`gradlew.sh` on UN*X, `gradlew.bat` on Windows, selected by OS-activated profiles)
+  — the well-known "running Gradle inside Maven" pattern.  It targets the `:kvision`
+  sub-project only: `:kvision:clean :kvision:build :kvision:jar` (with
+  `-x :kvision:jsBrowserTest` unless browser tests are enabled), and later copies
+  `kvision/build/libs/kroviz-*.jar` into the Maven artifact.
+. Gradle does the actual Kotlin work.  Inside `:kvision`, Kotlin/JS (IR) with the
+  KVision plugin compiles `src/main` into a webpack bundle, Karma (headless Chrome)
+  runs the JS tests, and a custom `jar` task packages the bundle + `src/main/web`
+  into `kvision/build/libs/kroviz-*.jar` under `public/kroviz/` (the module is named
+  `:kvision`, but the artifact keeps its historical `kroviz` base name).  `:model`,
+  `:snapshots` and — once implemented — `:vaadin` build independently of it.
+
+The `*.config.d/` and `package.json.d/` directories (inside `kvision/`) are
+KVision-Gradle-plugin conventions: the plugin merges the JS fragments there into the
+effective `webpack.config.js` / `package.json` of the JS project.
+
+== Local-Only Artifacts
+
+`build/`, `target/`, `.gradle/`, `node_modules/`, `.kotlin-js-store/` and IDE files are
+gitignored.  `target/` and `build/` co-exist because Maven and Gradle each produce
+their own output for the *same* logical artifact (the packaged web client).  Since
+no JS target lives at the root anymore, every JS project (`:kvision`, `:model`,
+`:snapshots`) keeps its own `.kotlin-js-store/yarn.lock` (the KGP default); the
+`kotlinNpmInstall` working copy lives in `build/js/`.
+
+== Improvement Candidates
+
+Known quirks, roughly in order of effort/value:
+
+. Add `.kotlin/` to `.gitignore` — it currently shows up as untracked in `git status`.
+. The UN*X Gradle wrapper is named `gradlew.sh` instead of the standard `gradlew`.
+  Tooling that assumes `./gradlew` (IDEs, scripts) fails. Renaming would require
+  updating the `gradle.executable` property in the OS profiles of `pom.xml`.
+. The UI code `require`s web resources with *bare* paths (`require("css/kroviz.css")`,
+  `io.kvision.require("img/incode_we_share.jpg")`).  Webpack treats those as module
+  requests, and where KGP copies the processed resources inside `build/js/packages/`
+  depends on the multi-project layout — so `kvision/webpack.config.d/webpack.js`
+  explicitly adds the package's `kotlin` dir (next to the generated entry script) to
+  `resolve.modules` via `__dirname`.  Removing or "cleaning up" that line breaks the
+  bundle build with `Can't resolve 'css'` / `Can't resolve 'img/...'`.
+. Two co-existing source directory conventions: `:kvision` uses Maven-style
+  `src/main` / `src/test` (remapped to `jsMain`/`jsTest` by explicit `srcDir` calls in
+  its `build.gradle.kts`), while `:model` and `:snapshots` use the standard KMP layout
+  (`src/commonMain`, ...).  Unifying (or documenting the choice in the README)
+  reduces onboarding friction.
+. `README.md` links to `./docs/DevelopmentGuide.md`, which does not exist; the real
+  page is `adoc/modules/kroviz/pages/DevelopmentGuide.adoc`.
+. `kvision/src/main/resources/img/` mixes app assets (favicon, logo) with demo/stock
+  images (`WheatFieldWithCrows.png/jpg`, `incode_we_share.jpg`, clapperboard and vector
+  samples); `WheatFieldWithCrows` is duplicated in the adoc images. Consider removing
+  the stock images or moving them to a clearly-named `img/demo/`.
+. Package naming drift between main and test: main uses `utils`, tests use `util`;
+  test package `ui/table` has no matching main package. Aligning names makes
+  refactors and IDE navigation cleaner.
+. `bootstrap3.xsd` sits at the resources root while the other XSDs live in
+  sub-directories (`component/`, `links/`); grouping all XSDs in one place is tidier.
+. `TODO.adoc` is stale (it references Kotlin 1.5.10 / KVision 5; the project is on
+  Kotlin 2.1.0 / KVision 8.1.0) — worth archiving or refreshing.
+. `gradle.properties` still pins `javaVersion=1.8` and `coroutinesVersion=1.5.2`,
+  both outdated relative to the rest of the toolchain.
+. The `:vaadin` placeholder has empty (untracked) `src/` directories; until the first
+  Vaadin client source lands, the module's layout only exists in its
+  `build.gradle.kts`.
