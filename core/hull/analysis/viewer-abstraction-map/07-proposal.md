@@ -194,7 +194,7 @@ into "behavior-preserving" phases.
 | **0** | **Done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations deduped into `ObjectResolution` (`pojoIfCompatibleAndVisible` + `resolvePojo`; D1 resolved for G); `ObjectVisibility_IntegTest` wired as acceptance test - 6/6 green. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
 | **1** | **Done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); `MemberAccessContext.forUser()` threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - simple + rich query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's `ResourceController` (`ApplicationEntryService` + `RichCollectionWindow` are documented exceptions). | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
 | **2** | **Done (CAUSEWAY-4086):** hull `ActionInvocationPipeline` landed (`negotiate` -> `execute`; `ActionInvocationOutcome` = `Granted`/`Denied`); the four GraphQL action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`, `RichActionInvokeResult`, `SimpleAction`) delegate, denials mapped at the viewer edge via `ActionInvocationOutcomeMapper`. | GraphQL | same - green: 160 tests, 0 failures, 1 pre-existing `@Disabled` skip |
-| **3** | **Done (CAUSEWAY-4086):** WrapperFactory handler routes consent checks through hull `MemberAccessContext`/`MemberAccess` - `Where` explicit, the `:430` REVIEW removed (`23ce39f2495`); command-executor advisor policy delegates its framework checks to `MemberAccess` (`8b977675ec3`); hull `InteractionError` landed (`00ef69aac70`). Keep events/commands/proxying. **Security (deferred):** object-level visibility in `invoke` remains flagged pending sign-off - not implemented. | WrapperFactory | green: runtimeservices gate classes 17 tests (incl. 13 command-executor), `regressiontests/core-wrapperfactory` 3, `core/mmtest` 1072 - all 0 failures |
+| **3** | **Done (CAUSEWAY-4086):** WrapperFactory handler routes consent checks through hull `MemberAccessContext`/`MemberAccess` - `Where` explicit, the `:430` REVIEW removed (`23ce39f2495`); command-executor advisor policy delegates its framework checks to `MemberAccess` (`8b977675ec3`); hull `InteractionError` landed (`00ef69aac70`). Keep events/commands/proxying. **Security addition (landed after sign-off, `c618f97110a`):** object-level visibility is enforced in the WrapperFactory `invoke` path - `DomainObjectInvocationHandler.checkObjectVisibility` vetoes hidden entities fail-closed before any member handling (mixin visibility delegates to the mixee; `ObjectVisibilityEvent` wired into the dispatcher map); hidden instances now throw `HiddenException`, analogous to the RO viewer's 404. | WrapperFactory | green: runtimeservices 79 tests, `regressiontests/base` + `regressiontests/core-wrapperfactory` 9 tests (incl. 6 new `WrapperFactory_visibility_IntegTest`), `core/mmtest` 1072 - all 0 failures |
 | **4** | **Done (CAUSEWAY-4086):** RO rendering module adopts hull `MemberAccess`/`MemberAccessContext` for its consent checks - hull dep landed (`7853db2878a`), the 7 consent callsites (`DomainObjectReprRenderer`, `AbstractObjectMemberReprRenderer`, `ContentNegotiationServiceOrgApacheCausewayV2`) route through `new MemberAccess(...).visibility()` with each site's own `(initiatedBy, where)` (`34615b185c6`). RO's action-invocation flow is **not** replaced (its per-param vetoes, semantic-constraint checks, validate-only mode, 422 mapping and `InteractionFailureHandler` are richer; the hull pipeline stays the template). **Security addition (landed after sign-off, `78467ad0e37`):** object-level visibility is enforced in the RO viewer's resolution path - `ResourceAbstract.getObjectAdapterElseThrowNotFound` filters via `ObjectResolution.isObjectVisible(..., USER)` (hull dep + `requires` added to the viewer module); hidden instances now return 404 NOT_FOUND, same as a stale bookmark (no disclosure); the `ObjectVisibility_IntegTest` hidden case flipped from the 200/empty-members pin to 404. | RO | green: `viewers/restfulobjects/test` 11 tests, 4 scenario classes (incl. `ObjectVisibility_IntegTest`) - 0 failures |
 | **5** | **First add e2e/observation tests to Wicket** (it has none), then adopt `MemberAccessContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`. | Wicket | `viewers/wicket/ui-test` + newly added tests |
 | **6** | Retire legacy `Managed*`/`*Interaction`/`ParameterNegotiationModel` usage as the hull covers it; audit every remaining `MemberHandle.Unsafe` call site and document why it is safe. | all | `core/mmtest` + all client gates |
@@ -257,7 +257,7 @@ divergence is the unreachable double-fault case (hidden/readonly *and* malformed
 old and new both reject without any state change.  Gate green: `viewers/graphql/test` (134 tests)
 + `test2` (26 tests, 1 pre-existing `@Disabled` skip) - 160 tests, 0 failures.
 
-Phase 3 is **done** (CAUSEWAY-4086), minus the deferred security addition: hull `InteractionError`
+Phase 3 is **done** (CAUSEWAY-4086): hull `InteractionError`
 landed (`00ef69aac70`); the WrapperFactory handler routes every consent check through hull
 `MemberAccess`/`MemberAccessContext` (`23ce39f2495`) - the hard-coded `Where.ANYWHERE` field and
 its REVIEW note are gone, `Where` is explicit in the access context, and the command-executor
@@ -269,10 +269,17 @@ dispatch and `toException` mapping unchanged.  Two documented edges stay as-is:
 hooks yet), and the wrapper keeps `toException(InteractionEvent)` as its exception edge (the
 applib `Hidden`/`Disabled`/`Invalid` exceptions each take an `InteractionEvent`, so
 `InteractionError` is not mapped there yet - it lands complete in hull for future clients).
-**Security addition deferred:** object-level visibility in `invoke` was flagged for sign-off; the
-approval request failed closed (no answerer available), so it is not implemented and remains
-flagged.  Gate green: runtimeservices gate classes 17 tests (incl. 13 command-executor),
-`regressiontests/core-wrapperfactory` 3 tests, `core/mmtest` 1072 tests - all 0 failures.
+**Security addition landed** (after sign-off, `c618f97110a`): object-level visibility is enforced
+in the WrapperFactory `invoke` path - `DomainObjectInvocationHandler` now runs
+`checkObjectVisibility` before any member handling, so any interaction on a hidden entity
+(including `title()`, `save()` and `origin()`) is rejected fail-closed with `HiddenException`; a
+mixin is not a security boundary (the mixee's visibility is checked instead), the visible path is
+unchanged, and `ObjectVisibilityEvent` - previously never dispatched - is wired into the
+dispatcher map with a default `InteractionListener.objectVisible()`.
+`WrapperFactory_visibility_IntegTest` pins all of this (6 tests: hidden entity rejected, visible
+allowed, transient assertive, skipRules exempt, visible/hidden mixin).  Gate green:
+runtimeservices 79 tests, `regressiontests/base` + `regressiontests/core-wrapperfactory` 9 tests
+(incl. the 6 new visibility tests), `core/mmtest` 1072 tests - all 0 failures.
 
 Phase 4 is **done** (CAUSEWAY-4086): the RO rendering
 module now depends on `core/hull` (`7853db2878a`), and the 7 consent callsites route through
