@@ -19,7 +19,7 @@ Update this index as work progresses.
 | 2a | [Restore viewer build health](../../changes/archive/2026-12-21-restore-webcomponents-build-health/proposal.md) | Causeway | Archived |
 | 2b | [Extract viewer-webcomponents with history](../../changes/archive/2026-12-21-extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Archived |
 | 3 | [Separate dependency updates and CI](../../changes/archive/2026-12-22-separate-dependency-update-streams/proposal.md) | All six repositories | Archived |
-| 4 | [Integrate HelloWorld and SimpleApp](../../changes/integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Active |
+| 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Petclinic, viewer-webcomponents and Causeway | Planned |
 | 6 | [Integrate ReferenceApp](integrate-referenceapp/proposal.md) | ReferenceApp and Causeway | Planned |
 | 7 | [Extend SimpleApp and retire sample-html](extend-simpleapp-viewers/proposal.md) | SimpleApp, viewer-webcomponents and Causeway | Planned |

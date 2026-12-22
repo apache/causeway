@@ -1,6 +1,6 @@
 # Integrate HelloWorld and SimpleApp
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Roadmap step 4](../../planned-changes/coordinated-release/README.md)
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Roadmap step 4](../README.md)
 
 ## Why
 
@@ -26,6 +26,6 @@ Causeway needs reproducible application sources for release testing while those 
 
 ## Impact
 
-The [HelloWorld proposal](https://github.com/apache/causeway-app-helloworld/blob/CAUSEWAY-4087-integrate-standalone-starter-apps/openspec/changes/integrate-standalone-starter-apps/proposal.md) and [SimpleApp proposal](https://github.com/apache/causeway-app-simpleapp/blob/CAUSEWAY-4087-integrate-standalone-starter-apps/openspec/changes/integrate-standalone-starter-apps/proposal.md) own their branches, POMs, launch behaviour, CI and dependency updates.
+The [HelloWorld proposal](https://github.com/apache/causeway-app-helloworld/blob/CAUSEWAY-4087-integrate-standalone-starter-apps/openspec/planned-changes/coordinated-release/integrate-standalone-starter-apps/proposal.md) and [SimpleApp proposal](https://github.com/apache/causeway-app-simpleapp/blob/CAUSEWAY-4087-integrate-standalone-starter-apps/openspec/planned-changes/coordinated-release/integrate-standalone-starter-apps/proposal.md) own their branches, POMs, launch behaviour, CI and dependency updates.
 Causeway owns .gitmodules, gitlinks, cross-repository checks and contributor and release guidance.
 Shared orchestration and source packaging remain in steps 8 and 9.

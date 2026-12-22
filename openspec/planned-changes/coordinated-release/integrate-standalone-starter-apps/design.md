@@ -1,8 +1,8 @@
 ## Context
 
-[Optional builds](../../specs/optional-submodule-builds/spec.md) exclude applications from the reactor.
-[Step 3](../archive/2026-12-22-separate-dependency-update-streams/design.md) assigns each repository its own verification and update queue.
-The viewer is already pinned, while the guide and one [viewer contract](../../specs/webcomponents-repository-integration/spec.md) describe all applications as future work.
+[Optional builds](../../../specs/optional-submodule-builds/spec.md) exclude applications from the reactor.
+[Step 3](../../../changes/archive/2026-12-22-separate-dependency-update-streams/design.md) assigns each repository its own verification and update queue.
+The viewer is already pinned, while the guide and one [viewer contract](../../../specs/webcomponents-repository-integration/spec.md) describe all applications as future work.
 
 ## Goals / Non-Goals
 
