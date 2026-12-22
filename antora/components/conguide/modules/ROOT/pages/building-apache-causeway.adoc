@@ -381,15 +381,24 @@ A failed check leaves the recorded baseline available for other viewer PRs.
 Neither viewer dependencies nor baseline changes advance the Causeway pin.
 Group compatible viewer updates by selecting a reviewed descendant as described above.
 Include the child PRs, both SHAs and the following check results in the parent review.
-Use a fresh checkout and the same empty Maven repository throughout.
+In a fresh Causeway clone, set `reviewed_sha` to the full published viewer commit SHA.
+Run these checks from the Causeway root with a fresh Maven repository.
 
 [source,bash]
 ----
-repo=$(mktemp -d)
-git rev-parse HEAD
-git -C viewers/webcomponents rev-parse HEAD
-mvn -Dmaven.repo.local="$repo" -f supplemental-model/pom.xml install
-mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents clean verify
+(
+    set -e
+    component=viewers/webcomponents
+    git submodule update --init -- "$component"
+    git -C "$component" fetch origin
+    git -C "$component" switch --detach "${reviewed_sha:?Set reviewed_sha to the full viewer SHA}"
+    test "$(git -C "$component" rev-parse HEAD)" = "$reviewed_sha"
+    git rev-parse HEAD
+    git -C "$component" rev-parse HEAD
+    repo=$(mktemp -d)
+    mvn -Dmaven.repo.local="$repo" -f supplemental-model/pom.xml install
+    mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents clean verify
+)
 ----
 
 If a merged pin fails, propose the previous known-good SHA using the same procedure and repeat the build.
