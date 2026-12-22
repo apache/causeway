@@ -1,0 +1,21 @@
+{
+  rich {
+    university_dept_Departments {
+      findDepartmentByName {
+        invoke(name: "Classics") {
+          results {
+            hiddenHead {
+              hidden
+              choices {
+                name { get }
+              }
+              autoComplete(search: "Dr.") {
+                name { get }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
