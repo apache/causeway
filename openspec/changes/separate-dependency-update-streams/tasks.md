@@ -12,5 +12,5 @@
 
 ## 3. Demonstrate routing
 
-- [ ] 3.1 Compare a real viewer-only bot PR with core Maven and Actions job evidence, recording repository, branch, paths and outcome.
+- [x] 3.1 Compare a real viewer-only bot PR with core Maven and Actions job evidence, recording repository, branch, paths and outcome.
 - [ ] 3.2 Verify that both dependency merges and automatic viewer baseline updates leave the core pin unchanged and rehearse integrated verification of a selected candidate in a disposable checkout.

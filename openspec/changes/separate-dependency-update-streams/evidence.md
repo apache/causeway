@@ -25,3 +25,21 @@ The disposable combined checkout used Causeway e5e0ffe9cb7 and staged viewer 022
 All 176 projects passed `mvn -B -ntp -T4 -Pviewer-webcomponents clean verify` with JDK 21 and the Maven cache bootstrapped from core 758ef25c3ac.
 The actual Causeway worktree still records c081e90.
 Verification after hosted dependency and baseline merges remains outstanding.
+
+## Hosted comparison on 2026-12-22
+
+[Viewer Dependabot PR #5](https://github.com/apache/causeway-viewer-webcomponents/pull/5) targeted apache/causeway-viewer-webcomponents main.
+It proposed actions/setup-node v6 to v7 in .github/workflows/compatibility.yml and .github/workflows/verify.yml.
+[PR verification passed](https://github.com/apache/causeway-viewer-webcomponents/actions/runs/51014983097).
+The change was confined to viewer workflows.
+
+In apache/causeway the successful root Maven job on 21 December looked up spring-boot-starter-parent and the Actions job on 18 December looked up actions/setup-java.
+The linked core PRs above targeted main and edited bom/pom.xml and the three core workflow files respectively.
+GitHub reported six dynamic runs since extraction at the time of this check, none for Maven or Actions.
+Repeat the discovery check after both weekly jobs run on the extracted layout.
+
+The [viewer compatibility build](https://github.com/apache/causeway-viewer-webcomponents/actions/runs/51014381519) opened [baseline PR #17](https://github.com/apache/causeway-viewer-webcomponents/pull/17).
+Its [PR run](https://github.com/apache/causeway-viewer-webcomponents/actions/runs/51022316293) required approval.
+Only the viewer implementation PR had merged when checked.
+Causeway main still pinned c081e90.
+Repeat the gitlink comparison after a dependency PR and a baseline PR merge.

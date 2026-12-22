@@ -14,7 +14,7 @@ Discard test checkouts and caches afterwards.
 **Then** core Maven and Actions jobs still discover the root build and workflows, while the viewer PR edits its own manifest and lockfile.
 A version inherited from the Causeway BOM remains in core.
 Distinguish retries of legacy updates from new discoveries.
-Post-rollout hosted evidence remains *unverified*.
+Post-extraction core discovery remains *unverified*.
 
 Result:
 
@@ -27,6 +27,8 @@ Result:
 **When** recording `git rev-parse HEAD:viewers/webcomponents` before and after a viewer dependency or baseline merge, then staging the reviewed candidate in a disposable clone following the contributor guide.
 
 **Then** a child merge leaves the recorded pin unchanged.
+In a fresh checkout, the guide must initialise the viewer and confirm the exact reviewed SHA before Maven runs.
+Repeat with an invalid SHA and confirm the command stops before Maven.
 Only the deliberate update appears in `git diff --cached --submodule=log`.
 Install supplemental-model and run `mvn -Pviewer-webcomponents clean verify` with the same Maven cache.
 Confirm the combined build and record both SHAs.
