@@ -39,10 +39,13 @@ import org.apache.causeway.applib.client.RepresentationTypeSimplifiedV2;
 import org.apache.causeway.applib.client.SuppressionType;
 import org.apache.causeway.commons.internal.base._Casts;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedProperty;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
@@ -327,7 +330,8 @@ extends ContentNegotiationServiceAbstract {
             rootRepresentation.mapPutJsonRepresentation(collection.getId(), collectionRepresentation);
 
             var interactionInitiatedBy = resourceContext.interactionInitiatedBy();
-            var visibilityConsent = collection.isVisible(owner, interactionInitiatedBy, where);
+            var visibilityConsent = new MemberAccess(owner, collection, new MemberAccessContext(interactionInitiatedBy, where, MemberInteraction.AccessIntent.ACCESS))
+                    .visibility();
             if (!visibilityConsent.isAllowed()) {
                 return;
             }
@@ -351,7 +355,8 @@ extends ContentNegotiationServiceAbstract {
                 .streamProperties(MixedIn.INCLUDED);
 
         properties.forEach(property->{
-            final Consent visibility = property.isVisible(objectAdapter, interactionInitiatedBy, where);
+            final Consent visibility = new MemberAccess(objectAdapter, property, new MemberAccessContext(interactionInitiatedBy, where, MemberInteraction.AccessIntent.ACCESS))
+                    .visibility();
             if (!visibility.isAllowed()) {
                 return;
             }
