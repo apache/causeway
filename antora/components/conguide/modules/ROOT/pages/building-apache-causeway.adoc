@@ -267,10 +267,11 @@ mvn clean install -Dmodule-xxx -Dskip.essential
 
 A normal root build excludes the viewer even when its sources are present.
 Use a clean checkout and explicitly select the profile in CI.
-From the repository root, check reactor selection with:
+Initialise the pinned checkout before selecting the viewer.
 
 [source,bash]
 ----
+git submodule update --init -- viewers/webcomponents
 mvn -Pviewer-webcomponents -pl .,viewers/webcomponents validate
 ----
 
@@ -285,7 +286,7 @@ mvn -pl .,viewers/webcomponents validate
 ----
 
 The `-pl` argument limits these checks to the root and viewer aggregators.
-For a full build, omit `-pl` and use `mvn -Pviewer-webcomponents clean install`.
+For a full build, first install the supplemental model with `mvn -f supplemental-model/pom.xml install`, then run `mvn -Pviewer-webcomponents clean install`.
 The viewer is experimental.
 See `viewers/webcomponents/README.adoc` for the supplemental model bootstrap, frontend prerequisites and browser checks.
 Both activation methods select the same profile, so combining them includes the viewer once.
@@ -301,19 +302,16 @@ mvn validate
 ----
 
 If Maven reports a missing child module at `viewers/webcomponents`, check for `viewers/webcomponents/pom.xml`.
-In the current tree, restore missing tracked sources from the same Causeway revision after checking for local edits.
-In a sparse checkout, include that path.
-After migration, initialise the pinned checkout as described below.
+Check for local changes in the child, then run `git submodule update --init -- viewers/webcomponents` from the parent root.
 To work on core only, remove the marker and omit the profile.
 
 Run `python3 scripts/ci/check-optional-modules.py` to check root reactor selection using temporary stand-in projects.
 The check uses Maven and leaves your checkout and marker unchanged.
 
-=== Planned Git submodules
+=== Git submodules
 
-The viewer is currently tracked in this repository.
-The four applications are separate repositories.
-The following paths are planned direct submodules of Causeway.
+The webcomponents viewer is a direct submodule of Causeway.
+The four application paths are planned and the applications still live in separate repositories.
 Use submodule commands only after the corresponding path is registered in `.gitmodules` and committed as a Git link.
 
 [cols="1m,2",options="header"]
@@ -326,7 +324,7 @@ Use submodule commands only after the corresponding path is registered in `.gitm
 | apps/referenceapp | https://github.com/apache/causeway-app-referenceapp.git
 |===
 
-For example, after viewer migration, initialise only that component from a clean parent checkout.
+Initialise only the viewer from a clean parent checkout.
 Compare the revision recorded in the parent with the checked-out child revision.
 The two hashes should match.
 

@@ -262,9 +262,11 @@ content:
       branches: HEAD
 
     # viewers
-    - url: .
-      start_path: viewers/webcomponents/adoc
+    # BEGIN optional webcomponents
+    - url: ./viewers/webcomponents
+      start_path: adoc
       branches: HEAD
+    # END optional webcomponents
     - url: .
       start_path: viewers/graphql/adoc
       branches: HEAD
@@ -290,6 +292,7 @@ asciidoc:
     - ./antora/lib/lorem
     - ./antora/lib/jira-issue
   attributes:
+    with-webcomponents: true
     experimental: ""
     idprefix: ""
     idseparator: "-"
