@@ -195,7 +195,7 @@ into "behavior-preserving" phases.
 | **1** | **Done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); `MemberAccessContext.forUser()` threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - simple + rich query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's `ResourceController` (`ApplicationEntryService` + `RichCollectionWindow` are documented exceptions). | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
 | **2** | **Done (CAUSEWAY-4086):** hull `ActionInvocationPipeline` landed (`negotiate` -> `execute`; `ActionInvocationOutcome` = `Granted`/`Denied`); the four GraphQL action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`, `RichActionInvokeResult`, `SimpleAction`) delegate, denials mapped at the viewer edge via `ActionInvocationOutcomeMapper`. | GraphQL | same - green: 160 tests, 0 failures, 1 pre-existing `@Disabled` skip |
 | **3** | **Done (CAUSEWAY-4086):** WrapperFactory handler routes consent checks through hull `MemberAccessContext`/`MemberAccess` - `Where` explicit, the `:430` REVIEW removed (`23ce39f2495`); command-executor advisor policy delegates its framework checks to `MemberAccess` (`8b977675ec3`); hull `InteractionError` landed (`00ef69aac70`). Keep events/commands/proxying. **Security (deferred):** object-level visibility in `invoke` remains flagged pending sign-off - not implemented. | WrapperFactory | green: runtimeservices gate classes 17 tests (incl. 13 command-executor), `regressiontests/core-wrapperfactory` 3, `core/mmtest` 1072 - all 0 failures |
-| **4** | RO adopts `MemberAccessContext` (`ResourceContext` wraps it), `ObjectResolution` (+ visibility check, sign-off), `ActionInvocation` (its pipeline is the template). Add an invisible-object scenario test (none exists today). | RO | `viewers/restfulobjects/test` scenarios + new scenario |
+| **4** | **Done (CAUSEWAY-4086), minus the deferred security addition:** RO rendering module adopts hull `MemberAccess`/`MemberAccessContext` for its consent checks - hull dep landed (`7853db2878a`), the 7 consent callsites (`DomainObjectReprRenderer`, `AbstractObjectMemberReprRenderer`, `ContentNegotiationServiceOrgApacheCausewayV2`) route through `new MemberAccess(...).visibility()` with each site's own `(initiatedBy, where)` (`34615b185c6`). RO's action-invocation flow is **not** replaced (its per-param vetoes, semantic-constraint checks, validate-only mode, 422 mapping and `InteractionFailureHandler` are richer; the hull pipeline stays the template). New invisible-object scenario test pins current behavior (`cb52356a8ef`). **Security (deferred):** object-level visibility check in the RO read path remains flagged pending sign-off - not implemented. | RO | green: `viewers/restfulobjects/test` 11 tests, 4 scenario classes (incl. new `ObjectVisibility_IntegTest`) - 0 failures |
 | **5** | **First add e2e/observation tests to Wicket** (it has none), then adopt `MemberAccessContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`. | Wicket | `viewers/wicket/ui-test` + newly added tests |
 | **6** | Retire legacy `Managed*`/`*Interaction`/`ParameterNegotiationModel` usage as the hull covers it; audit every remaining `MemberHandle.Unsafe` call site and document why it is safe. | all | `core/mmtest` + all client gates |
 
@@ -209,7 +209,7 @@ GraphQL) are flagged separately and require explicit approval because they chang
 |------|--------|-------|------|
 | Metamodel regression | `core/mmtest` | ~209 | main gate for any `core/metamodel` change |
 | GraphQL | `viewers/graphql/test`, `test2` | 36 + 5 (~28 e2e) | strongest client gate; seed |
-| RO | `viewers/restfulobjects/test` | 4 scenario e2e + units | medium |
+| RO | `viewers/restfulobjects/test` | 4 scenario e2e (11 tests, incl. `ObjectVisibility_IntegTest`) | medium |
 | Wicket | `viewers/wicket/ui-test` | 24 (unit/component, no e2e) | weakest - add tests first |
 | WrapperFactory | `core/runtimeservices/src/test`, `regressiontests/core-wrapperfactory` | units + async e2e | good |
 
@@ -274,5 +274,30 @@ approval request failed closed (no answerer available), so it is not implemented
 flagged.  Gate green: runtimeservices gate classes 17 tests (incl. 13 command-executor),
 `regressiontests/core-wrapperfactory` 3 tests, `core/mmtest` 1072 tests - all 0 failures.
 
-Next: pursue `ObjectFacade` (section 2) - the facade-first shape that turns
-resolution + visibility + member access + action invocation into one client-agnostic entry point.
+Phase 4 is **done** (CAUSEWAY-4086), minus the deferred security addition: the RO rendering
+module now depends on `core/hull` (`7853db2878a`), and the 7 consent callsites route through
+hull `MemberAccess`/`MemberAccessContext` (`34615b185c6`) - `DomainObjectReprRenderer`
+(properties, collections, actions), `AbstractObjectMemberReprRenderer` and
+`ContentNegotiationServiceOrgApacheCausewayV2` each build their context from their own
+`getInteractionInitiatedBy()` and `resourceContext.where()` with `AccessIntent.ACCESS`, and
+keep the `Consent.isAllowed()` predicate and `final Consent` locals, so the filtering
+semantics are unchanged. **Action-flow decision:** RO's action invocation is **not** replaced
+by the hull `ActionInvocationPipeline` - RO's flow is richer (per-parameter vetoes,
+semantic-constraint checks, validate-only mode, 422 error mapping,
+`InteractionFailureHandler`), so the hull pipeline remains the template for future clients and
+phase 4 adopts the hull for consent checks only. **New test:** `ObjectVisibility_IntegTest`
+(+ `Archive` fixture declaring `hidden()`, and `ArchiveRepository`) pins the current
+invisible-object behavior: a hidden instance still serves 200 OK with the object shell (links,
+`extensions.oid`, `domainType`, `instanceId`) but an empty `members` map and fallback title
+(`cb52356a8ef`) - the per-member visibility filter vetoes every member on a hidden instance.
+When enforcement lands, this test flips to expect 404 NOT_FOUND. **Security addition
+deferred:** the RO read path (`ResourceAbstract.getObjectAdapterElseThrowNotFound`: bookmark ->
+load -> empty-filter -> NOT_FOUND, with no `hidden()` check) keeps serving hidden instances;
+object-level visibility remains flagged pending sign-off - not implemented (GraphQL already
+enforces). Gate green: `viewers/restfulobjects/test` 11 tests (Department 4, Staff 4,
+ObjectVisibility 2, HomePage 1) - 0 failures.
+
+Next: Phase 5 (Wicket) - add the e2e/observation tests first, then adopt `MemberAccessContext`,
+`ObjectResolution`, `MemberAccess`, `ActionInvocation`. The long-term destination remains
+`ObjectFacade` (section 2) - the facade-first shape that turns resolution + visibility + member
+access + action invocation into one client-agnostic entry point.
