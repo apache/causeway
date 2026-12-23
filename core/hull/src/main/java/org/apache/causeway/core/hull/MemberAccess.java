@@ -18,6 +18,8 @@
  */
 package org.apache.causeway.core.hull;
 
+import java.util.Optional;
+
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.interactions.managed.InteractionVeto;
@@ -184,6 +186,49 @@ public record MemberAccess(
             return propertyHandle(prop).getChoices(onVeto -> {});
         }
         throw new IllegalArgumentException("choices() is supported for property members only, but the member is: " + member);
+    }
+
+    /**
+     * The default value for this property (eg. to pre-fill a new instance).
+     *
+     * <p>
+     *     Delegates to the metamodel handle, which evaluates the visibility of
+     *     the member in this context.  A consent veto, or a property with no
+     *     default, maps to {@link Optional#empty()} - this does not throw.
+     * </p>
+     *
+     * @return the default value, or empty if the member is hidden or has no default
+     * @throws IllegalArgumentException if the member is not a property (an API misuse, distinct from a consent veto)
+     */
+    public Optional<ManagedObject> defaultValue() {
+        if(member instanceof OneToOneAssociation prop) {
+            return propertyHandle(prop).getDefault(onVeto -> {});
+        }
+        throw new IllegalArgumentException("defaultValue() is supported for property members only, but the member is: " + member);
+    }
+
+    /**
+     * Autocomplete suggestions for this property, for the given search argument.
+     *
+     * <p>
+     *     Delegates to the metamodel handle, which evaluates the visibility of
+     *     the member in this context.  A consent veto - or a property that does
+     *     not support autocomplete - maps to an empty {@link Can}; this does not
+     *     throw.
+     * </p>
+     *
+     * @param searchArg the search argument (may be null)
+     * @return the suggestions, or empty if the member is hidden or has none
+     * @throws IllegalArgumentException if the member is not a property (an API misuse, distinct from a consent veto)
+     */
+    public Can<ManagedObject> autoComplete(final String searchArg) {
+        if(member instanceof OneToOneAssociation prop) {
+            if(!prop.hasAutoComplete()) {
+                return Can.empty();
+            }
+            return propertyHandle(prop).getAutoComplete(searchArg, onVeto -> {});
+        }
+        throw new IllegalArgumentException("autoComplete() is supported for property members only, but the member is: " + member);
     }
 
     // -- HANDLE CONSTRUCTION

@@ -161,6 +161,35 @@ class HullMemberAccess_IntegTest extends Abstract_IntegTest {
     }
 
     @Test
+    void default_value_and_auto_complete_are_checked() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            // a hidden member: the veto maps to an empty result, not a throw
+            var secret = mo.objSpec().getProperty("secretNote").orElseThrow();
+            var secretAccess = new MemberAccess(mo, secret, MemberAccessContext.forUser());
+            assertTrue(secretAccess.defaultValue().isEmpty(), "a hidden member discloses no default");
+            assertTrue(secretAccess.autoComplete("a").isEmpty(), "a hidden member discloses no autocomplete");
+            // a visible member without autocomplete: empty too
+            var label = mo.objSpec().getProperty("label").orElseThrow();
+            var labelAccess = new MemberAccess(mo, label, MemberAccessContext.forUser());
+            assertTrue(labelAccess.autoComplete("a").isEmpty(), "a member without autocomplete yields an empty Can");
+        });
+    }
+
+    @Test
+    void default_value_and_auto_complete_on_unsupported_member_throw() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var action = mo.objSpec().getAction("seal").orElseThrow();
+            var memberAccess = new MemberAccess(mo, action, MemberAccessContext.forUser());
+            assertThrows(IllegalArgumentException.class, memberAccess::defaultValue);
+            assertThrows(IllegalArgumentException.class, () -> memberAccess.autoComplete(""));
+        });
+    }
+
+    @Test
     void operations_on_unsupported_member_throw_illegal_argument() {
         run(() -> {
             var archive = archiveRepository.create("Public Archive", "Visible content", false);
