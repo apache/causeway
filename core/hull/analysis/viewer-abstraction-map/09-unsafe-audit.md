@@ -99,15 +99,29 @@ value itself.
 | `viewers/commons/model/.../attrib/UiParameter.java:89,94,99` | `getDefault`, `getChoices`, `getAutoComplete` |
 | `viewers/commons/model/.../attrib/HasUiParameter.java:83,88,93` | `getDefault`, `getChoices`, `getAutoComplete` |
 
-### Wicket collection summary
+### Wicket collection summary - fixed (CAUSEWAY-4086, `19800f11531`)
 
 | Callsite | Access | Note |
 |----------|--------|------|
-| `viewers/wicket/ui/.../collection/present/summary/CollectionContentsAsSummary.java:139` | `get` (`USER`) | Reads a numeric member to total a `BigDecimal` summary column; relies on the upstream collection being visible - the numeric member's own visibility is not re-checked here |
+| `viewers/wicket/ui/.../collection/present/summary/CollectionContentsAsSummary.java` | `MemberHandle.Unsafe.get` (`USER`) - replaced by hull `MemberAccess.read()` | Was: read a numeric member to total a `BigDecimal` summary column, relying on the upstream collection being visible, without re-checking the numeric member's own visibility.  Now: each element member is read through the hull with a `(USER, Where.ALL_TABLES, ACCESS)` context - the same `Where` the data table uses for cell visibility (`DataRow.isVisible`) - so a hidden member reads as `InteractionOutcome.Denied` and is skipped rather than aggregated. |
 
-The Wicket summary site is the one C2 callsite worth watching: it reads a member value whose own
-visibility is not re-checked at the callsite.  It is safe because summaries are a view feature offered
-only over already-visible collections, but it is the pattern the hull's checked operations would fuse.
+The original reasoning - safe because summaries are a view feature offered only over already-visible
+collections - covers the collection's visibility, but not the numeric member's own visibility: a member
+the user may not see was folded into the sum/avg/min/max (CWE-200 family).  The user flagged this during
+phase 6; the fix landed as an explicitly-approved security change, pinned by
+`CollectionContentsAsSummary_IntegTest` (3 tests: the summary view is offered for an element type with a
+BigDecimal member; a visible member aggregates; a member hidden in the table context discloses nothing).
+
+**Residual, recorded for follow-up:**
+
+1. A member hidden on *every* element still renders an all-zero summary row: the property label is
+   disclosed, no values are.  Fusing that away (skipping the row when every read is `Denied`) is a small
+   follow-up.
+2. **Element-level (deferred):** the summary aggregates over the data table's rows, and the data table's
+   hidden-*object* row filter (`ignoreHidden(...)` over an `ObjectVisibilityContext` at `Where.ALL_TABLES`)
+   is commented out in `DataTableInternal` (lines 328-341) and called nowhere - hidden collection *objects*
+   may therefore appear among the aggregated rows.  The member-level fix does not catch this: it checks
+   the member's visibility, not the target object's.  A metamodel-wide concern; deferred as its own item.
 
 ## C3 - Pass-through (safe by contract)
 
@@ -176,14 +190,21 @@ visibility check (C1), preceded by a member-level consent gate (C2), or is part 
 whose owning negotiation model / interaction performs the check (C5).  The `PASS_THROUGH`/`FRAMEWORK`
 sites (C3, C4) are always authorized by contract and disclose nothing a consent check would govern.
 
+**Post-audit correction (CAUSEWAY-4086):** the C2 classification of the Wicket summary site rested on
+the upstream collection gate; subsequent review established that the numeric member's own visibility
+was not covered, and a hidden member's values did leak into the aggregates.  Fixed via hull
+`MemberAccess.read()` (`19800f11531`); see the C2 section above.
+
 **Residual risks / follow-ups:**
 
 1. **The S4 fragile pattern (C2).**  The viewer-commons `getDefault/getChoices/getAutoComplete` sites
-   and the Wicket summary site separate the consent check from the access.  They are safe today because
-   the gate is upstream, but the eventual fix is the hull `MemberAccess` checked operations - `read()`/`write()`/`choices()` plus
-   `defaultValue()`/`autoComplete()` (the latter two covering the `getDefault`/`getAutoComplete` access
-   these sites use; `autoComplete()` is defensive against the metamodel null-facet NPE) - landed in phase 6
-   (CAUSEWAY-4086), pinned by `HullMemberAccess_IntegTest`; migrating these C2 sites onto them is the next step.
+   and the Wicket summary site separate the consent check from the access.  The Wicket summary site has
+   been migrated - it now reads through the hull `MemberAccess.read()`, and the hidden-member leak into
+   its aggregates is closed (`19800f11531`; see the C2 section above) - and the hull `MemberAccess`
+   checked operations (`read()`/`write()`/`choices()` plus `defaultValue()`/`autoComplete()`, the latter
+   two covering the `getDefault`/`getAutoComplete` access these sites use; `autoComplete()` is defensive
+   against the metamodel null-facet NPE) landed in phase 6 (CAUSEWAY-4086), pinned by
+   `HullMemberAccess_IntegTest`; migrating the remaining C2 sites onto them is the next step.
 2. **The Excel `_CellMarshaller` `null` initiator (C6).**  Passing `null` as `initiatedBy` to
    `Unsafe.get` is unusual; it is part of the export path and relies on upstream gating, but it merits
    a dedicated look (it is an extension concern, outside the four hull clients).
@@ -192,5 +213,6 @@ sites (C3, C4) are always authorized by contract and disclose nothing a consent 
 
 **Relationship to the hull.**  The audit confirms the hull's direction: the C1 fused pattern is what
 `MemberAccess` generalises, and the hull's checked `read()`/`write()`/`choices()` operations landed in
-phase 6 (CAUSEWAY-4086).  The C2/C5 sites are what these operations and the legacy-stack retirement
-will absorb next - in that order.
+phase 6 (CAUSEWAY-4086).  The Wicket summary site was the first C2 site absorbed (`19800f11531`); the
+remaining C2/C5 sites are what these operations and the legacy-stack retirement will absorb next - in
+that order.
