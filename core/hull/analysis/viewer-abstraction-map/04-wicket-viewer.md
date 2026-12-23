@@ -5,7 +5,10 @@
 `model` depends on `viewer-commons-applib` + `viewer-commons-model`; `ui` on `viewer-commons-services/model` + prism.
 
 **Test gate.** `viewers/wicket/ui-test`: 24 test files, mostly unit/component-level (scalar converters,
-observation, choice providers, hints, errors, page priming). **No e2e tests.** Weakest gate of all clients -
+observation, choice providers, hints, errors, page priming). No e2e tests here - but see the new
+`viewers/wicket/e2e-test` module (phase 5a, CAUSEWAY-4086): the Wicket viewer's first in-process e2e suite
+(6 tests: `ObjectResolution_IntegTest`, `MemberInteraction_IntegTest`), driving real `DomainObjectPage`s via
+`WicketTester` over a booted Spring context (H2 + JPA + the wicket viewer module). Weakest gate of all clients -
 this is why Wicket is last in the migration order and needs tests added before refactoring.
 
 ## 1. Object model: `UiObjectWkt`
@@ -22,6 +25,13 @@ this is why Wicket is last in the migration order and needs tests added before r
 
 `viewers/commons` `UiObject.isVisible()` (`object/UiObject.java:30-32`) provides
 `MmVisibilityUtils.isVisible(getManagedObject(), USER)` - the object-level visibility primitive Wicket can adopt.
+
+*Phase 5a refinement (verified empirically, `ObjectResolution_IntegTest`):* the object-level check does fire
+in the Wicket viewer, but at page priming rather than at resolution: `DomainObjectPage.primeForRendering`
+throws an `ObjectMember.AuthorizationException` (opaque message) when `UiObjectWkt.isVisible()` is vetoed, and
+`DomainObjectPage.onNewRequestCycle` additionally refreshes the entity (CAUSEWAY-3944), which requires the
+request to run within a transaction - as the production webapp arranges, and as the e2e harness now does too.
+The resolution gap itself (S1) remains: the object is loaded before the page refuses it.
 
 ## 2. Property models
 
@@ -93,10 +103,11 @@ Only two sites (verified by grep): `UiObjectWkt.java:253` (PASS_THROUGH, bookmar
 | Hull concern | Source here | Notes |
 |----------------|-------------|-------|
 | `InteractionContext` | per-model `where` + implicit USER | needs a per-request context; Wicket has none today |
-| `ObjectResolution` | `BookmarkedObjectWkt`/`BookmarkedObjectHolder` | add visibility check (security fix) |
+| `ObjectResolution` | `BookmarkedObjectWkt`/`BookmarkedObjectHolder`; `DomainObjectPage.primeForRendering` | behavior-preserving: route the existing page-priming `isVisible()` check through hull `ObjectResolution.isObjectVisible`; the resolution-level check (security fix) is separate, see S1 |
 | `MemberAccess` | `PropertyInteractionWkt`/`UiPropertyWkt` + `ActionModel` consent | replace legacy stack gradually |
 | `ActionInvocation` | `ActionModel.executeActionAndReturnResult` | via `ActionInteractionWkt` |
 | `InteractionErrors` | `errors/` + veto->UI mapping | adapter maps vetoes to Wicket feedback |
 
-Gates: `viewers/wicket/ui-test` (unit/component) - **add e2e/observation tests before refactoring**;
+Gates: `viewers/wicket/ui-test` (unit/component) + `viewers/wicket/e2e-test` (phase 5a, landed: the
+e2e/observation tests that were the refactoring precondition);
 the lack of e2e is the main risk for this client.

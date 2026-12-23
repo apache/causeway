@@ -85,6 +85,13 @@ indistinguishable from a nonexisting one. The hull's `ObjectResolution` (landed 
 centralizes this check, and GraphQL already delegates to it; RO/W/WF adoption is a security fix, not a refactor -
 adopt per client with sign-off.
 
+*Wicket refinement (phase 5a, verified empirically):* Wicket's resolution path (`BookmarkedObjectWkt`) indeed
+lacks the check, but its page lifecycle compensates partially: `DomainObjectPage.primeForRendering` checks
+`UiObjectWkt.isVisible()` and throws an `ObjectMember.AuthorizationException` - an opaque message, so a hidden
+instance is not rendered, but it is still resolved (loaded from the store) first.  The residual gap is
+resolution-level enforcement, and any entry point that uses `BookmarkedObjectWkt` outside the page lifecycle;
+`ObjectResolution_IntegTest` (new `viewers/wicket/e2e-test` module) pins the current behaviour.
+
 ### S2. `MemberHandle.Unsafe` is a consent bypass used as a convenience
 `MemberHandle.Unsafe.get/set` (and `getChoices`) skip visibility/usability checks. GraphQL main code never uses it
 (verified), but RO renderers, Wicket models (2 sites) and WrapperFactory (all access) do. Every `Unsafe` call site
@@ -119,15 +126,29 @@ veto-to-error mapping. `ObjectResolution` is the first step toward that facade, 
 
 Phase 0 is **done** (CAUSEWAY-4086): GraphQL's two `asPojo` resolvers (`ObjectFeatureUtils.asPojo` +
 `SimpleAction.asPojo`) are deduped into hull `ObjectResolution` (`pojoIfCompatibleAndVisible` +
-`resolvePojo`), and `ObjectVisibility_IntegTest` is wired as the acceptance test (6/6 green). Next
-(details in [07-proposal.md](07-proposal.md)): pursue `ObjectFacade`, followed by `InteractionContext`,
-`MemberAccess`, `ActionInvocation`, `InteractionErrors`, `MemberListing`. Seed from the GraphQL viewer
-(best gates), then adopt into WrapperFactory, RO, and finally Wicket (add tests first). Keep
-`viewers/commons` UI-level abstractions where they are; the hull sits below the UI layer.
+`resolvePojo`), and `ObjectVisibility_IntegTest` is wired as the acceptance test (6/6 green).
+Phases 1-4 are **done** (CAUSEWAY-4086; details in [07-proposal.md](07-proposal.md)): hull
+`MemberAccessContext`/`MemberAccess`/`ActionInvocationPipeline`/`InteractionError` landed; GraphQL,
+WrapperFactory and RO delegate their consent checks to the hull; object-level visibility was added to the
+RO and WrapperFactory paths after sign-off.
+
+Phase 5a is **done** (CAUSEWAY-4086): the new `viewers/wicket/e2e-test` module gives the Wicket viewer its
+first in-process end-to-end suite (6 tests, green): `ObjectResolution_IntegTest` pins object resolution -
+a visible archive renders; a hidden archive is refused with an opaque `AuthorizationException` (enforced at
+page priming, see the S1 refinement above); a stale bookmark yields `ObjectNotFoundException`.
+`MemberInteraction_IntegTest` pins member consent and interaction - hidden member values are not disclosed,
+a visible property edits inline end-to-end, and a parameterless action executes and persists.
+The harness (`WicketApplication_forTesting`, `DomainObjectPageTester`) is ported from the
+`regressiontests` Wicket harness, generalized, and each request runs in an anonymous interaction within a
+transaction, as a production Wicket request does. Next: phase 5b - adopt `MemberAccessContext`,
+`ObjectResolution`, `MemberAccess` and `ActionInvocation` in the Wicket viewer, behavior-preserving,
+gated on this suite plus `viewers/wicket/ui-test`.
 
 ---
 *Generated 2026-12-20 on branch `4050-obj.vis.guard`; updated 2026-12-21 for the hull pilot
 (CAUSEWAY-4086, commit `4aaeeacd7b4`): the "kernel" concept became the **hull**, the module landed as
 `core/hull`, and these docs moved into it; updated again 2026-12-21 for phase 0 (CAUSEWAY-4086):
 GraphQL's two `asPojo` resolvers deduped into `ObjectResolution`, `ObjectVisibility_IntegTest` wired as
-the acceptance test (6/6 green).*
+the acceptance test (6/6 green); updated 2026-12-23 for phase 5a (CAUSEWAY-4086): the
+`viewers/wicket/e2e-test` module landed with the Wicket viewer's first e2e suite (6 tests, green), and the
+S1 finding was refined with the empirically verified Wicket page-priming check.*
