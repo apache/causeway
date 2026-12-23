@@ -39,6 +39,20 @@ public class ArchiveRepository {
         return archive;
     }
 
+    public Archive createWithEntries(
+            final String label,
+            final String content,
+            final boolean confidential,
+            final List<ArchiveEntry> newEntries) {
+        Archive archive = new Archive(label, content, confidential);
+        newEntries.forEach(newEntry -> {
+            newEntry.assignArchive(archive);
+            archive.getEntries().add(newEntry);
+        });
+        repositoryService.persistAndFlush(archive);
+        return archive;
+    }
+
     public List<Archive> findAll() {
         return repositoryService.allInstances(Archive.class).stream()
                 .collect(Collectors.toList());

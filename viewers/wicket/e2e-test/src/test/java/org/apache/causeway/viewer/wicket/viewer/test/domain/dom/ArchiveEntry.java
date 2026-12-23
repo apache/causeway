@@ -18,6 +18,8 @@
  */
 package org.apache.causeway.viewer.wicket.viewer.test.domain.dom;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -27,6 +29,9 @@ import jakarta.persistence.Table;
 import org.apache.causeway.applib.annotation.DomainObject;
 import org.apache.causeway.applib.annotation.Nature;
 import org.apache.causeway.applib.annotation.ObjectSupport;
+import org.apache.causeway.applib.annotation.Property;
+import org.apache.causeway.applib.annotation.PropertyLayout;
+import org.apache.causeway.applib.annotation.Where;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,7 +40,13 @@ import lombok.NoArgsConstructor;
  * A child entry of an {@link Archive}.  Exists solely to give the {@link Archive}
  * fixture a collection member, which the hull scenario test uses to pin the
  * {@code InteractionOutcome.Multiple} (collection) case (CAUSEWAY-4086 phase 6).
- * No instances are created by the tests; the type exists for its element type.
+ *
+ * <p>
+ *     The {@code amount} / {@code secretAmount} members pin the Wicket collection
+ *     summary security fix (CAUSEWAY-4086): the summary aggregates only the
+ *     values the user may see, and {@code secretAmount} - hidden in the table
+ *     context - must not leak into the aggregates.
+ * </p>
  */
 @Entity
 @Table(
@@ -54,6 +65,35 @@ public class ArchiveEntry {
 
     @ManyToOne
     private Archive archive;
+
+    /**
+     * A visible amount; the collection summary aggregates over it.
+     */
+    @Getter
+    @Property
+    private BigDecimal amount;
+
+    /**
+     * Hidden in the table context ({@link Where#ALL_TABLES}) - the same context
+     * the data table uses for cell visibility; the collection summary must not
+     * fold it into its aggregates.
+     */
+    @Getter
+    @Property
+    @PropertyLayout(hidden = Where.ALL_TABLES)
+    private BigDecimal secretAmount;
+
+    public ArchiveEntry(final BigDecimal amount, final BigDecimal secretAmount) {
+        this.amount = amount;
+        this.secretAmount = secretAmount;
+    }
+
+    /**
+     * Package-private, so that it is not discovered as an action.
+     */
+    void assignArchive(final Archive archive) {
+        this.archive = archive;
+    }
 
     @ObjectSupport
     public String title() {

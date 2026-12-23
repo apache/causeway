@@ -30,12 +30,16 @@ import org.apache.wicket.markup.html.list.AbstractItem;
 import org.apache.wicket.markup.repeater.RepeatingView;
 import org.apache.wicket.model.Model;
 
+import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.internal.collections._Lists;
+import org.apache.causeway.core.hull.InteractionOutcome;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -133,22 +137,27 @@ implements CollectionCountProvider {
 
         public Summary(final String propertyName, final List<ManagedObject> mos, final ObjectAssociation numberAssociation) {
             this.propertyName = propertyName;
+            final var memberAccessContext = new MemberAccessContext(
+                    InteractionInitiatedBy.USER, Where.ALL_TABLES, MemberInteraction.AccessIntent.ACCESS);
             int nonNullCount = 0;
             for (var mo : mos) {
                 titles.add(mo.getTitle());
-                final ManagedObject valueAdapter = MemberHandle.Unsafe.get(mo, numberAssociation, InteractionInitiatedBy.USER);
-                if (valueAdapter == null) {
-                    values.add(null);
-                    continue;
+                // SECURITY (CAUSEWAY-4086): checked read; a member this user cannot see is
+                // Denied and skipped, rather than read and folded into the aggregate.
+                final var outcome = new MemberAccess(mo, numberAssociation, memberAccessContext).read();
+                BigDecimal value = null;
+                if (outcome instanceof InteractionOutcome.Single single) {
+                    final Object valueObj = MmUnwrapUtils.single(single.element());
+                    if (valueObj != null) {
+                        value = (BigDecimal) valueObj;
+                    }
                 }
-                final Object valueObj = MmUnwrapUtils.single(valueAdapter);
-                if (valueObj == null) {
+                if (value == null) {
                     values.add(null);
                     continue;
                 }
 
                 nonNullCount++;
-                BigDecimal value = (BigDecimal) valueObj;
                 sum = sum.add(value);
                 min = min != null && min.compareTo(value) < 0 ? min : value;
                 max = max != null && max.compareTo(value) > 0 ? max : value;
