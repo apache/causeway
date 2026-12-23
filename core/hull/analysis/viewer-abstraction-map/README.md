@@ -36,6 +36,7 @@ and test inventory. No files were modified during the analysis itself.
 | [06-duplication-map.md](06-duplication-map.md) | Cross-client duplication: 10 clusters with concrete file pairs |
 | [07-proposal.md](07-proposal.md) | Hull placement (decided, landed), API sketch (landed `ObjectResolution` + planned `ObjectFacade`), migration plan with test gates |
 | [08-diagrams.md](08-diagrams.md) | Visual summaries: architecture, visibility-enforcement status, duplication clusters, migration roadmap, resolution flow (SVG + Mermaid) |
+| [09-unsafe-audit.md](09-unsafe-audit.md) | Phase-6 audit: every `MemberHandle.Unsafe` callsite in the reactor, classified (fused / gated-elsewhere / pass-through / framework / legacy-stack / extension), with the safety reasoning and residual risks |
 
 ## Key findings (summary)
 
@@ -99,6 +100,14 @@ model is refused an invisible object; the page-priming check remains as defence 
 `MemberHandle.Unsafe.get/set` (and `getChoices`) skip visibility/usability checks. GraphQL main code never uses it
 (verified), but RO renderers, Wicket models (2 sites) and WrapperFactory (all access) do. Every `Unsafe` call site
 must be audited to confirm a preceding consent check covers it. The hull must not widen `Unsafe` usage.
+
+**Audit done (phase 6, CAUSEWAY-4086):** see [09-unsafe-audit.md](09-unsafe-audit.md).  Every callsite in the
+reactor is inventoried and classified.  **No confirmed exploitable gap:** each `USER`-initiated access is
+either fused with a visibility check (the tabular `DataRow` pattern), preceded by a member-level consent
+gate (the RO renderers via the phase-4 hull `MemberAccess`; the viewer-commons edit contexts), or is part of
+the legacy stack whose owning negotiation model performs the check.  The residual risk is the S4 fragile
+pattern (consent check and access in separate places), whose eventual fix is the hull `MemberAccess`
+checked `read()`/`write()`/`choices()` operations - deliberately deferred to later phases.
 
 ### S3. `Where` is hardcoded or ignored in three of four clients
 GraphQL hardcodes `Where.ANYWHERE` everywhere; WrapperFactory hardcodes it with a REVIEW comment; Wicket carries
