@@ -181,8 +181,8 @@ sites (C3, C4) are always authorized by contract and disclose nothing a consent 
 1. **The S4 fragile pattern (C2).**  The viewer-commons `getDefault/getChoices/getAutoComplete` sites
    and the Wicket summary site separate the consent check from the access.  They are safe today because
    the gate is upstream, but the eventual fix is the hull `MemberAccess` checked `read()`/`write()`/
-   `choices()` operations - deliberately deferred to later phases (see the `MemberAccess` javadoc), and
-   the natural phase-6+ work once they land.
+   `choices()` operations - landed in phase 6 (CAUSEWAY-4086), pinned by `HullMemberAccess_IntegTest`;
+   migrating these C2 sites onto the hull operations is the next step.
 2. **The Excel `_CellMarshaller` `null` initiator (C6).**  Passing `null` as `initiatedBy` to
    `Unsafe.get` is unusual; it is part of the export path and relies on upstream gating, but it merits
    a dedicated look (it is an extension concern, outside the four hull clients).
@@ -190,6 +190,6 @@ sites (C3, C4) are always authorized by contract and disclose nothing a consent 
    hull `MemberAccess` consent checks are the sanctioned shapes.
 
 **Relationship to the hull.**  The audit confirms the hull's direction: the C1 fused pattern is what
-`MemberAccess` should generalise, and the C2/C5 sites are what the hull's checked read/write/choices
-operations and the legacy-stack retirement (phase 6) will absorb - in that order, once the hull
-operations land.
+`MemberAccess` generalises, and the hull's checked `read()`/`write()`/`choices()` operations landed in
+phase 6 (CAUSEWAY-4086).  The C2/C5 sites are what these operations and the legacy-stack retirement
+will absorb next - in that order.
