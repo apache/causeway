@@ -1,0 +1,143 @@
+/*
+ *  Licensed to the Apache Software Foundation (ASF) under one
+ *  or more contributor license agreements.  See the NOTICE file
+ *  distributed with this work for additional information
+ *  regarding copyright ownership.  The ASF licenses this file
+ *  to you under the Apache License, Version 2.0 (the
+ *  "License"); you may not use this file except in compliance
+ *  with the License.  You may obtain a copy of the License at
+ *
+ *        http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied.  See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ */
+
+package org.apache.causeway.viewer.wicket.viewer.test.scenarios;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import org.apache.causeway.applib.services.bookmark.Bookmark;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
+import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.viewer.wicket.viewer.test.Abstract_IntegTest;
+import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.Archive;
+
+/**
+ * Pins the hull {@link MemberAccess} checked access operations ({@code read()}, {@code write()},
+ * {@code choices()}) added in CAUSEWAY-4086 phase 6, against the {@link Archive} fixture.
+ *
+ * <p>
+ *     The hull module has no test harness of its own, so the operations - which any viewer will
+ *     delegate to in the phase-6 retirement - are pinned here, where a booted metamodel context,
+ *     a domain with hidden / editable / read-only members, and transactional boundaries are all
+ *     to hand.  The key behaviour pinned: a consent veto maps to an empty result (never a throw),
+ *     and a member type the operation does not support is an {@link IllegalArgumentException}
+ *     (an API misuse, distinct from a veto).
+ * </p>
+ */
+class HullMemberAccess_IntegTest extends Abstract_IntegTest {
+
+    // member ids on the Archive fixture: label (editable), content (read-only),
+    // secretNote (hidden via hideSecretNote()), internalCode (hidden via annotation);
+    // actions: rename, merge, seal.
+
+    @Test
+    void read_visible_property_returns_value() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var prop = mo.objSpec().getProperty("label").orElseThrow();
+            var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
+            var value = memberAccess.read().map(ManagedObject::getPojo);
+            assertEquals("Public Archive", value.orElse(null));
+        });
+    }
+
+    @Test
+    void read_hidden_property_returns_empty_not_throw() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var prop = mo.objSpec().getProperty("secretNote").orElseThrow();
+            var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
+            assertTrue(memberAccess.read().isEmpty(), "a hidden member must read as empty, not throw");
+        });
+    }
+
+    @Test
+    void write_editable_property_succeeds_and_persists() {
+        Bookmark bookmark = call(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var prop = mo.objSpec().getProperty("label").orElseThrow();
+            var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
+            var proposed = ManagedObject.adaptProperty(prop, "Renamed By Hull");
+            assertTrue(memberAccess.write(proposed).isPresent(), "write must succeed for a visible, usable, valid property");
+            return bookmarkService.bookmarkFor(archive).orElseThrow();
+        });
+        String persisted = call(() -> bookmarkService.lookup(bookmark, Archive.class).orElseThrow().getLabel());
+        assertEquals("Renamed By Hull", persisted);
+    }
+
+    @Test
+    void write_hidden_property_returns_empty_not_throw() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var prop = mo.objSpec().getProperty("secretNote").orElseThrow();
+            var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
+            var proposed = ManagedObject.adaptProperty(prop, "whatever");
+            assertTrue(memberAccess.write(proposed).isEmpty(), "write to a hidden member must be vetoed, not throw");
+        });
+    }
+
+    @Test
+    void write_readonly_property_returns_empty_not_throw() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var prop = mo.objSpec().getProperty("content").orElseThrow();
+            var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
+            var proposed = ManagedObject.adaptProperty(prop, "changed");
+            assertTrue(memberAccess.write(proposed).isEmpty(), "write to a read-only member must be vetoed, not throw");
+        });
+    }
+
+    @Test
+    void choices_returns_empty_when_none_or_hidden() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var prop = mo.objSpec().getProperty("label").orElseThrow();
+            var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
+            assertTrue(memberAccess.choices().isEmpty(), "a property without choices yields an empty Can");
+            var hiddenProp = mo.objSpec().getProperty("secretNote").orElseThrow();
+            var hiddenAccess = new MemberAccess(mo, hiddenProp, MemberAccessContext.forUser());
+            assertTrue(hiddenAccess.choices().isEmpty(), "choices of a hidden member yield an empty Can");
+        });
+    }
+
+    @Test
+    void operations_on_unsupported_member_throw_illegal_argument() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var action = mo.objSpec().getAction("seal").orElseThrow();
+            var memberAccess = new MemberAccess(mo, action, MemberAccessContext.forUser());
+            assertThrows(IllegalArgumentException.class, memberAccess::read);
+            assertThrows(IllegalArgumentException.class, () -> memberAccess.write(null));
+            assertThrows(IllegalArgumentException.class, memberAccess::choices);
+        });
+    }
+
+}
