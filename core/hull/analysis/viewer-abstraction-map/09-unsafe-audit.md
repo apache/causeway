@@ -86,18 +86,23 @@ resource context.
 | `viewers/restfulobjects/rendering/.../ObjectCollectionReprRenderer.java:91` | `get` (value) | `DomainObjectReprRenderer.addCollections` visibility gate |
 | `viewers/restfulobjects/rendering/.../ObjectActionReprRenderer.java:159` | `getChoices` (param) | `DomainObjectReprRenderer.addActions` visibility gate |
 
-### Viewer commons - edit-form / prompt contexts
+### Viewer commons - edit-form / prompt contexts - migrated (CAUSEWAY-4086, `b561837b77a`)
 
 `getDefault`/`getChoices`/`getAutoComplete` are invoked from edit-form and prompt contexts, where the
 member's visibility/usability was checked upstream (the panel/form is only rendered for a visible,
 usable member).  These read defaults, choices and autocomplete values - they do not read the stored
-value itself.
+value itself.  The S4 fragility (the gate living elsewhere) is closed: the check is now fused with
+the access at each site.
 
-| Callsite | Access |
-|----------|--------|
-| `viewers/commons/model/.../attrib/UiProperty.java:83,88,93` | `getDefault`, `getChoices`, `getAutoComplete` |
-| `viewers/commons/model/.../attrib/UiParameter.java:89,94,99` | `getDefault`, `getChoices`, `getAutoComplete` |
-| `viewers/commons/model/.../attrib/HasUiParameter.java:83,88,93` | `getDefault`, `getChoices`, `getAutoComplete` |
+| Callsite | Access | Now |
+|----------|--------|-----|
+| `viewers/commons/model/.../attrib/UiProperty.java` | `getDefault`, `getChoices`, `getAutoComplete` | hull checked operations (`defaultValue()`/`choices()`/`autoComplete()`) in the standard user context; `autoComplete()` defensive against the null-facet NPE |
+| `viewers/commons/model/.../attrib/UiParameter.java` | `getDefault`, `getChoices`, `getAutoComplete` | fused: the visibility consent of the parameter (the same consent `whetherHidden()` uses) gates the access in the same expression |
+| `viewers/commons/model/.../attrib/HasUiParameter.java` | `getDefault`, `getChoices`, `getAutoComplete` | same fusion (mirrors `UiParameter`) |
+
+Parameter access needs the UI negotiation state (`ParameterNegotiationModel`), which the hull
+`MemberAccess` does not model; a checked parameter facade (`ActionHandle`-based, pendingArgs via
+`getParamValues()`) is a follow-up design item.
 
 ### Wicket collection summary - fixed (CAUSEWAY-4086, `19800f11531`)
 
@@ -210,7 +215,10 @@ was not covered, and a hidden member's values did leak into the aggregates.  Fix
    checked operations (`read()`/`write()`/`choices()` plus `defaultValue()`/`autoComplete()`, the latter
    two covering the `getDefault`/`getAutoComplete` access these sites use; `autoComplete()` is defensive
    against the metamodel null-facet NPE) landed in phase 6 (CAUSEWAY-4086), pinned by
-   `HullMemberAccess_IntegTest`; migrating the remaining C2 sites onto them is the next step.
+   `HullMemberAccess_IntegTest`.  All C2 sites have now been migrated: the Wicket summary
+(`19800f11531`) and the viewer-commons sites (`b561837b77a` - UiProperty via the hull checked
+operations; UiParameter/HasUiParameter via the fused parameter visibility consent; a checked
+parameter facade is a follow-up design item).
 2. **The Excel `_CellMarshaller` `null` initiator (C6).**  Passing `null` as `initiatedBy` to
    `Unsafe.get` is unusual; it is part of the export path and relies on upstream gating, but it merits
    a dedicated look (it is an extension concern, outside the four hull clients).

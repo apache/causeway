@@ -401,11 +401,13 @@ need - backed by a new checked `PropertyHandle.getDefault` in `core/metamodel` (
 `autoComplete()` is defensive: a property without an autocomplete facet yields an empty `Can`, rather than
 a null-facet NPE from the metamodel.
 
-Next: adopt the operations - retire the C5 legacy-stack sites (`ManagedProperty`/`ManagedCollection`/
-`Property+ParameterNegotiationModel`/`ActionInteraction+Head`) and the C2 fragile sites, incrementally
-per client; now that hull coverage exists, this becomes a behavior-preserving, gated refactor.  The
-Wicket summary site was the first C2 site absorbed - as an explicitly-approved security addition
-(`19800f11531`), closing the hidden-member leak in its aggregates.  Wicket observable validation still
-needs a hull equivalent before its negotiation-model path can retire.  The
+Next: retire the C5 legacy-stack sites (`ManagedProperty`/`ManagedCollection`/
+`Property+ParameterNegotiationModel`/`ActionInteraction+Head`), incrementally per client; now that
+hull coverage exists, this becomes a behavior-preserving, gated refactor.  All C2 fragile sites have
+been absorbed: the Wicket summary (`19800f11531`, closing the hidden-member leak in its aggregates)
+and the viewer-commons sites (`b561837b77a` - UiProperty via the hull checked operations;
+UiParameter/HasUiParameter via the fused parameter visibility consent; a checked parameter facade is
+a follow-up design item).  Wicket observable validation still needs a hull equivalent before its
+negotiation-model path can retire.  The
 long-term destination remains `ObjectFacade` (section 2) - the facade-first shape that turns resolution
 + visibility + member access + action invocation into one client-agnostic entry point.
