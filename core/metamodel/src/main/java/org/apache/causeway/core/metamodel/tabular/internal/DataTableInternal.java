@@ -43,12 +43,14 @@ import org.apache.causeway.commons.internal.binding._Observables;
 import org.apache.causeway.commons.internal.binding._Observables.LazyObservable;
 import org.apache.causeway.commons.internal.collections._Streams;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.interactions.managed.ActionInteraction;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedMember;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.object.PackedManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociationContainer.ColumnQuery;
@@ -150,7 +152,18 @@ implements DataTableInteractive {
         this.searchArgumentBindable = _Bindables.forValue("");
         this.columnSortBindable = _Bindables.forValue(null);
 
-        this.dataElementsObservable = _Observables.lazy(()->elements);
+        this.dataElementsObservable = _Observables.lazy(()->
+            // SECURITY (CAUSEWAY-4086): exclude objects this user may not see (hidden,
+            // removed or transient), so that hidden objects are not rendered as rows -
+            // nor folded into aggregates over the rows, eg the Wicket collection
+            // summary.  Uses the element-visibility filter the metamodel applies to
+            // choices and autocomplete.  Done once per table construction; the
+            // original ISIS-985 filter ran per page access (CAUSEWAY-2297 dropped it
+            // as "redundant, has major performance impact"; CAUSEWAY-3772 dead-coded
+            // the helper).  Restores the intent, at a sustainable cost.
+            elements.stream()
+                .filter(MmVisibilityUtils.filterOn(InteractionInitiatedBy.USER))
+                .collect(Can.toCan()));
 
         this.dataRowsObservable = _Observables.lazy(()->
             dataElementsObservable.getValue().stream()

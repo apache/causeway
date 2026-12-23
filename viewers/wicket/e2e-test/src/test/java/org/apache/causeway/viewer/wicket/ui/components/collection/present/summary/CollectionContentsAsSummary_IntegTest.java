@@ -36,8 +36,10 @@ import org.apache.causeway.core.hull.MemberAccess;
 import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
+import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
+import org.apache.causeway.core.metamodel.tabular.DataRow;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.viewer.wicket.viewer.test.Abstract_IntegTest;
 import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.ArchiveEntry;
@@ -113,6 +115,32 @@ class CollectionContentsAsSummary_IntegTest extends Abstract_IntegTest {
                     "the hidden member discloses no per-element values");
             assertTrue(summary.isHiddenOnEveryElement(),
                     "a member denied on every element is not rendered at all");
+        });
+    }
+
+    @Test
+    void summary_over_table_rows_excludes_hidden_elements() {
+        run(() -> {
+            var archive = archiveRepository.createWithEntries(
+                    "Public Archive", "Visible content", false,
+                    List.of(
+                            new ArchiveEntry(BigDecimal.TEN, new BigDecimal("1000"), false),
+                            new ArchiveEntry(new BigDecimal("20"), new BigDecimal("2000"), false),
+                            new ArchiveEntry(new BigDecimal("1000"), new BigDecimal("9999"), true)));
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var managedCollection = ManagedCollection
+                    .lookupCollection(mo, "entries", Where.OBJECT_FORMS)
+                    .orElseThrow();
+            var rowElements = managedCollection.createDataTableModel()
+                    .dataRowsFilteredAndSortedObservable()
+                    .getValue()
+                    .map(DataRow::rowElement)
+                    .toList();
+            assertEquals(2, rowElements.size(), "the data table excludes the hidden entry");
+            var amountProp = entrySpecOf(rowElements).getProperty("amount").orElseThrow();
+            var summary = new CollectionContentsAsSummary.Summary(rowElements, amountProp);
+            assertEquals(new BigDecimal("30"), summary.getTotal(),
+                    "the hidden entry amount is not folded into the aggregate");
         });
     }
 

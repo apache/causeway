@@ -45,7 +45,10 @@ import lombok.NoArgsConstructor;
  *     The {@code amount} / {@code secretAmount} members pin the Wicket collection
  *     summary security fix (CAUSEWAY-4086): the summary aggregates only the
  *     values the user may see, and {@code secretAmount} - hidden in the table
- *     context - must not leak into the aggregates.
+ *     context - must not leak into the aggregates.  The {@code hidden()} method
+ *     (object-level hiding, CAUSEWAY-4050) pins the data-table row filter: a
+ *     hidden entry is excluded from the table rows, and from anything aggregating
+ *     over them.
  * </p>
  */
 @Entity
@@ -83,9 +86,20 @@ public class ArchiveEntry {
     @PropertyLayout(hidden = Where.ALL_TABLES)
     private BigDecimal secretAmount;
 
+    /**
+     * Object-level hiding (CAUSEWAY-4086): when {@code true}, the entire entry
+     * is hidden; the data table must exclude it from its rows.
+     */
+    private boolean hiddenEntry;
+
     public ArchiveEntry(final BigDecimal amount, final BigDecimal secretAmount) {
+        this(amount, secretAmount, false);
+    }
+
+    public ArchiveEntry(final BigDecimal amount, final BigDecimal secretAmount, final boolean hiddenEntry) {
         this.amount = amount;
         this.secretAmount = secretAmount;
+        this.hiddenEntry = hiddenEntry;
     }
 
     /**
@@ -97,6 +111,14 @@ public class ArchiveEntry {
 
     @ObjectSupport
     public String title() {
-        return "Archive entry";
+        return "Entry " + amount;
+    }
+
+    /**
+     * Object-level hiding (CAUSEWAY-4086): when {@code true}, the entry is hidden
+     * (CAUSEWAY-4050 convention), and the data table excludes it from its rows.
+     */
+    public boolean hidden() {
+        return hiddenEntry;
     }
 }
