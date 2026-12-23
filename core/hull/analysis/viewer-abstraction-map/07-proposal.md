@@ -59,26 +59,35 @@ public interface ObjectFacade {
     // action invocation + veto->InteractionError mapping happen here, not per client
 }
 
-// MemberAccess - LANDED (CAUSEWAY-4086), in core/hull (phase 1: consent checks only) - checked, context-bound member access (replaces RichMemberAccess + consent wrappers)
+// MemberAccess - LANDED (CAUSEWAY-4086), in core/hull - checked, context-bound member access (replaces RichMemberAccess + consent wrappers)
 public record MemberAccess(
         ManagedObject target, ObjectMember member, MemberAccessContext context) {
     Consent visibility();
     Consent usability();
-    Optional<ManagedObject> read();                    // checked get (veto -> Optional.empty or throw)
-    ManagedObject write(ManagedObject proposedValue);  // checked set (validity included)
+    InteractionOutcome read();                    // checked get (veto -> Denied; visible -> Single/Empty, or Multiple for a collection)
+    InteractionOutcome write(ManagedObject proposedValue);  // checked set (validity included)
     Can<ManagedObject> choices();
+}
+
+// InteractionOutcome - LANDED (CAUSEWAY-4086), in core/hull: the cardinality-aware result of a checked
+// interaction (an action invocation, or a member read/write); non-generic.
+public sealed interface InteractionOutcome {
+    record Empty(ObjectSpecification objSpec)        implements InteractionOutcome {} // granted, no value
+    record Single(ManagedObject element)             implements InteractionOutcome {} // granted, one value
+    record Multiple(Can<ManagedObject> elements)     implements InteractionOutcome {} // granted, many values
+    record Denied(InteractionVeto veto)              implements InteractionOutcome {} // vetoed (hidden/readonly/invalid)
 }
 
 // ActionInvocation - LANDED (CAUSEWAY-4086), in core/hull: negotiate -> validate -> execute pipeline.
 // Actual shape (a @UtilityClass, static methods):
 //   negotiate(ManagedObject target, ObjectAction action, MemberAccessContext context, Can<ManagedObject> arguments)
 //       -> ActionInvocationNegotiation   // record: (action, actionOwner, context, arguments)
-//   execute(ActionInvocationNegotiation) -> ActionInvocationOutcome
+//   execute(ActionInvocationNegotiation) -> InteractionOutcome
 //       // checks, in order: isVisible -> isUsable -> interactionHead -> isArgumentSetValid;
 //       // first veto governs -> Denied(veto); else action.execute(head, arguments, initiatedBy)
-//       // -> Granted(payload); a null result normalises to ManagedObject.empty(returnType)
-// ActionInvocationOutcome is the non-generic sealed interface from 'Outcome - decided design'
-// below, landed as-is (nested Granted/Denied records).
+//       // -> Single(result); a null result normalises to Empty(returnType)
+// InteractionOutcome is the non-generic sealed interface from 'Outcome - decided design'
+// below, generalised in phase 6 (Granted split into Empty/Single/Multiple by cardinality).
 
 // InteractionError - LANDED (CAUSEWAY-4086 phase 3) in core/hull: sealed hierarchy; per-client adapters map to client error types
 public sealed interface InteractionError permits Hidden, Disabled, Invalid, NotFound {
@@ -124,10 +133,12 @@ generic**. Evidence:
 So the hull type is:
 
 ```java
-// core/hull: result of a negotiated action invocation
-public sealed interface Outcome {
-    record Granted(ManagedObject payload) implements Outcome {}
-    record Denied(InteractionVeto veto) implements Outcome {}
+// core/hull: result of a checked interaction (generalised in phase 6 from the phase-2 Outcome)
+public sealed interface InteractionOutcome {
+    record Empty(ObjectSpecification objSpec)    implements InteractionOutcome {}
+    record Single(ManagedObject element)         implements InteractionOutcome {}
+    record Multiple(Can<ManagedObject> elements) implements InteractionOutcome {}
+    record Denied(InteractionVeto veto)          implements InteractionOutcome {}
 }
 ```
 
@@ -141,6 +152,12 @@ for it.
 `Railway` (see the Alignment bullet below); the pipeline itself is
 `ActionInvocationPipeline.negotiate` / `ActionInvocationPipeline.execute`, per the updated
 sketch in section 2.
+
+**Generalised (CAUSEWAY-4086 phase 6)** to `InteractionOutcome`: `Granted` split by the
+cardinality of the result into `Empty(ObjectSpecification)` / `Single(ManagedObject)` /
+`Multiple(Can<ManagedObject>)`, and the type is reused for the hull `MemberAccess.read()` /
+`write()` as well as action invocation.  `Denied(InteractionVeto)` is unchanged, and the
+non-generic decision still holds (every payload is a `ManagedObject`, or a `Can` of them).
 
 - **`InteractionVeto`** (`core/metamodel` `interactions/managed`) is already
   `record(VetoType, Consent)`, and its `VetoType` - `NOT_FOUND`, `HIDDEN`, `READONLY`,
@@ -193,11 +210,11 @@ into "behavior-preserving" phases.
 |-------|------|----------------|------------------------|
 | **0** | **Done (CAUSEWAY-4086):** `core/hull` module + `ObjectResolution` created; GraphQL migrated at `isObjectVisible`/`visibleNavigableParent`/`managedObject`; the two GraphQL `asPojo` implementations deduped into `ObjectResolution` (`pojoIfCompatibleAndVisible` + `resolvePojo`; D1 resolved for G); `ObjectVisibility_IntegTest` wired as acceptance test - 6/6 green. | GraphQL | `viewers/graphql/test` + `test2` (incl. `ObjectVisibility_IntegTest`, `VerifySchemaIntegTest`) |
 | **1** | **Done (CAUSEWAY-4086):** hull `MemberAccessContext` + `MemberAccess` landed and GraphQL `RichMemberAccess` delegates to it (`6dabe8cb491`); `MemberAccessContext.forUser()` threaded through the remaining hardcoded `USER`/`ANYWHERE` callsites - simple + rich query/mutation resolvers, `ObjectFeatureUtils`/`CommonMetaFetcher`, and the viewer's `ResourceController` (`ApplicationEntryService` + `RichCollectionWindow` are documented exceptions). | GraphQL | same, esp. `SimpleVisibility`, `RichVisibility`, `DepartmentMutating`, `DeptHeadMutating` |
-| **2** | **Done (CAUSEWAY-4086):** hull `ActionInvocationPipeline` landed (`negotiate` -> `execute`; `ActionInvocationOutcome` = `Granted`/`Denied`); the four GraphQL action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`, `RichActionInvokeResult`, `SimpleAction`) delegate, denials mapped at the viewer edge via `ActionInvocationOutcomeMapper`. | GraphQL | same - green: 160 tests, 0 failures, 1 pre-existing `@Disabled` skip |
+| **2** | **Done (CAUSEWAY-4086):** hull `ActionInvocationPipeline` landed (`negotiate` -> `execute`; `InteractionOutcome` = `Empty`/`Single`/`Multiple`/`Denied`, phase 2 as `Granted`/`Denied`); the four GraphQL action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`, `RichActionInvokeResult`, `SimpleAction`) delegate, denials mapped at the viewer edge via `InteractionOutcomeMapper`. | GraphQL | same - green: 160 tests, 0 failures, 1 pre-existing `@Disabled` skip |
 | **3** | **Done (CAUSEWAY-4086):** WrapperFactory handler routes consent checks through hull `MemberAccessContext`/`MemberAccess` - `Where` explicit, the `:430` REVIEW removed (`23ce39f2495`); command-executor advisor policy delegates its framework checks to `MemberAccess` (`8b977675ec3`); hull `InteractionError` landed (`00ef69aac70`). Keep events/commands/proxying. **Security addition (landed after sign-off, `c618f97110a`):** object-level visibility is enforced in the WrapperFactory `invoke` path - `DomainObjectInvocationHandler.checkObjectVisibility` vetoes hidden entities fail-closed before any member handling (mixin visibility delegates to the mixee; `ObjectVisibilityEvent` wired into the dispatcher map); hidden instances now throw `HiddenException`, analogous to the RO viewer's 404. | WrapperFactory | green: runtimeservices 79 tests, `regressiontests/base` + `regressiontests/core-wrapperfactory` 9 tests (incl. 6 new `WrapperFactory_visibility_IntegTest`), `core/mmtest` 1072 - all 0 failures |
 | **4** | **Done (CAUSEWAY-4086):** RO rendering module adopts hull `MemberAccess`/`MemberAccessContext` for its consent checks - hull dep landed (`7853db2878a`), the 7 consent callsites (`DomainObjectReprRenderer`, `AbstractObjectMemberReprRenderer`, `ContentNegotiationServiceOrgApacheCausewayV2`) route through `new MemberAccess(...).visibility()` with each site's own `(initiatedBy, where)` (`34615b185c6`). RO's action-invocation flow is **not** replaced (its per-param vetoes, semantic-constraint checks, validate-only mode, 422 mapping and `InteractionFailureHandler` are richer; the hull pipeline stays the template). **Security addition (landed after sign-off, `78467ad0e37`):** object-level visibility is enforced in the RO viewer's resolution path - `ResourceAbstract.getObjectAdapterElseThrowNotFound` filters via `ObjectResolution.isObjectVisible(..., USER)` (hull dep + `requires` added to the viewer module); hidden instances now return 404 NOT_FOUND, same as a stale bookmark (no disclosure); the `ObjectVisibility_IntegTest` hidden case flipped from the 200/empty-members pin to 404. | RO | green: `viewers/restfulobjects/test` 11 tests, 4 scenario classes (incl. `ObjectVisibility_IntegTest`) - 0 failures |
 | **5** | **5a done (CAUSEWAY-4086):** the new `viewers/wicket/e2e-test` module landed - the Wicket viewer's first in-process e2e suite (6 tests, green): `ObjectResolution_IntegTest` pins object resolution (visible renders; hidden refused with an opaque `AuthorizationException` at page priming; stale bookmark yields `ObjectNotFoundException`), `MemberInteraction_IntegTest` pins member consent and interaction (hidden member values not disclosed; inline property edit end-to-end; parameterless action executes and persists); the harness is ported from the `regressiontests` Wicket harness, and each request runs in an anonymous interaction within a transaction. **5b done (CAUSEWAY-4086):** the Wicket viewer consent checks route through the hull - `UiActionForm.getVisibilityConsent/getUsabilityConsent` (viewers/commons; the consent source of `ActionModel.isVisible/isEnabled`; outside commons, consumed by Wicket only) via `MemberAccess` with each callsite own `(USER, Where, ACCESS)`, guards kept; `ParentedCollectionPanel` collection visibility via `MemberAccess`; `UiObject.isVisible()` - the object-visibility primitive behind `DomainObjectPage.primeForRendering` - via the new hull overload `ObjectResolution.isObjectVisible(mo, USER)`.  `ActionInvocation` is **not** adopted, as in RO phase 4: Wicket invocation is richer (`ManagedAction.invokeWithRuleChecking` = rule-checking execution + `route()` with `RoutingService` adaptation), so replacing it would not be behavior-preserving; the hull pipeline stays the template.  **Security addition (landed after sign-off):** resolution-level object visibility in `BookmarkedObjectWkt.managedObject()` via hull `ObjectResolution.isObjectVisible(mo, USER)` - S1 closed. | Wicket | `viewers/wicket/ui-test` (101 tests) + `viewers/wicket/e2e-test` (6 tests) |
-| **6** | **Audit done (CAUSEWAY-4086):** every `MemberHandle.Unsafe` callsite inventoried and classified in [09-unsafe-audit.md](09-unsafe-audit.md) - no confirmed exploitable gap.  **Hull operations landed (CAUSEWAY-4086):** hull `MemberAccess` checked `read()`/`write()`/`choices()` landed, delegating to the metamodel checked handles (fusing the consent check with the access, the C1 pattern); a consent veto maps to an empty result - never a throw (`read()` returns `Optional.empty()`), and a member type the operation does not support throws `IllegalArgumentException`; pinned by `HullMemberAccess_IntegTest` (7 tests, green).  **Legacy retirement: next** - with hull coverage in place, the C5 legacy-stack sites and the C2 fragile sites become the retirement targets, adopted incrementally per client (Wicket observable validation still needs a hull equivalent first). | all | `viewers/wicket/e2e-test` (hull ops pinned) + `core/mmtest` + client gates |
+| **6** | **Audit done (CAUSEWAY-4086):** every `MemberHandle.Unsafe` callsite inventoried and classified in [09-unsafe-audit.md](09-unsafe-audit.md) - no confirmed exploitable gap.  **Hull operations landed (CAUSEWAY-4086):** hull `MemberAccess` checked `read()`/`write()`/`choices()` landed, delegating to the metamodel checked handles (fusing the consent check with the access, the C1 pattern); `read()` and `write()` return an `InteractionOutcome` (`Empty`/`Single`/`Multiple`/`Denied`): a consent veto is a `Denied`, never a throw, and a member type the operation does not support throws `IllegalArgumentException`; pinned by `HullMemberAccess_IntegTest` (8 tests, green).  **Legacy retirement: next** - with hull coverage in place, the C5 legacy-stack sites and the C2 fragile sites become the retirement targets, adopted incrementally per client (Wicket observable validation still needs a hull equivalent first). | all | `viewers/wicket/e2e-test` (hull ops pinned) + `core/mmtest` + client gates |
 
 Each phase is one behavior-preserving commit series; the security additions (object-level visibility outside
 GraphQL) are flagged separately and require explicit approval because they change observable behavior
@@ -246,11 +263,11 @@ exceptions).
 Phase 2 is **done** (CAUSEWAY-4086): hull `ActionInvocationPipeline` landed - `negotiate(...)`
 bundles the arguments into an `ActionInvocationNegotiation`, and `execute(...)` checks
 `isVisible` -> `isUsable` -> `interactionHead` -> `isArgumentSetValid` in that order, returning
-`ActionInvocationOutcome.Granted(payload)` (void actions normalise to
-`ManagedObject.empty(returnType)`, pojo `null`) or `Denied(veto)`.  The four GraphQL
+`InteractionOutcome.Single(element)` (void actions normalise to
+`Empty(returnType)`, pojo `null`) or `Denied(veto)`.  The four GraphQL
 action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`,
 `RichActionInvokeResult`, `SimpleAction`) delegate to it, mapping denials at the viewer edge via
-`ActionInvocationOutcomeMapper` (`HIDDEN` -> `HiddenException`, `READONLY` -> `DisabledException`,
+`InteractionOutcomeMapper` (`HIDDEN` -> `HiddenException`, `READONLY` -> `DisabledException`,
 otherwise `IllegalArgumentException` carrying the veto's reason).  Behavior-preserving: same
 check order, same exception types and feature identifiers as the pre-pipeline resolvers; the sole
 divergence is the unreachable double-fault case (hidden/readonly *and* malformed arguments), where
@@ -369,10 +386,10 @@ hull work.
 
 Phase 6's hull work is **done** (CAUSEWAY-4086): the hull `MemberAccess` checked `read()`/`write()`/`choices()`
 operations landed, delegating to the metamodel checked handles (fusing the consent check with the access,
-the C1 tabular pattern).  A consent veto maps to an empty result - `read()` returns `Optional.empty()`,
-`write()` returns `Optional.empty()`, `choices()` an empty `Can` - none throws; and a member type the
-operation does not support throws `IllegalArgumentException` (an API misuse, distinct from a veto).
-Pinned by `HullMemberAccess_IntegTest` (7 tests, green).
+the C1 tabular pattern).  `read()` and `write()` return an `InteractionOutcome` (`Empty`/`Single`/`Multiple`/`Denied`): a consent veto
+is a `Denied`, never a throw; `choices()` maps a veto to an empty `Can`; and a member type the operation
+does not support throws `IllegalArgumentException` (an API misuse, distinct from a veto).
+Pinned by `HullMemberAccess_IntegTest` (8 tests, green).
 
 Next: adopt the operations - retire the C5 legacy-stack sites (`ManagedProperty`/`ManagedCollection`/
 `Property+ParameterNegotiationModel`/`ActionInteraction+Head`) and the C2 fragile sites, incrementally
