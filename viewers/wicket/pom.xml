@@ -117,6 +117,7 @@
         <module>ui</module>
         <module>ui-test</module>
         <module>viewer</module>
+        <module>e2e-test</module>
     </modules>
 
 </project>
