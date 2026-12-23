@@ -403,7 +403,11 @@ a null-facet NPE from the metamodel.
 
 Next: retire the C5 legacy-stack sites (`ManagedProperty`/`ManagedCollection`/
 `Property+ParameterNegotiationModel`/`ActionInteraction+Head`), incrementally per client; now that
-hull coverage exists, this becomes a behavior-preserving, gated refactor.  All C2 fragile sites have
+hull coverage exists, this becomes a behavior-preserving, gated refactor.  C5 phase 1 (`4070c153f35`)
+fused the consent check into the display-side legacy reads (negotiation-model defaults/choices,
+`ManagedCollection` value/stream); the write path (`modifyProperty`), the submitted-value default
+fills (`reassessDefaults`/`ActionInteractionHead.defaults`) and the composite-value binding
+(`startAsBoundToProperty`) need their own analysis (see the audit C5 section).  All C2 fragile sites have
 been absorbed: the Wicket summary (`19800f11531`, closing the hidden-member leak in its aggregates)
 and the viewer-commons sites (`b561837b77a` - UiProperty via the hull checked operations;
 UiParameter/HasUiParameter via the fused parameter visibility consent; a checked parameter facade is

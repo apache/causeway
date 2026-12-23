@@ -187,6 +187,34 @@ hull is meant to absorb gradually.
 The legacy stack hardcodes `USER` internally (see README finding 2), so these accesses are
 user-authorized by construction; the preceding check is what governs them.
 
+### C5 phase 1 - fused checks (CAUSEWAY-4086, `4070c153f35`)
+
+Phase 1 fuses the consent check with the access at the C5 sites whose values are display-side, or
+whose own contract already promises enforcement - behavior-preserving in the gated flows,
+tightening the ungated ones:
+
+| Site | Phase 1 |
+|------|---------|
+| `PropertyNegotiationModel` - default / autoComplete / choices | **fused**: a hidden property proposes no default (the mandatory-property initial value) and no choices/autocomplete |
+| `ParameterNegotiationModel` - autoComplete / choices | **fused**: a hidden parameter proposes no choices/autocomplete, via `getVisibilityConsent()` - the same consent `whetherHidden()` uses |
+| `ManagedCollection.getCollectionValue()` / `streamElements()` | **fused**: honours the documented contract - a vetoed collection discloses no value and an empty Stream; only USER initiates enforce, FRAMEWORK/PASS_THROUGH keep the prior behavior |
+| `ManagedProperty.reassessPropertyValue()` | already fused (C1 pattern) - no change needed |
+
+**Deliberately skipped (need their own analysis):**
+
+1. `ManagedProperty.modifyProperty()` - the write path: gating visibility/usability there would
+   change the RO modify-property endpoint behavior (it checks validity only before the `Unsafe`
+   set today); needs a product decision.
+2. `ParameterNegotiationModel.reassessDefaults()` and `ActionInteractionHead.defaults()` - parameter
+   defaults feed the submitted values: fusing visibility would change what hidden parameters submit
+   on cascading resets.
+3. `ActionInteraction.startAsBoundToProperty()` - composite-value binding: property visibility vs
+   action availability needs its own analysis.
+
+No dedicated pin yet: the e2e fixture has no hidden collection nor a choices property.  The gates
+(mmtest 975, e2e 28, ui-test 101, graphql 134+26, RO 11 - 0 failures) evidence the behavior
+preservation; the fusions only close the ungated paths.
+
 ## C6 - Extension
 
 | Callsite | Access | Note |
