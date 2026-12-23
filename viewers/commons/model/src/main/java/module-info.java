@@ -37,6 +37,7 @@ module org.apache.causeway.viewer.commons.model {
     requires transitive org.apache.causeway.core.metamodel;
     requires spring.core;
     requires org.apache.causeway.viewer.commons.applib;
+    requires org.apache.causeway.core.hull;
     requires org.apache.causeway.core.runtime;
     requires webjars.locator.core; //unstable automatic module name
 	requires io.github.classgraph;
