@@ -40,6 +40,7 @@ module org.apache.causeway.viewer.wicket.model {
     requires transitive org.apache.causeway.commons;
     requires transitive org.apache.causeway.core.config;
     requires transitive org.apache.causeway.core.metamodel;
+    requires org.apache.causeway.core.hull;
     requires org.apache.causeway.core.webapp;
     requires transitive org.apache.causeway.viewer.commons.applib;
     requires transitive org.apache.causeway.viewer.commons.model;
