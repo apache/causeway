@@ -31,7 +31,10 @@ in the Wicket viewer, but at page priming rather than at resolution: `DomainObje
 throws an `ObjectMember.AuthorizationException` (opaque message) when `UiObjectWkt.isVisible()` is vetoed, and
 `DomainObjectPage.onNewRequestCycle` additionally refreshes the entity (CAUSEWAY-3944), which requires the
 request to run within a transaction - as the production webapp arranges, and as the e2e harness now does too.
-The resolution gap itself (S1) remains: the object is loaded before the page refuses it.
+The resolution gap itself (S1) was closed by the **security addition landed after sign-off**:
+`BookmarkedObjectWkt.managedObject()` now verifies via hull `ObjectResolution.isObjectVisible(mo, USER)` and
+fails closed, so every consumer of the bookmarked-object model - not only DomainObjectPage priming - is
+refused an invisible object; the page-priming check remains as defence in depth.
 
 ## 2. Property models
 
@@ -103,7 +106,7 @@ Only two sites (verified by grep): `UiObjectWkt.java:253` (PASS_THROUGH, bookmar
 | Hull concern | Source here | Notes |
 |----------------|-------------|-------|
 | `InteractionContext` | per-model `where` + implicit USER | needs a per-request context; Wicket has none today |
-| `ObjectResolution` | `BookmarkedObjectWkt`/`BookmarkedObjectHolder`; `DomainObjectPage.primeForRendering` | **done (5b):** `UiObject.isVisible()` routes through the new hull overload `ObjectResolution.isObjectVisible(mo, USER)`; the resolution-level check (security fix) is separate, see S1 |
+| `ObjectResolution` | `BookmarkedObjectWkt`/`BookmarkedObjectHolder`; `DomainObjectPage.primeForRendering` | **done (5b + security addition):** `UiObject.isVisible()` routes through hull `ObjectResolution.isObjectVisible(mo, USER)`; and - after sign-off - the resolution chokepoint `BookmarkedObjectWkt.managedObject()` enforces the same check, closing S1 (see above) |
 | `MemberAccess` | `PropertyInteractionWkt`/`UiPropertyWkt` + `ActionModel` consent | **partly done (5b):** `UiActionForm` consent (the `ActionModel.isVisible/isEnabled` source) + `ParentedCollectionPanel` route through hull `MemberAccess`; the `PropertyInteractionWkt`/negotiation-model path stays legacy for phase 6 |
 | `ActionInvocation` | `ActionModel.executeActionAndReturnResult` | **not adopted (5b decision):** Wicket uses `ManagedAction.invokeWithRuleChecking` + `route()` (`RoutingService` adaptation) - richer than the hull pipeline; replacing it would not be behavior-preserving, as in RO phase 4 |
 | `InteractionErrors` | `errors/` + veto->UI mapping | adapter maps vetoes to Wicket feedback |

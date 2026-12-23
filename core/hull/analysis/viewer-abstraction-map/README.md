@@ -85,12 +85,15 @@ indistinguishable from a nonexisting one. The hull's `ObjectResolution` (landed 
 centralizes this check, and GraphQL already delegates to it; RO/W/WF adoption is a security fix, not a refactor -
 adopt per client with sign-off.
 
-*Wicket refinement (phase 5a, verified empirically):* Wicket's resolution path (`BookmarkedObjectWkt`) indeed
-lacks the check, but its page lifecycle compensates partially: `DomainObjectPage.primeForRendering` checks
-`UiObjectWkt.isVisible()` and throws an `ObjectMember.AuthorizationException` - an opaque message, so a hidden
-instance is not rendered, but it is still resolved (loaded from the store) first.  The residual gap is
-resolution-level enforcement, and any entry point that uses `BookmarkedObjectWkt` outside the page lifecycle;
-`ObjectResolution_IntegTest` (new `viewers/wicket/e2e-test` module) pins the current behaviour.
+*Wicket refinement (phase 5a, verified empirically):* Wicket's page lifecycle checks object-level visibility:
+`DomainObjectPage.primeForRendering` checks `UiObjectWkt.isVisible()` and throws an
+`ObjectMember.AuthorizationException` - an opaque message, so a hidden instance is not rendered.  However the
+object was still resolved (loaded from the store) first, and entry points using `BookmarkedObjectWkt` outside
+the page lifecycle had no check at all.  **Security addition landed (after sign-off):** the check now runs at
+the resolution chokepoint - `BookmarkedObjectWkt.managedObject()` verifies via hull
+`ObjectResolution.isObjectVisible(mo, USER)` and fails closed - so every consumer of the bookmarked-object
+model is refused an invisible object; the page-priming check remains as defence in depth.
+`ObjectResolution_IntegTest` (the `viewers/wicket/e2e-test` module) pins both levels.
 
 ### S2. `MemberHandle.Unsafe` is a consent bypass used as a convenience
 `MemberHandle.Unsafe.get/set` (and `getChoices`) skip visibility/usability checks. GraphQL main code never uses it
