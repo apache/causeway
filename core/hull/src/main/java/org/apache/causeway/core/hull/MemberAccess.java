@@ -25,6 +25,7 @@ import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.interactions.managed.InteractionVeto;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
+import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.CollectionHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectMember;
@@ -100,7 +101,11 @@ public record MemberAccess(
      *     {@link InteractionOutcome.Denied}; a visible property yields an
      *     {@link InteractionOutcome.Single}, or an {@link InteractionOutcome.Empty}
      *     if it holds no value; a visible collection yields an
-     *     {@link InteractionOutcome.Multiple}, possibly empty.  Never throws on a veto.
+     *     {@link InteractionOutcome.Multiple}, possibly empty - and, for a
+     *     USER-initiated context, excluding elements the user may not see
+     *     (hidden, removed or transient objects), mirroring the data-table row
+     *     filter; a framework/pass-through read is unaffected.  Never throws on
+     *     a veto.
      * </p>
      *
      * @return the outcome of the read
@@ -125,7 +130,12 @@ public record MemberAccess(
             }
             final Can<ManagedObject> elements = collectionHandle(coll).get(onVeto -> {})
                     .map(ManagedObjects::unpack)
-                    .orElseGet(Can::empty);
+                    .orElseGet(Can::empty)
+                    // SECURITY (CAUSEWAY-4086): exclude elements this initiator may not
+                    // see (hidden, removed or transient objects), mirroring the data-table
+                    // row filter; only USER-initiated contexts enforce element visibility,
+                    // so framework/pass-through reads are unaffected.
+                    .filter(MmVisibilityUtils.filterOn(context.initiatedBy()));
             return new InteractionOutcome.Multiple(elements);
         }
         throw new IllegalArgumentException("read() is supported for property and collection members only, but the member is: " + member);

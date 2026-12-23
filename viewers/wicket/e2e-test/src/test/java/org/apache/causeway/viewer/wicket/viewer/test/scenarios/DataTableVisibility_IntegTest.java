@@ -19,6 +19,7 @@
 package org.apache.causeway.viewer.wicket.viewer.test.scenarios;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -29,7 +30,9 @@ import org.junit.jupiter.api.Test;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
+import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
+import org.apache.causeway.core.metamodel.tabular.DataTableInteractive;
 import org.apache.causeway.viewer.wicket.model.util.PageParameterUtils;
 import org.apache.causeway.viewer.wicket.viewer.test.Abstract_IntegTest;
 import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.Archive;
@@ -51,6 +54,12 @@ import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.ArchiveEntry;
  *     dropped ("redundant, has major performance impact") and CAUSEWAY-3772
  *     dead-coded; unlike the original per-page filter, it runs once per table
  *     construction.
+ * </p>
+ *
+ * <p>
+ *     Also pins the null action-result contract of {@code DataTableInteractive.forAction}
+ *     (CAUSEWAY-4086 bug fix: a missing {@code return} made a null result throw
+ *     {@code unexpectedCodeReach} rather than yield an empty table).
  * </p>
  */
 class DataTableVisibility_IntegTest extends Abstract_IntegTest {
@@ -94,6 +103,23 @@ class DataTableVisibility_IntegTest extends Abstract_IntegTest {
             wktTester.startDomainObjectPage(PageParameterUtils.createPageParametersForBookmark(bookmark));
             wktTester.assertHtmlContains("Entry 20");
             wktTester.assertHtmlNotContains("Entry 1000");
+        });
+    }
+
+    @Test
+    void action_with_null_result_yields_an_empty_table() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var managedAction = ManagedAction
+                    .lookupAction(mo, "seal", Where.OBJECT_FORMS)
+                    .orElseThrow();
+            // BUG FIX (CAUSEWAY-4086): a null action result used to fall through the
+            // missing return and throw unexpectedCodeReach; it now yields an empty table
+            var table = DataTableInteractive.forAction(managedAction, null);
+            assertNotNull(table);
+            assertEquals(0, table.dataElementsObservable().getValue().size(),
+                    "a null action result yields an empty table");
         });
     }
 

@@ -66,7 +66,9 @@ public sealed interface InteractionOutcome {
 
     /**
      * Granted, with many values: the contents of a collection member, possibly
-     * empty.
+     * empty - and, for a USER-initiated read, excluding elements the user may
+     * not see (hidden, removed or transient objects), mirroring the data-table
+     * row filter (CAUSEWAY-4086).
      */
     record Multiple(Can<ManagedObject> elements) implements InteractionOutcome {
     }

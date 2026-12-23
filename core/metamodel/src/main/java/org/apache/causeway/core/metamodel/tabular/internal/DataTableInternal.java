@@ -89,7 +89,9 @@ implements DataTableInteractive {
             final ManagedObject actionResult) {
 
         if(actionResult==null) {
-            new DataTableInternal(managedAction, managedAction.getWhere(), Can.empty());
+            // BUG FIX (CAUSEWAY-4086): the return was missing, so a null result fell
+            // through to the instanceof check below and threw unexpectedCodeReach.
+            return new DataTableInternal(managedAction, managedAction.getWhere(), Can.empty());
         }
         if(!(actionResult instanceof PackedManagedObject))
 			throw _Exceptions.unexpectedCodeReach();

@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
@@ -33,6 +36,7 @@ import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.viewer.wicket.viewer.test.Abstract_IntegTest;
 import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.Archive;
+import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.ArchiveEntry;
 
 /**
  * Pins the hull {@link MemberAccess} checked access operations ({@code read()}, {@code write()},
@@ -93,6 +97,32 @@ class HullMemberAccess_IntegTest extends Abstract_IntegTest {
             var coll = mo.objSpec().getCollection("entries").orElseThrow();
             var memberAccess = new MemberAccess(mo, coll, MemberAccessContext.forUser());
             assertInstanceOf(InteractionOutcome.Multiple.class, memberAccess.read());
+        });
+    }
+
+    @Test
+    void read_collection_excludes_elements_hidden_from_the_user() {
+        run(() -> {
+            var archive = archiveRepository.createWithEntries(
+                    "Public Archive", "Visible content", false,
+                    List.of(
+                            new ArchiveEntry(BigDecimal.TEN, new BigDecimal("1000"), false),
+                            new ArchiveEntry(new BigDecimal("20"), new BigDecimal("2000"), false),
+                            new ArchiveEntry(new BigDecimal("1000"), new BigDecimal("9999"), true)));
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var coll = mo.objSpec().getCollection("entries").orElseThrow();
+
+            // USER-initiated: the entry hidden from the user is excluded
+            var userOutcome = assertInstanceOf(InteractionOutcome.Multiple.class,
+                    new MemberAccess(mo, coll, MemberAccessContext.forUser()).read());
+            assertEquals(2, userOutcome.elements().size(),
+                    "the entry hidden from the user is excluded");
+
+            // FRAMEWORK-initiated: always authorized by contract, unaffected
+            var frameworkOutcome = assertInstanceOf(InteractionOutcome.Multiple.class,
+                    new MemberAccess(mo, coll, MemberAccessContext.forFramework()).read());
+            assertEquals(3, frameworkOutcome.elements().size(),
+                    "a framework-initiated read is unaffected");
         });
     }
 
