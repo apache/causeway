@@ -89,6 +89,20 @@ public final class ObjectResolution {
     }
 
     /**
+     * Enforces object-level visibility on an already-adapted {@link ManagedObject},
+     * without requiring an {@link ObjectManager}: the check operates on the managed
+     * object alone.  Convenience for clients that already hold the
+     * {@link ManagedObject} (eg. the Wicket viewer's {@code UiObject.isVisible()}).
+     */
+    public static boolean isObjectVisible(
+            final ManagedObject managedObject,
+            final InteractionInitiatedBy initiatedBy) {
+        return MmVisibilityUtils.isVisible(
+                managedObject,
+                initiatedBy);
+    }
+
+    /**
      * Resolves the {@link ManagedObject} for the given {@code bookmark}, enforcing object-level
      * visibility (CAUSEWAY-4050).
      *
