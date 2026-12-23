@@ -437,16 +437,22 @@ public final class ParameterNegotiationModel {
             });
 
             // has either autoComplete, choices, or none
+            // SECURITY (CAUSEWAY-4086, C5): a hidden parameter proposes no choices/autocomplete
+            // (was: MemberHandle.Unsafe, gated elsewhere - see getVisibilityConsent()).
             this.observableParamChoices = metaModel().hasAutoComplete()
                 ? _Observables.lazy(()->
-                    MemberHandle.Unsafe.getAutoComplete(negotiationModel(), metaModel(),
-                            InteractionInitiatedBy.USER,
-                            bindableParamSearchArgument().getValue())
+                    negotiationModel().getVisibilityConsent(paramIndex).isVetoed()
+                        ? Can.<ManagedObject>empty()
+                        : MemberHandle.Unsafe.getAutoComplete(negotiationModel(), metaModel(),
+                                InteractionInitiatedBy.USER,
+                                bindableParamSearchArgument().getValue())
                     )
                 : metaModel().hasChoices()
                     ? _Observables.lazy(()->
-                        MemberHandle.Unsafe.getChoices(negotiationModel(), getMetaModel(),
-                                InteractionInitiatedBy.USER))
+                        negotiationModel().getVisibilityConsent(paramIndex).isVetoed()
+                            ? Can.<ManagedObject>empty()
+                            : MemberHandle.Unsafe.getChoices(negotiationModel(), getMetaModel(),
+                                    InteractionInitiatedBy.USER))
                     : _Observables.lazy(Can::empty);
 
             // if has autoComplete, then activate the search argument

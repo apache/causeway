@@ -65,9 +65,14 @@ public class PropertyNegotiationModel implements ManagedValue {
             ManagedObjects.isNullOrUnspecifiedOrEmpty(managedProperty.getPropertyValue()));
 
         var currentValue = managedProperty.getPropertyValue();
+        // SECURITY (CAUSEWAY-4086, C5): fuse the visibility check with the default read -
+        // a hidden property proposes no default (was: MemberHandle.Unsafe, gated elsewhere).
         var defaultValue = ManagedObjects.isNullOrUnspecifiedOrEmpty(currentValue)
             ? propMeta.isMandatory()
-                    ? ManagedObjects.nullToEmpty(getElementType(), MemberHandle.Unsafe.getDefault(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
+                    ? ManagedObjects.nullToEmpty(getElementType(),
+                            managedProperty.checkVisibility().isPresent()
+                                    ? null
+                                    : MemberHandle.Unsafe.getDefault(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
                     : ManagedObjects.nullToEmpty(getElementType(), currentValue)
             : currentValue;
 
@@ -79,16 +84,20 @@ public class PropertyNegotiationModel implements ManagedValue {
         });
 
         // has either autoComplete, choices, or none
+        // SECURITY (CAUSEWAY-4086, C5): a hidden property proposes no choices/autocomplete
+        // (was: MemberHandle.Unsafe, gated elsewhere).
         choices = propMeta.hasAutoComplete()
-        ? _Observables.lazy(()->
-            MemberHandle.Unsafe.getAutoComplete(
+        ? _Observables.lazy(()-> managedProperty.checkVisibility().isPresent()
+            ? Can.<ManagedObject>empty()
+            : MemberHandle.Unsafe.getAutoComplete(
                     managedProperty.getOwner(),
                     propMeta,
                     getSearchArgument().getValue(),
                     InteractionInitiatedBy.USER))
         : propMeta.hasChoices()
-            ? _Observables.lazy(()->
-                MemberHandle.Unsafe.getChoices(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
+            ? _Observables.lazy(()-> managedProperty.checkVisibility().isPresent()
+                ? Can.<ManagedObject>empty()
+                : MemberHandle.Unsafe.getChoices(managedProperty.getOwner(), propMeta, InteractionInitiatedBy.USER))
             : _Observables.lazy(Can::empty);
 
         // if has autoComplete, then activate the search argument
