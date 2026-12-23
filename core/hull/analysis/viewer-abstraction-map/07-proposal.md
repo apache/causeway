@@ -227,7 +227,7 @@ GraphQL) are flagged separately and require explicit approval because they chang
 | Metamodel regression | `core/mmtest` | ~209 | main gate for any `core/metamodel` change |
 | GraphQL | `viewers/graphql/test`, `test2` | 36 + 5 (~28 e2e) | strongest client gate; seed |
 | RO | `viewers/restfulobjects/test` | 4 scenario e2e (11 tests, incl. `ObjectVisibility_IntegTest`) | medium |
-| Wicket | `viewers/wicket/ui-test`, `viewers/wicket/e2e-test` | 101 unit/component + 26 e2e (incl. the hull, summary-security and data-table-visibility pins) | medium - the e2e suite landed in phase 5a |
+| Wicket | `viewers/wicket/ui-test`, `viewers/wicket/e2e-test` | 101 unit/component + 28 e2e (incl. the hull, summary-security and data-table-visibility pins) | medium - the e2e suite landed in phase 5a |
 | WrapperFactory | `core/runtimeservices/src/test`, `regressiontests/core-wrapperfactory` | units + async e2e | good |
 
 ## 6. Risks
@@ -389,7 +389,11 @@ operations landed, delegating to the metamodel checked handles (fusing the conse
 the C1 tabular pattern).  `read()` and `write()` return an `InteractionOutcome` (`Empty`/`Single`/`Multiple`/`Denied`): a consent veto
 is a `Denied`, never a throw; `choices()` maps a veto to an empty `Can`; and a member type the operation
 does not support throws `IllegalArgumentException` (an API misuse, distinct from a veto).
-Pinned by `HullMemberAccess_IntegTest` (11 tests, green).
+Pinned by `HullMemberAccess_IntegTest` (12 tests, green).  A later security addition:
+`read()` on a collection excludes elements the initiator may not see (hidden, removed or
+transient objects) via `MmVisibilityUtils.filterOn` - mirroring the data-table row filter - with
+only USER-initiated contexts enforcing element visibility; and `DataTableInternal.forAction`
+now yields an empty table for a null action result (the missing-return bug fixed).
 
 The coverage prerequisite for that adoption is also **done** (CAUSEWAY-4086): `MemberAccess` gained
 `defaultValue()` and `autoComplete()` - the `getDefault`/`getAutoComplete` access that the C2 and C5 sites
