@@ -49,8 +49,8 @@ import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.Archive;
  * </p>
  *
  * <p>
- *     Note: the {@link InteractionOutcome.Multiple} (collection) case is not pinned here, because
- *     the {@link Archive} fixture has no collection member.
+ *     The {@link InteractionOutcome.Multiple} (collection) case is pinned via the
+ *     {@code entries} collection on the {@link Archive} fixture.
  * </p>
  */
 class HullMemberAccess_IntegTest extends Abstract_IntegTest {
@@ -80,6 +80,19 @@ class HullMemberAccess_IntegTest extends Abstract_IntegTest {
             var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
             var empty = assertInstanceOf(InteractionOutcome.Empty.class, memberAccess.read());
             assertNotNull(empty.objSpec(), "the empty outcome carries the expected value type");
+        });
+    }
+
+    @Test
+    void read_collection_returns_multiple() {
+        run(() -> {
+            // the collection is empty; a collection member must read as
+            // InteractionOutcome.Multiple (not Single/Empty/Denied)
+            var archive = archiveRepository.create("Public Archive", "Visible content", false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var coll = mo.objSpec().getCollection("entries").orElseThrow();
+            var memberAccess = new MemberAccess(mo, coll, MemberAccessContext.forUser());
+            assertInstanceOf(InteractionOutcome.Multiple.class, memberAccess.read());
         });
     }
 

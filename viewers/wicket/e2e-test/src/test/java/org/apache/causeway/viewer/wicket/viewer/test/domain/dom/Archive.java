@@ -19,9 +19,14 @@
 
 package org.apache.causeway.viewer.wicket.viewer.test.domain.dom;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import org.apache.causeway.applib.annotation.Action;
@@ -82,6 +87,10 @@ public class Archive {
 
     @Getter
     private boolean confidential;
+
+    @OneToMany(mappedBy = "archive", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Getter
+    private final Set<ArchiveEntry> entries = new LinkedHashSet<>();
 
     @ObjectSupport
     public String title() {
