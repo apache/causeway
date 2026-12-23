@@ -103,9 +103,9 @@ Only two sites (verified by grep): `UiObjectWkt.java:253` (PASS_THROUGH, bookmar
 | Hull concern | Source here | Notes |
 |----------------|-------------|-------|
 | `InteractionContext` | per-model `where` + implicit USER | needs a per-request context; Wicket has none today |
-| `ObjectResolution` | `BookmarkedObjectWkt`/`BookmarkedObjectHolder`; `DomainObjectPage.primeForRendering` | behavior-preserving: route the existing page-priming `isVisible()` check through hull `ObjectResolution.isObjectVisible`; the resolution-level check (security fix) is separate, see S1 |
-| `MemberAccess` | `PropertyInteractionWkt`/`UiPropertyWkt` + `ActionModel` consent | replace legacy stack gradually |
-| `ActionInvocation` | `ActionModel.executeActionAndReturnResult` | via `ActionInteractionWkt` |
+| `ObjectResolution` | `BookmarkedObjectWkt`/`BookmarkedObjectHolder`; `DomainObjectPage.primeForRendering` | **done (5b):** `UiObject.isVisible()` routes through the new hull overload `ObjectResolution.isObjectVisible(mo, USER)`; the resolution-level check (security fix) is separate, see S1 |
+| `MemberAccess` | `PropertyInteractionWkt`/`UiPropertyWkt` + `ActionModel` consent | **partly done (5b):** `UiActionForm` consent (the `ActionModel.isVisible/isEnabled` source) + `ParentedCollectionPanel` route through hull `MemberAccess`; the `PropertyInteractionWkt`/negotiation-model path stays legacy for phase 6 |
+| `ActionInvocation` | `ActionModel.executeActionAndReturnResult` | **not adopted (5b decision):** Wicket uses `ManagedAction.invokeWithRuleChecking` + `route()` (`RoutingService` adaptation) - richer than the hull pipeline; replacing it would not be behavior-preserving, as in RO phase 4 |
 | `InteractionErrors` | `errors/` + veto->UI mapping | adapter maps vetoes to Wicket feedback |
 
 Gates: `viewers/wicket/ui-test` (unit/component) + `viewers/wicket/e2e-test` (phase 5a, landed: the

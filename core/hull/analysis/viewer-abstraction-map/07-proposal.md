@@ -196,7 +196,7 @@ into "behavior-preserving" phases.
 | **2** | **Done (CAUSEWAY-4086):** hull `ActionInvocationPipeline` landed (`negotiate` -> `execute`; `ActionInvocationOutcome` = `Granted`/`Denied`); the four GraphQL action-invocation resolvers (`RichMutationForAction`, `SimpleMutationForAction`, `RichActionInvokeResult`, `SimpleAction`) delegate, denials mapped at the viewer edge via `ActionInvocationOutcomeMapper`. | GraphQL | same - green: 160 tests, 0 failures, 1 pre-existing `@Disabled` skip |
 | **3** | **Done (CAUSEWAY-4086):** WrapperFactory handler routes consent checks through hull `MemberAccessContext`/`MemberAccess` - `Where` explicit, the `:430` REVIEW removed (`23ce39f2495`); command-executor advisor policy delegates its framework checks to `MemberAccess` (`8b977675ec3`); hull `InteractionError` landed (`00ef69aac70`). Keep events/commands/proxying. **Security addition (landed after sign-off, `c618f97110a`):** object-level visibility is enforced in the WrapperFactory `invoke` path - `DomainObjectInvocationHandler.checkObjectVisibility` vetoes hidden entities fail-closed before any member handling (mixin visibility delegates to the mixee; `ObjectVisibilityEvent` wired into the dispatcher map); hidden instances now throw `HiddenException`, analogous to the RO viewer's 404. | WrapperFactory | green: runtimeservices 79 tests, `regressiontests/base` + `regressiontests/core-wrapperfactory` 9 tests (incl. 6 new `WrapperFactory_visibility_IntegTest`), `core/mmtest` 1072 - all 0 failures |
 | **4** | **Done (CAUSEWAY-4086):** RO rendering module adopts hull `MemberAccess`/`MemberAccessContext` for its consent checks - hull dep landed (`7853db2878a`), the 7 consent callsites (`DomainObjectReprRenderer`, `AbstractObjectMemberReprRenderer`, `ContentNegotiationServiceOrgApacheCausewayV2`) route through `new MemberAccess(...).visibility()` with each site's own `(initiatedBy, where)` (`34615b185c6`). RO's action-invocation flow is **not** replaced (its per-param vetoes, semantic-constraint checks, validate-only mode, 422 mapping and `InteractionFailureHandler` are richer; the hull pipeline stays the template). **Security addition (landed after sign-off, `78467ad0e37`):** object-level visibility is enforced in the RO viewer's resolution path - `ResourceAbstract.getObjectAdapterElseThrowNotFound` filters via `ObjectResolution.isObjectVisible(..., USER)` (hull dep + `requires` added to the viewer module); hidden instances now return 404 NOT_FOUND, same as a stale bookmark (no disclosure); the `ObjectVisibility_IntegTest` hidden case flipped from the 200/empty-members pin to 404. | RO | green: `viewers/restfulobjects/test` 11 tests, 4 scenario classes (incl. `ObjectVisibility_IntegTest`) - 0 failures |
-| **5** | **5a done (CAUSEWAY-4086):** the new `viewers/wicket/e2e-test` module landed - the Wicket viewer's first in-process e2e suite (6 tests, green): `ObjectResolution_IntegTest` pins object resolution (visible renders; hidden refused with an opaque `AuthorizationException` at page priming; stale bookmark yields `ObjectNotFoundException`), `MemberInteraction_IntegTest` pins member consent and interaction (hidden member values not disclosed; inline property edit end-to-end; parameterless action executes and persists); the harness is ported from the `regressiontests` Wicket harness, and each request runs in an anonymous interaction within a transaction. **5b next:** adopt `MemberAccessContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation` in the Wicket viewer, behavior-preserving. | Wicket | `viewers/wicket/ui-test` (101 tests) + `viewers/wicket/e2e-test` (6 tests) |
+| **5** | **5a done (CAUSEWAY-4086):** the new `viewers/wicket/e2e-test` module landed - the Wicket viewer's first in-process e2e suite (6 tests, green): `ObjectResolution_IntegTest` pins object resolution (visible renders; hidden refused with an opaque `AuthorizationException` at page priming; stale bookmark yields `ObjectNotFoundException`), `MemberInteraction_IntegTest` pins member consent and interaction (hidden member values not disclosed; inline property edit end-to-end; parameterless action executes and persists); the harness is ported from the `regressiontests` Wicket harness, and each request runs in an anonymous interaction within a transaction. **5b done (CAUSEWAY-4086):** the Wicket viewer consent checks route through the hull - `UiActionForm.getVisibilityConsent/getUsabilityConsent` (viewers/commons; the consent source of `ActionModel.isVisible/isEnabled`; outside commons, consumed by Wicket only) via `MemberAccess` with each callsite own `(USER, Where, ACCESS)`, guards kept; `ParentedCollectionPanel` collection visibility via `MemberAccess`; `UiObject.isVisible()` - the object-visibility primitive behind `DomainObjectPage.primeForRendering` - via the new hull overload `ObjectResolution.isObjectVisible(mo, USER)`.  `ActionInvocation` is **not** adopted, as in RO phase 4: Wicket invocation is richer (`ManagedAction.invokeWithRuleChecking` = rule-checking execution + `route()` with `RoutingService` adaptation), so replacing it would not be behavior-preserving; the hull pipeline stays the template. | Wicket | `viewers/wicket/ui-test` (101 tests) + `viewers/wicket/e2e-test` (6 tests) |
 | **6** | Retire legacy `Managed*`/`*Interaction`/`ParameterNegotiationModel` usage as the hull covers it; audit every remaining `MemberHandle.Unsafe` call site and document why it is safe. | all | `core/mmtest` + all client gates |
 
 Each phase is one behavior-preserving commit series; the security additions (object-level visibility outside
@@ -326,8 +326,34 @@ Editing.ENABLED)`; properties are readonly by default in v4) edits inline end-to
 parameterless action (`seal`) executes directly and persists.  Existing gates unaffected:
 `viewers/wicket/ui-test` 101 tests, `viewers/wicket/viewer` 17 tests - all green.
 
-Next: phase 5b - adopt `MemberAccessContext`, `ObjectResolution`, `MemberAccess`, `ActionInvocation`
-in the Wicket viewer, behavior-preserving, gated on `viewers/wicket/e2e-test` +
-`viewers/wicket/ui-test`.  The long-term destination remains `ObjectFacade` (section 2) - the
-facade-first shape that turns resolution + visibility + member access + action invocation into one
-client-agnostic entry point.
+Phase 5b is **done** (CAUSEWAY-4086): the Wicket viewer consent checks route through the hull,
+behavior-preserving, gated on `viewers/wicket/e2e-test` (6 tests) + `viewers/wicket/ui-test`
+(101 tests), both green.
+
+- `viewers/commons/model` takes the hull dependency (pom + module-info, mirroring the restfulobjects
+  rendering module), and `UiActionForm.getVisibilityConsent/getUsabilityConsent` - the consent source
+  of `ActionModel.isVisible/isEnabled` and the other Wicket action UI - route through hull
+  `MemberAccess`/`MemberAccessContext` with each callsite own `(USER, Where, ACCESS)`; the two guards
+  of `getVisibilityConsent` (missing action owner; hidden owner type) are kept as-is.  Outside
+  viewers/commons, `UiActionForm`/`HasManagedAction` is consumed by the Wicket viewer only.
+- The wicket ui module takes the hull dependency, and `ParentedCollectionPanel` collection visibility
+  (`collectionMetaModel.isVisible(objectAdapter, USER, Where.OBJECT_FORMS)`) routes through hull
+  `MemberAccess`.
+- Hull `ObjectResolution` gains an `isObjectVisible(ManagedObject, InteractionInitiatedBy)` overload
+  (the check operates on the managed object alone), and `UiObject.isVisible()` - the object-level
+  visibility primitive behind `DomainObjectPage.primeForRendering`, pinned by
+  `ObjectResolution_IntegTest` - routes through it.
+- `ActionInvocation` is **not** adopted for Wicket, as decided for RO in phase 4: Wicket invocation
+  goes through `ManagedAction.invokeWithRuleChecking` (rule-checking execution) + `route()`
+  (`RoutingService` adaptation), which is richer than the hull pipeline (plain `execute` +
+  null-normalisation); replacing it would not be behavior-preserving.  The hull pipeline stays the
+  template for future clients.
+- Remaining legacy, for phase 6: `UiParameter.whetherHidden/disabledReason` and
+  `PropertyModel.validate` still go through `ParameterNegotiationModel` (the legacy stack hardcodes
+  `USER` internally); and the resolution-level `ObjectResolution` check in `BookmarkedObjectWkt`
+  remains a separate, sign-off-gated security addition (finding S1).
+
+Next: phase 6 - retire the legacy `Managed*`/`*Interaction`/`ParameterNegotiationModel` usage as the
+hull covers it, and audit every remaining `MemberHandle.Unsafe` callsite.  The long-term destination
+remains `ObjectFacade` (section 2) - the facade-first shape that turns resolution + visibility +
+member access + action invocation into one client-agnostic entry point.

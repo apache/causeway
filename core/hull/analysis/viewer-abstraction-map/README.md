@@ -140,9 +140,13 @@ page priming, see the S1 refinement above); a stale bookmark yields `ObjectNotFo
 a visible property edits inline end-to-end, and a parameterless action executes and persists.
 The harness (`WicketApplication_forTesting`, `DomainObjectPageTester`) is ported from the
 `regressiontests` Wicket harness, generalized, and each request runs in an anonymous interaction within a
-transaction, as a production Wicket request does. Next: phase 5b - adopt `MemberAccessContext`,
-`ObjectResolution`, `MemberAccess` and `ActionInvocation` in the Wicket viewer, behavior-preserving,
-gated on this suite plus `viewers/wicket/ui-test`.
+transaction, as a production Wicket request does. Phase 5b is **done** (CAUSEWAY-4086): the Wicket viewer consent checks route through the hull -
+`UiActionForm` consent (the `ActionModel.isVisible/isEnabled` source) and `ParentedCollectionPanel`
+via `MemberAccess`; `UiObject.isVisible()` via the new hull overload
+`ObjectResolution.isObjectVisible(mo, USER)`; `ActionInvocation` not adopted (Wicket invocation is
+richer - `invokeWithRuleChecking` + `RoutingService` adaptation - as in RO phase 4); the
+`ParameterNegotiationModel` path stays legacy for phase 6.  Gates green: `viewers/wicket/e2e-test`
+(6) + `viewers/wicket/ui-test` (101) + `viewers/graphql/test`+`test2` (160).
 
 ---
 *Generated 2026-12-20 on branch `4050-obj.vis.guard`; updated 2026-12-21 for the hull pilot
@@ -151,4 +155,6 @@ gated on this suite plus `viewers/wicket/ui-test`.
 GraphQL's two `asPojo` resolvers deduped into `ObjectResolution`, `ObjectVisibility_IntegTest` wired as
 the acceptance test (6/6 green); updated 2026-12-23 for phase 5a (CAUSEWAY-4086): the
 `viewers/wicket/e2e-test` module landed with the Wicket viewer's first e2e suite (6 tests, green), and the
-S1 finding was refined with the empirically verified Wicket page-priming check.*
+S1 finding was refined with the empirically verified Wicket page-priming check; updated 2026-12-23 for
+phase 5b (CAUSEWAY-4086): the Wicket viewer consent checks route through the hull (`UiActionForm`,
+`ParentedCollectionPanel`, `UiObject.isVisible`), gates green.*
