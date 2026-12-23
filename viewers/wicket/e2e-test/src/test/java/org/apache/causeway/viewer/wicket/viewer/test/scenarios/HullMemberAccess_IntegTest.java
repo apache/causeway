@@ -16,16 +16,18 @@
  *  specific language governing permissions and limitations
  *  under the License.
  */
-
 package org.apache.causeway.viewer.wicket.viewer.test.scenarios;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
+import org.apache.causeway.core.hull.InteractionOutcome;
 import org.apache.causeway.core.hull.MemberAccess;
 import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -40,9 +42,15 @@ import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.Archive;
  *     The hull module has no test harness of its own, so the operations - which any viewer will
  *     delegate to in the phase-6 retirement - are pinned here, where a booted metamodel context,
  *     a domain with hidden / editable / read-only members, and transactional boundaries are all
- *     to hand.  The key behaviour pinned: a consent veto maps to an empty result (never a throw),
- *     and a member type the operation does not support is an {@link IllegalArgumentException}
- *     (an API misuse, distinct from a veto).
+ *     to hand.  The key behaviour pinned: {@code read()} and {@code write()} return an
+ *     {@link InteractionOutcome}, and a consent veto is an {@link InteractionOutcome.Denied}
+ *     (never a throw); a member type the operation does not support is an
+ *     {@link IllegalArgumentException} (an API misuse, distinct from a veto).
+ * </p>
+ *
+ * <p>
+ *     Note: the {@link InteractionOutcome.Multiple} (collection) case is not pinned here, because
+ *     the {@link Archive} fixture has no collection member.
  * </p>
  */
 class HullMemberAccess_IntegTest extends Abstract_IntegTest {
@@ -52,25 +60,37 @@ class HullMemberAccess_IntegTest extends Abstract_IntegTest {
     // actions: rename, merge, seal.
 
     @Test
-    void read_visible_property_returns_value() {
+    void read_visible_property_returns_single() {
         run(() -> {
             var archive = archiveRepository.create("Public Archive", "Visible content", false);
             var mo = metaModelContext.getObjectManager().adapt(archive);
             var prop = mo.objSpec().getProperty("label").orElseThrow();
             var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
-            var value = memberAccess.read().map(ManagedObject::getPojo);
-            assertEquals("Public Archive", value.orElse(null));
+            var single = assertInstanceOf(InteractionOutcome.Single.class, memberAccess.read());
+            assertEquals("Public Archive", single.element().getPojo());
         });
     }
 
     @Test
-    void read_hidden_property_returns_empty_not_throw() {
+    void read_valueless_property_returns_empty() {
+        run(() -> {
+            var archive = archiveRepository.create("Public Archive", null, false);
+            var mo = metaModelContext.getObjectManager().adapt(archive);
+            var prop = mo.objSpec().getProperty("content").orElseThrow();
+            var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
+            var empty = assertInstanceOf(InteractionOutcome.Empty.class, memberAccess.read());
+            assertNotNull(empty.objSpec(), "the empty outcome carries the expected value type");
+        });
+    }
+
+    @Test
+    void read_hidden_property_returns_denied() {
         run(() -> {
             var archive = archiveRepository.create("Public Archive", "Visible content", false);
             var mo = metaModelContext.getObjectManager().adapt(archive);
             var prop = mo.objSpec().getProperty("secretNote").orElseThrow();
             var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
-            assertTrue(memberAccess.read().isEmpty(), "a hidden member must read as empty, not throw");
+            assertInstanceOf(InteractionOutcome.Denied.class, memberAccess.read());
         });
     }
 
@@ -82,7 +102,7 @@ class HullMemberAccess_IntegTest extends Abstract_IntegTest {
             var prop = mo.objSpec().getProperty("label").orElseThrow();
             var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
             var proposed = ManagedObject.adaptProperty(prop, "Renamed By Hull");
-            assertTrue(memberAccess.write(proposed).isPresent(), "write must succeed for a visible, usable, valid property");
+            assertInstanceOf(InteractionOutcome.Single.class, memberAccess.write(proposed));
             return bookmarkService.bookmarkFor(archive).orElseThrow();
         });
         String persisted = call(() -> bookmarkService.lookup(bookmark, Archive.class).orElseThrow().getLabel());
@@ -90,26 +110,26 @@ class HullMemberAccess_IntegTest extends Abstract_IntegTest {
     }
 
     @Test
-    void write_hidden_property_returns_empty_not_throw() {
+    void write_hidden_property_returns_denied() {
         run(() -> {
             var archive = archiveRepository.create("Public Archive", "Visible content", false);
             var mo = metaModelContext.getObjectManager().adapt(archive);
             var prop = mo.objSpec().getProperty("secretNote").orElseThrow();
             var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
             var proposed = ManagedObject.adaptProperty(prop, "whatever");
-            assertTrue(memberAccess.write(proposed).isEmpty(), "write to a hidden member must be vetoed, not throw");
+            assertInstanceOf(InteractionOutcome.Denied.class, memberAccess.write(proposed));
         });
     }
 
     @Test
-    void write_readonly_property_returns_empty_not_throw() {
+    void write_readonly_property_returns_denied() {
         run(() -> {
             var archive = archiveRepository.create("Public Archive", "Visible content", false);
             var mo = metaModelContext.getObjectManager().adapt(archive);
             var prop = mo.objSpec().getProperty("content").orElseThrow();
             var memberAccess = new MemberAccess(mo, prop, MemberAccessContext.forUser());
             var proposed = ManagedObject.adaptProperty(prop, "changed");
-            assertTrue(memberAccess.write(proposed).isEmpty(), "write to a read-only member must be vetoed, not throw");
+            assertInstanceOf(InteractionOutcome.Denied.class, memberAccess.write(proposed));
         });
     }
 

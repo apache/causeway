@@ -18,7 +18,7 @@
  */
 package org.apache.causeway.viewer.graphql.model.domain.common;
 
-import org.apache.causeway.core.hull.ActionInvocationOutcome;
+import org.apache.causeway.core.hull.InteractionOutcome;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
 import org.apache.causeway.viewer.graphql.model.exceptions.DisabledException;
 import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
@@ -26,34 +26,36 @@ import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import lombok.experimental.UtilityClass;
 
 /**
- * Maps a hull {@link ActionInvocationOutcome} onto the GraphQL viewer's error
+ * Maps a hull {@link InteractionOutcome} onto the GraphQL viewer's error
  * vocabulary, at the edge, instead of each action-invocation callsite
  * re-deriving the consent checks and their denial reasons
  * (CWE-863; CAUSEWAY-4086).
  * <p>
  * Parity with the pre-pipeline resolvers is intentional:
  * <ul>
- * <li>{@code Granted} - the resulting pojo; for a void action the payload is
- *     {@code ManagedObject.empty(...)}, whose pojo is {@code null}.</li>
+ * <li>{@code Single} - the resulting pojo.</li>
+ * <li>{@code Empty} - a void action, whose pojo is {@code null}.</li>
  * <li>{@code Denied}(HIDDEN) - {@link HiddenException}.</li>
  * <li>{@code Denied}(READONLY) - {@link DisabledException}.</li>
  * <li>any other denial - {@link IllegalArgumentException} carrying the veto's
  *     reason (eg. an invalid argument set), defaulting to {@code "Invalid"}.</li>
  * </ul>
  *
- * @see ActionInvocationOutcome
+ * @see InteractionOutcome
  */
 @UtilityClass
-public final class ActionInvocationOutcomeMapper {
+public final class InteractionOutcomeMapper {
 
     /**
      * Maps the given {@code outcome} onto the GraphQL viewer's vocabulary;
      * throws for any denial.
      */
-    public Object map(final ActionInvocationOutcome outcome, final ObjectAction objectAction) {
+    public Object map(final InteractionOutcome outcome, final ObjectAction objectAction) {
         return switch (outcome) {
-            case ActionInvocationOutcome.Granted granted -> granted.payload().getPojo();
-            case ActionInvocationOutcome.Denied denied -> throw denialAsException(denied, objectAction);
+            case InteractionOutcome.Single single -> single.element().getPojo();
+            case InteractionOutcome.Empty ignored -> null;
+            case InteractionOutcome.Multiple ignored -> throw new IllegalStateException("Unexpected multiple-value outcome for action invocation of: " + objectAction);
+            case InteractionOutcome.Denied denied -> throw denialAsException(denied, objectAction);
         };
     }
 
@@ -64,7 +66,7 @@ public final class ActionInvocationOutcomeMapper {
      * invalid argument set).
      */
     private static RuntimeException denialAsException(
-            final ActionInvocationOutcome.Denied denied,
+            final InteractionOutcome.Denied denied,
             final ObjectAction objectAction) {
         return switch (denied.veto().vetoType()) {
             case HIDDEN -> new HiddenException(objectAction.getFeatureIdentifier());

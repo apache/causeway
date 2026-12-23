@@ -18,11 +18,11 @@
  */
 package org.apache.causeway.core.hull;
 
-import java.util.Optional;
-
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.consent.Consent;
+import org.apache.causeway.core.metamodel.interactions.managed.InteractionVeto;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.CollectionHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectMember;
@@ -56,7 +56,9 @@ import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
  * {@link #usability()}); phase 6 adds the checked {@link #read()}, {@link #write()}
  * and {@link #choices()} operations, which delegate to the metamodel's checked
  * handles and fuse the consent check with the access (analysis finding S4).
- * A consent veto maps to an empty result - these operations do not throw.
+ * {@link #read()} and {@link #write()} return an {@link InteractionOutcome}: a
+ * consent veto is an {@link InteractionOutcome.Denied}, never a throw;
+ * {@link #choices()} maps a veto to an empty {@link Can}.
  * </p>
  *
  * @see MemberAccessContext
@@ -91,24 +93,38 @@ public record MemberAccess(
      * (for a collection).
      *
      * <p>
-     *     Delegates to the metamodel's checked handle, which evaluates the
-     *     member's visibility in this context before accessing it.  A consent
-     *     veto maps to {@link Optional#empty()} - this does not throw, so a
-     *     hidden member is indistinguishable from one without a value (the
-     *     same "existence not disclosed" stance as {@link ObjectResolution}).
-     *     A client that must distinguish, or report, the denial can check
-     *     {@link #visibility()} first.
+     *     Checks the member's visibility in this context, then delegates to the
+     *     metamodel's checked handle.  A hidden member yields an
+     *     {@link InteractionOutcome.Denied}; a visible property yields an
+     *     {@link InteractionOutcome.Single}, or an {@link InteractionOutcome.Empty}
+     *     if it holds no value; a visible collection yields an
+     *     {@link InteractionOutcome.Multiple}, possibly empty.  Never throws on a veto.
      * </p>
      *
-     * @return the value/contents, or empty if the member is hidden
+     * @return the outcome of the read
      * @throws IllegalArgumentException if the member is neither a property nor a collection (an API misuse, distinct from a consent veto)
      */
-    public Optional<ManagedObject> read() {
+    public InteractionOutcome read() {
         if(member instanceof OneToOneAssociation prop) {
-            return propertyHandle(prop).get(onVeto -> {});
+            final Consent visibility = visibility();
+            if(visibility.isVetoed()) {
+                return new InteractionOutcome.Denied(InteractionVeto.hidden(visibility));
+            }
+            final var value = propertyHandle(prop).get(onVeto -> {});
+            if(value.isPresent()) {
+                return new InteractionOutcome.Single(value.get());
+            }
+            return new InteractionOutcome.Empty(prop.getElementType());
         }
         if(member instanceof OneToManyAssociation coll) {
-            return collectionHandle(coll).get(onVeto -> {});
+            final Consent visibility = visibility();
+            if(visibility.isVetoed()) {
+                return new InteractionOutcome.Denied(InteractionVeto.hidden(visibility));
+            }
+            final Can<ManagedObject> elements = collectionHandle(coll).get(onVeto -> {})
+                    .map(ManagedObjects::unpack)
+                    .orElseGet(Can::empty);
+            return new InteractionOutcome.Multiple(elements);
         }
         throw new IllegalArgumentException("read() is supported for property and collection members only, but the member is: " + member);
     }
@@ -118,23 +134,35 @@ public record MemberAccess(
      * usable and the proposed value is valid.
      *
      * <p>
-     *     Delegates to the metamodel handle's {@code validateAndSet}, which
-     *     checks visibility, usability and validity (in that order) before
-     *     setting.  A consent veto maps to {@link Optional#empty()} - this does
-     *     not throw.  A client that must report the denial can check
-     *     {@link #visibility()} / {@link #usability()} first.
+     *     Checks visibility, usability and validity (in that order), then
+     *     delegates the actual set to the metamodel handle's
+     *     {@code validateAndSet}.  A veto at any check yields an
+     *     {@link InteractionOutcome.Denied} carrying the governing
+     *     {@link InteractionVeto}; success yields an {@link InteractionOutcome.Single}
+     *     carrying the updated target.  Never throws on a veto.
      * </p>
      *
      * @param proposedValue the new value, as a {@link ManagedObject}
-     * @return the updated target on success, or empty if the write was vetoed
+     * @return the outcome of the write
      * @throws IllegalArgumentException if the member is not a property (an API misuse, distinct from a consent veto)
      */
-    public Optional<ManagedObject> write(final ManagedObject proposedValue) {
+    public InteractionOutcome write(final ManagedObject proposedValue) {
         if(member instanceof OneToOneAssociation prop) {
-            final boolean set = propertyHandle(prop).validateAndSet(proposedValue, onVeto -> {});
-            return set
-                    ? Optional.of(target)
-                    : Optional.empty();
+            final var handle = propertyHandle(prop);
+            final Consent visibility = visibility();
+            if(visibility.isVetoed()) {
+                return new InteractionOutcome.Denied(InteractionVeto.hidden(visibility));
+            }
+            final Consent usability = usability();
+            if(usability.isVetoed()) {
+                return new InteractionOutcome.Denied(InteractionVeto.readonly(usability));
+            }
+            final Consent validity = handle.validity(proposedValue);
+            if(validity.isVetoed()) {
+                return new InteractionOutcome.Denied(InteractionVeto.invalid(validity));
+            }
+            handle.validateAndSet(proposedValue, onVeto -> {});
+            return new InteractionOutcome.Single(target);
         }
         throw new IllegalArgumentException("write() is supported for property members only, but the member is: " + member);
     }

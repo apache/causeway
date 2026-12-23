@@ -29,7 +29,7 @@ import lombok.experimental.UtilityClass;
 
 /**
  * Hull pipeline for invoking a domain action: {@link #negotiate negotiate}, then
- * {@link #execute execute}, returning a non-generic {@link ActionInvocationOutcome}.
+ * {@link #execute execute}, returning a non-generic {@link InteractionOutcome}.
  * Shared by all Causeway clients (the GraphQL, RestfulObjects and Wicket viewers,
  * and the WrapperFactory).
  *
@@ -64,7 +64,7 @@ import lombok.experimental.UtilityClass;
  * it identically.  Callers that must enforce it do so before negotiating (see
  * {@link ObjectResolution#isObjectVisible}).
  *
- * @see ActionInvocationOutcome
+ * @see InteractionOutcome
  * @see ActionInvocationNegotiation
  * @see MemberAccessContext
  */
@@ -88,11 +88,11 @@ public final class ActionInvocationPipeline {
      * Executes a negotiated invocation: validates the action's visibility, usability
      * and argument-set validity (in that order), and executes it only if all pass.
      *
-     * @return a {@link ActionInvocationOutcome.Granted} carrying the action's
-     *         result, or an {@link ActionInvocationOutcome.Denied} carrying the
-     *         governing {@link InteractionVeto}.
+     * @return an {@link InteractionOutcome.Single} or {@link InteractionOutcome.Empty}
+     *         carrying the action result, or an {@link InteractionOutcome.Denied}
+     *         carrying the governing {@link InteractionVeto}.
      */
-    public static ActionInvocationOutcome execute(final ActionInvocationNegotiation negotiation) {
+    public static InteractionOutcome execute(final ActionInvocationNegotiation negotiation) {
         final var action = negotiation.action();
         final var actionOwner = negotiation.actionOwner();
         final var context = negotiation.context();
@@ -103,25 +103,25 @@ public final class ActionInvocationPipeline {
 
         final Consent visible = action.isVisible(actionOwner, initiatedBy, where);
         if (visible.isVetoed()) {
-            return new ActionInvocationOutcome.Denied(InteractionVeto.hidden(visible));
+            return new InteractionOutcome.Denied(InteractionVeto.hidden(visible));
         }
 
         final Consent usable = action.isUsable(actionOwner, initiatedBy, where);
         if (usable.isVetoed()) {
-            return new ActionInvocationOutcome.Denied(InteractionVeto.readonly(usable));
+            return new InteractionOutcome.Denied(InteractionVeto.readonly(usable));
         }
 
         final InteractionHead head = action.interactionHead(actionOwner);
 
         final Consent valid = action.isArgumentSetValid(head, arguments, initiatedBy);
         if (valid.isVetoed()) {
-            return new ActionInvocationOutcome.Denied(InteractionVeto.invalid(valid));
+            return new InteractionOutcome.Denied(InteractionVeto.invalid(valid));
         }
 
         final ManagedObject result = action.execute(head, arguments, initiatedBy);
         return result == null
-                ? new ActionInvocationOutcome.Granted(ManagedObject.empty(action.getReturnType()))
-                : new ActionInvocationOutcome.Granted(result);
+                ? new InteractionOutcome.Empty(action.getReturnType())
+                : new InteractionOutcome.Single(result);
     }
 
 }

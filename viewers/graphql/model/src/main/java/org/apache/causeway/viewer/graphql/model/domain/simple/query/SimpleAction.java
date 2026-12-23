@@ -49,7 +49,7 @@ import org.apache.causeway.core.metamodel.spec.feature.OneToOneActionParameter;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
-import org.apache.causeway.viewer.graphql.model.domain.common.ActionInvocationOutcomeMapper;
+import org.apache.causeway.viewer.graphql.model.domain.common.InteractionOutcomeMapper;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.ObjectInteractor;
 import org.apache.causeway.viewer.graphql.model.domain.common.query.ObjectFeatureUtils;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
@@ -320,7 +320,7 @@ public class SimpleAction
         var argumentManagedObjects = argumentManagedObjectsFor(environment, objectAction, context.bookmarkService);
 
         var negotiation = ActionInvocationPipeline.negotiate(managedObject, objectAction, accessContext, argumentManagedObjects);
-        return ActionInvocationOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
+        return InteractionOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
     }
 
 }

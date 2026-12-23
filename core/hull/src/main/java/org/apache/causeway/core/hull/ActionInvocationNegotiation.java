@@ -43,7 +43,7 @@ import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
  * hull therefore receives the arguments ready-made, and remains client-agnostic.
  *
  * @see ActionInvocationPipeline
- * @see ActionInvocationOutcome
+ * @see InteractionOutcome
  */
 public record ActionInvocationNegotiation(
         ObjectAction action,
