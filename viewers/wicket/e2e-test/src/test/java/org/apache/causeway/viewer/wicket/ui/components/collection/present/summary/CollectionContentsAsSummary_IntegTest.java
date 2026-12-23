@@ -19,6 +19,7 @@
 package org.apache.causeway.viewer.wicket.ui.components.collection.present.summary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -90,6 +91,8 @@ class CollectionContentsAsSummary_IntegTest extends Abstract_IntegTest {
             assertEquals(new BigDecimal("15.00"), summary.getAverage());
             assertEquals(new BigDecimal("10"), summary.getMin());
             assertEquals(new BigDecimal("20"), summary.getMax());
+            assertFalse(summary.isHiddenOnEveryElement(),
+                    "a visible member is rendered as a summary row");
         });
     }
 
@@ -108,6 +111,8 @@ class CollectionContentsAsSummary_IntegTest extends Abstract_IntegTest {
             assertNull(summary.getMax(), "the hidden member contributes nothing to the max");
             assertTrue(summary.getValues().stream().allMatch(Objects::isNull),
                     "the hidden member discloses no per-element values");
+            assertTrue(summary.isHiddenOnEveryElement(),
+                    "a member denied on every element is not rendered at all");
         });
     }
 
