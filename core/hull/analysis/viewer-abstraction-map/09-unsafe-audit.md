@@ -112,16 +112,22 @@ phase 6; the fix landed as an explicitly-approved security change, pinned by
 `CollectionContentsAsSummary_IntegTest` (3 tests: the summary view is offered for an element type with a
 BigDecimal member; a visible member aggregates; a member hidden in the table context discloses nothing).
 
-**Residual, recorded for follow-up:**
+**Residuals - both closed (CAUSEWAY-4086):**
 
-1. A member hidden on *every* element still renders an all-zero summary row: the property label is
-   disclosed, no values are.  Fusing that away (skipping the row when every read is `Denied`) is a small
-   follow-up.
-2. **Element-level (deferred):** the summary aggregates over the data table's rows, and the data table's
-   hidden-*object* row filter (`ignoreHidden(...)` over an `ObjectVisibilityContext` at `Where.ALL_TABLES`)
-   is commented out in `DataTableInternal` (lines 328-341) and called nowhere - hidden collection *objects*
-   may therefore appear among the aggregated rows.  The member-level fix does not catch this: it checks
-   the member's visibility, not the target object's.  A metamodel-wide concern; deferred as its own item.
+1. ~~A member hidden on *every* element still renders an all-zero summary row~~ - closed in
+   `1e502480c43`: the `Summary` counts the denied reads and exposes `isHiddenOnEveryElement()`; the
+   panel skips the row in that case, so the member is not disclosed even as a zero row.  (An empty
+   collection keeps the existing zero-row behaviour: no element to evaluate visibility against, and no
+   values disclosed.)
+2. ~~Element-level: hidden collection objects among the aggregated rows~~ - closed in
+   `368f657f148`: `DataTableInternal` now filters its elements through
+   `MmVisibilityUtils.filterOn(USER)` - the element-visibility filter the metamodel already applies to
+   choices and autocomplete - once per table construction.  This restores the intent of ISIS-985
+   (dropped in CAUSEWAY-2297 as "redundant, has major performance impact" - it was neither: nothing
+   upstream filtered elements, and once per construction the cost is sustainable; dead-coded in
+   CAUSEWAY-3772), and covers every consumer of the table layer: Wicket tables and summaries, GraphQL
+   collection windows, action result tables.  Pinned by `DataTableVisibility_IntegTest` and a new case
+   in `CollectionContentsAsSummary_IntegTest`.
 
 ## C3 - Pass-through (safe by contract)
 
