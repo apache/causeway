@@ -180,9 +180,10 @@ sites (C3, C4) are always authorized by contract and disclose nothing a consent 
 
 1. **The S4 fragile pattern (C2).**  The viewer-commons `getDefault/getChoices/getAutoComplete` sites
    and the Wicket summary site separate the consent check from the access.  They are safe today because
-   the gate is upstream, but the eventual fix is the hull `MemberAccess` checked `read()`/`write()`/
-   `choices()` operations - landed in phase 6 (CAUSEWAY-4086), pinned by `HullMemberAccess_IntegTest`;
-   migrating these C2 sites onto the hull operations is the next step.
+   the gate is upstream, but the eventual fix is the hull `MemberAccess` checked operations - `read()`/`write()`/`choices()` plus
+   `defaultValue()`/`autoComplete()` (the latter two covering the `getDefault`/`getAutoComplete` access
+   these sites use; `autoComplete()` is defensive against the metamodel null-facet NPE) - landed in phase 6
+   (CAUSEWAY-4086), pinned by `HullMemberAccess_IntegTest`; migrating these C2 sites onto them is the next step.
 2. **The Excel `_CellMarshaller` `null` initiator (C6).**  Passing `null` as `initiatedBy` to
    `Unsafe.get` is unusual; it is part of the export path and relies on upstream gating, but it merits
    a dedicated look (it is an extension concern, outside the four hull clients).
