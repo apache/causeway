@@ -48,5 +48,6 @@ rootProject.name = "kroviz"
 // lives in the root 'build.gradle.kts'.
 include(":kvision")
 include(":vaadin")
+include(":client")
 include(":model")
 include(":snapshots")

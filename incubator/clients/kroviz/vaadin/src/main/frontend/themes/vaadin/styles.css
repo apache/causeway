@@ -1,0 +1,9 @@
+/* Kroviz Vaadin client theme. */
+
+:host(.kroviz-login) {
+    padding: 2rem;
+}
+
+:host(.kroviz-drawer) {
+    padding: 1rem;
+}

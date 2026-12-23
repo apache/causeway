@@ -123,8 +123,10 @@ note top of VAADIN
     abstraction replacing <b>RoXmlHttpRequest</b>,
     <b>XmlHelper</b> as expect/actual, and a <b>BaseHandler</b> /
     <b>BaseAggregator</b> layer free of KVision
-    ( today <b>handler/**</b> and <b>core/aggregator/**</b>
-    already import <i>io.kvision</i> zero times )
+    ( today <b>handler/**</b>, <b>core/aggregator/**</b> and
+    <b>to/bs/**</b> import <i>io.kvision</i> zero times;
+    <b>core/model/**</b> has exactly one import —
+    <b>CollectionDM</b> uses <i>observableListOf</i> )
     moved into a <b>:client</b> project.
 end note
 

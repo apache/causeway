@@ -22,10 +22,12 @@
 //
 //   :kvision    the KVision based Kotlin/JS user interface (this is what the Maven
 //               wrapper pom builds and packages)
+//   :client     platform independent client layer (view models, RO response
+//               decoding, HTTP transport abstraction; JS *and* JVM)
 //   :model      platform independent RESTful Objects DTO layer (JS *and* JVM),
 //               reusable by other front ends
-//   :vaadin     (placeholder) Vaadin based JVM client, reusing the JVM target of
-//               ':model'
+//   :vaadin     Vaadin based JVM client, reusing the JVM targets of ':model'
+//               and ':client'
 //   :snapshots  recorded RESTful Objects responses, shared by the test suites of
 //               the other modules
 //
@@ -39,11 +41,18 @@ plugins {
     kotlin("plugin.serialization") version kotlinVersion apply false
     val kvisionVersion: String by System.getProperties()
     id("io.kvision") version kvisionVersion apply false
+    id("org.springframework.boot") version "3.5.3" apply false
+    id("io.spring.dependency-management") version "1.1.7" apply false
 }
 
 subprojects {
     repositories {
-        maven("https://repository.int.kn/nexus/content/repositories/thirdparty/")
+        // The internal Knime nexus is only reachable from the Knime network;
+        // it is enabled via the 'KNIME_NEXUS' environment variable, otherwise
+        // it would break every build (and dependency resolution) off-network.
+        if (System.getenv("KNIME_NEXUS") != null) {
+            maven("https://repository.int.kn/nexus/content/repositories/thirdparty/")
+        }
         mavenCentral()
         mavenLocal()
     }

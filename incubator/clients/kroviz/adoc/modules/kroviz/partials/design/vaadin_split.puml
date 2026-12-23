@@ -27,7 +27,6 @@ package ":vaadin  —  JVM + Vaadin Flow      [ planned ]" as VA #FFF2CC {
   component "Vaadin Application Layer\n(state, view wiring)" as VAPP
   component "JVM HTTP/JSON Transport\n(replaces RoXmlHttpRequest)" as VTR
   VUI <--> VAPP
-  VAPP <--> VTR
 }
 
 User <--> KUI : HTTP\n(served as webjar from the backend)
@@ -47,16 +46,38 @@ note top of KV
 end note
 
 ' =====================================================================
-' Shared, platform independent
+' Shared across both front ends — one Kotlin codebase, js + jvm
 ' =====================================================================
-package ":model  —  Kotlin multiplatform (js + jvm)      [ exists ]" as MODEL #DCE6F1 {
-  component "RESTful Objects Transfer Objects (to/**)\nTObject - Property - Collection\nAction - Argument - Link - Icon - ...\nthe only place the RO wire\nformat is understood" as TO
-  component "Strings - Xml - Log\n(expect/actual per target)" as MH
-  TO -[hidden]- MH
+package "Shared across both front ends  —  Kotlin multiplatform (js + jvm)" as SHARED #F4F4F4 {
+
+  package ":model  —  RO wire format      [ exists ]" as MODEL #DCE6F1 {
+    component "RESTful Objects Transfer Objects (to/**)\nTObject - Property - Collection\nAction - Argument - Link - Icon - ...\nthe only place the RO wire\nformat is understood" as TO
+    component "Strings - Xml - Log\n(expect/actual per target)" as MH
+    TO -[hidden]- MH
+  }
+
+  package ":client  —  shared client layer      [ planned ]" as CLIENT #FFF2CC {
+    component "ResponseHandler chain + Aggregators\n+ display models + to/bs layout binding\n(extracted from :kvision:\nhandler/** - core/aggregator/**\n- core/model/** - to/bs/**)" as CH
+  }
 }
 
-KV .> MODEL : "compile (js)"
-VA ..> MODEL : "compile (jvm)"
+note bottom of CLIENT
+    Extraction checklist (from :kvision):
+    1. move <b>handler/**</b>, <b>core/aggregator/**</b>,
+       <b>core/model/**</b>, <b>to/bs/**</b> — already
+       <i>io.kvision</i>-free except one import:
+       <b>CollectionDM.kt</b> uses
+       <i>observableListOf</i> (replace, e.g. by an
+       expect/actual observable list)
+    2. replace <b>RoXmlHttpRequest</b> with an
+       <b>expect/actual</b> transport
+       (js = XHR, jvm = HTTP client)
+end note
+
+KV .> SHARED : "compile (js)"
+VA ..> SHARED : "compile (jvm)"
+VAPP <--> CH : "parses responses,\naggregates view state"
+CH <--> VTR
 
 ' =====================================================================
 ' Backend
