@@ -55,6 +55,12 @@ additional
             <artifactId>jakarta.persistence-api</artifactId>
         </dependency>
 
+        <!-- provides BlobJpaEmbeddable etc., used by the shared StaffMember sample domain -->
+        <dependency>
+            <groupId>org.apache.causeway.persistence</groupId>
+            <artifactId>causeway-persistence-jpa-applib</artifactId>
+        </dependency>
+
     </dependencies>
 
 </project>
