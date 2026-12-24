@@ -52,6 +52,12 @@
             <artifactId>causeway-core-metamodel</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>org.apache.causeway.core</groupId>
+            <artifactId>causeway-core-mmtestsupport</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
 </project>
