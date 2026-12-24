@@ -418,13 +418,28 @@ negotiation-model path can retire.  The
 long-term destination remains `ObjectFacade` (section 2) - the facade-first shape that turns resolution
 + visibility + member access + action invocation into one client-agnostic entry point.
 
-**Test-domain consolidation (step 2, `f0c2d223ade`).**  The viewer test domains are scattered - and
-partly duplicated - across the suites.  Began curating them into a shared `domain` package in
-`core/mmtestsupport`, landing the foundation with the cleanest candidate: the standalone `Archive`
-domain (identical across the graphql and RO suites, independent of the diverged `Department` family).
-mmtestsupport now hosts the canonical `Archive` (plus a `jakarta.persistence-api` dep for JPA-entity
-sample domains), and the RO suite adopts it - its `UniversityModule` scans the mmtestsupport domain
-package (`@DomainObject` is a `@Component`), and RO stays green (11 tests).  The diverged `Department`
-family is deferred: graphql grew test-specific instrumentation and extra collections onto it (and RO a
-`SecondaryKey`), so a single canonical version first needs a decision on whether viewer-specific test
-hooks belong in a shared domain.  graphql and wicket-e2e keep their local copies until then.
+**Test-domain consolidation (step 2, `f0c2d223ade`; family merge completed `a9ad742f817`).**  The
+viewer test domains are scattered - and partly duplicated - across the suites.  Curated them into a
+shared `domain` package in `core/mmtestsupport`, starting with the cleanest candidate: the standalone
+`Archive` domain (identical across the graphql and RO suites, independent of the diverged `Department`
+family).  mmtestsupport hosts the canonical `Archive` (plus a `jakarta.persistence-api` dep for
+JPA-entity sample domains).
+
+The `Department` family - earlier deferred because graphql grew windowing/mutation instrumentation and
+extra collections onto it, and RO carried a `SecondaryKey` - has now been **fully merged**.  Decision:
+accept a deliberately unclean union of all viewer members rather than keep divergent copies; the few
+genuinely viewer-specific hooks are retained but documented as such (e.g. the RO `Staff` photo
+actions).  All three suites that carried a copy now delegate to the shared family; the per-viewer
+`UniversityModule` component-scans and entity-scans the shared package via the shared `Archive`
+marker, while the per-viewer `ArchiveRepository` stays local and imports the shared `Archive`:
+`viewers/restfulobjects/test` (`e19118015b9`), `viewers/graphql/test` (`44a10b02f42`) and
+`viewers/graphql/test2` (`a9ad742f817`, whose domain was a simpler variant, so convergence is additive
+there).  wicket never carried this family.
+
+One removal along the way: the RO `SecondaryKey` action-parameter type was dropped rather than shared -
+Causeway binds a composite-value action parameter through a `ValueSemanticsProvider` that the type never
+registered, so it could not bind on a fresh build (secondary-key support is a framework-level topic for
+later).  The RO photo action now resolves the department by `String` name.
+
+Gates after the merge: RO 10/10 (Department 4, Staff 3, ObjectVisibility 2, HomePage 1), graphql-test
+and graphql-test2 green, mmtest 1072/1072, hull 11/11.
