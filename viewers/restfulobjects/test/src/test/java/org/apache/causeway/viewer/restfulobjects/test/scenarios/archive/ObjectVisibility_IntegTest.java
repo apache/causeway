@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.commons.internal.functions._Predicates;
-import org.apache.causeway.viewer.restfulobjects.test.domain.dom.Archive;
+import org.apache.causeway.core.mmtestsupport.domain.Archive;
 import org.apache.causeway.viewer.restfulobjects.test.domain.dom.ArchiveRepository;
 import org.apache.causeway.viewer.restfulobjects.test.scenarios.Abstract_IntegTest;
 import org.junit.jupiter.api.AfterEach;

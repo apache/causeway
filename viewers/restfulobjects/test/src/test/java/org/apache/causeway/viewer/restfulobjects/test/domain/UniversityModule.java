@@ -18,15 +18,17 @@
  */
 package org.apache.causeway.viewer.restfulobjects.test.domain;
 
+import org.apache.causeway.core.mmtestsupport.domain.Archive;
+
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @Configuration
-@ComponentScan
+@ComponentScan(basePackageClasses = {UniversityModule.class, Archive.class})
 @EnableJpaRepositories
-@EntityScan(basePackageClasses = {UniversityModule.class})
+@EntityScan(basePackageClasses = {UniversityModule.class, Archive.class})
 public class UniversityModule  {
 
 }

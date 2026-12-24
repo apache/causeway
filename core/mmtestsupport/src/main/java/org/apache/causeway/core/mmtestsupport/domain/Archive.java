@@ -16,7 +16,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  */
-package org.apache.causeway.viewer.restfulobjects.test.domain.dom;
+package org.apache.causeway.core.mmtestsupport.domain;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -39,11 +39,9 @@ import lombok.Setter;
  *
  * <p>
  *     The {@link #hidden()} method installs a {@code HiddenObjectFacet} on this
- *     type. Enforcement of object-level visibility in the RO viewer is deferred
- *     pending sign-off, so instances that are 'hidden' currently still render;
- *     see
- *     {@code org.apache.causeway.viewer.restfulobjects.test.scenarios.archive.ObjectVisibility_IntegTest},
- *     which pins the current behavior.
+ *     type.  Hosted in mmtestsupport as the first shared sample domain (CAUSEWAY-4086
+ *     step 2), so that viewer test suites can reuse a single canonical archive
+ *     instead of each carrying a copy.
  * </p>
  */
 @Entity
