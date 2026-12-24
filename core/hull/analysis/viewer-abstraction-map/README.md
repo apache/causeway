@@ -34,7 +34,7 @@ and test inventory. No files were modified during the analysis itself.
 | [04-wicket-viewer.md](04-wicket-viewer.md) | Wicket deep-dive: `UiObjectWkt`, property/action/collection models, negotiation stack, tests |
 | [05-wrapperfactory.md](05-wrapperfactory.md) | WrapperFactory deep-dive: proxy dispatch, event model, `SyncControl`, command replay, tests |
 | [06-duplication-map.md](06-duplication-map.md) | Cross-client duplication: 10 clusters with concrete file pairs |
-| [07-proposal.md](07-proposal.md) | Hull placement (decided, landed), API sketch (landed `ObjectResolution` + planned `ObjectFacade`), migration plan with test gates |
+| [07-proposal.md](07-proposal.md) | Hull placement (decided, landed), API sketch (landed `ObjectResolution` + `MemberAccess` + `ActionInvocationPipeline`; `ObjectFacade` considered and dropped), migration plan with test gates |
 | [08-diagrams.md](08-diagrams.md) | Visual summaries: architecture, visibility-enforcement status, duplication clusters, migration roadmap, resolution flow (SVG + Mermaid) |
 | [09-unsafe-audit.md](09-unsafe-audit.md) | Phase-6 audit: every `MemberHandle.Unsafe` callsite in the reactor, classified (fused / gated-elsewhere / pass-through / framework / legacy-stack / extension), with the safety reasoning and residual risks |
 
@@ -131,10 +131,12 @@ first consumer: its object-visibility checks and meta resolution now delegate to
 `CommonMetaFetcher.managedObject()`), and its two `asPojo` resolvers are deduped into
 `ObjectResolution.pojoIfCompatibleAndVisible`/`resolvePojo` (phase 0 done).
 
-The long-term vision: the hull offers a service that, given a `Bookmark` and who is asking
-(`InteractionInitiatedBy`/context), returns an `ObjectFacade` - a handle on the domain object that hides
-visibility/consent checks, bookmark resolution and staleness, member access, action invocation, and
-veto-to-error mapping. `ObjectResolution` is the first step toward that facade, not the facade itself.
+The former long-term vision - an `ObjectFacade` service returning a handle on the domain object that
+hides visibility/consent, bookmark resolution and staleness, member access, action invocation and
+veto-to-error mapping - was considered and dropped (CAUSEWAY-4086): a survey of all four hull-consuming
+clients found no rich fit (each tailors access per operation type), and the atomic hull operations
+(`ObjectResolution`, `MemberAccess`, `ActionInvocationPipeline`) are already well-adopted directly;
+see [07-proposal.md](07-proposal.md) section 2.
 
 Phase 0 is **done** (CAUSEWAY-4086): GraphQL's two `asPojo` resolvers (`ObjectFeatureUtils.asPojo` +
 `SimpleAction.asPojo`) are deduped into hull `ObjectResolution` (`pojoIfCompatibleAndVisible` +

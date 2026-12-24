@@ -23,7 +23,7 @@ digraph hull_architecture {
         label="core/hull - causeway-core-hull - LANDED (CAUSEWAY-4086)";
         style="rounded,filled"; fill="#eaf5ea"; stroke="#82b366"; fontsize=13;
         objres [label="ObjectResolution\nisObjectVisible / resolveManagedObject\nUSER-only visibility; empty result for\nstale-or-invisible (existence not disclosed)", fill="#ffffff", stroke="#82b366"];
-        objfac [label="ObjectFacade - PLANNED\nBookmark + caller -> resolution / visibility /\nmember access / action invocation /\nveto-to-error mapping", style="rounded,filled,dashed", fill="#fff2cc", stroke="#d6b656"];
+        objfac [label="ObjectFacade - DROPPED (CAUSEWAY-4086)\nfacade-first entry point;\nno rich client fit - see 07-proposal section 2", style="rounded,filled,dashed", fill="#f5f5f5", stroke="#999999", fontcolor="#666666"];
     }
 
     subgraph cluster_uilayer {

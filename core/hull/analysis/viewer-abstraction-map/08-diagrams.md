@@ -15,7 +15,7 @@ The hull (`core/hull`, artifact `causeway-core-hull`) landed with CAUSEWAY-4086 
 `causeway-applib` and `causeway-core-metamodel`, keeping the acyclic chain
 `core/runtimeservices → core/hull → core/metamodel` intact. The GraphQL viewer is the first (and currently only)
 client wired to it; the other three clients follow per the roadmap in [07-proposal.md](07-proposal.md) §4.
-`ObjectFacade` is the planned next API layer on top of the landed `ObjectResolution`.
+`ObjectFacade`, the previously planned next API layer, was considered and dropped (CAUSEWAY-4086; see [07-proposal.md](07-proposal.md) section 2) - no rich client fit.
 
 <details><summary>Mermaid source</summary>
 
@@ -29,7 +29,7 @@ flowchart TB
     end
     subgraph hull["core/hull — causeway-core-hull — LANDED (CAUSEWAY-4086)"]
         objres["ObjectResolution<br/>isObjectVisible / resolveManagedObject<br/>USER-only visibility; empty result for<br/>stale-or-invisible (existence not disclosed)"]
-        objfac["ObjectFacade — PLANNED<br/>Bookmark + caller -> resolution / visibility /<br/>member access / action invocation /<br/>veto-to-error mapping"]
+        objfac["ObjectFacade — DROPPED (CAUSEWAY-4086)<br/>facade-first entry point;<br/>no rich client fit - see 07-proposal section 2"]
     end
     subgraph ui["UI layer (unchanged by this analysis)"]
         commons["viewers/commons<br/>UiProperty / menus / decorators<br/>NOT replaced by the hull"]
@@ -50,8 +50,9 @@ flowchart TB
     classDef meta fill:#dae8fc,stroke:#6c8ebf
     classDef ui fill:#e1d5e7,stroke:#9673a6
     classDef broken fill:#f5f5f5,stroke:#999999,color:#666666
+    classDef dropped fill:#f5f5f5,stroke:#999999,color:#666666
     class graphql,objres landed
-    class objfac planned
+    class objfac dropped
     class ro,wicket,wf pending
     class metamodel,applib meta
     class commons ui

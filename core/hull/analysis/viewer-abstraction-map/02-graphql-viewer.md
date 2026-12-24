@@ -150,7 +150,7 @@ own exceptions in `api/applib/.../services/wrapper/` (different packages) - see 
 | Hull concern | Source here |
 |--------------|-------------|
 | `ObjectResolution` | **landed (CAUSEWAY-4086)**: `isObjectVisible` + `CommonMetaFetcher` delegate to the hull; remaining: dedupe `ObjectFeatureUtils.asPojo` + `SimpleAction.asPojo` into it |
-| `ObjectFacade` | (planned) given a `Bookmark` + caller, a facade hiding resolution/visibility/member-access/invocation details - `ObjectResolution` is step one |
+| `ObjectFacade` | (considered and dropped, CAUSEWAY-4086) a facade hiding resolution/visibility/member-access/invocation details; no rich client fit - see [07-proposal.md](07-proposal.md) section 2 |
 | `MemberAccess` | `RichMemberAccess` (all three `lookupVisibleSource` overloads) |
 | `InteractionContext` | replace the hardcoded `USER`/`ANYWHERE` (~40 `USER` references across 21 files) |
 | `ActionInvocation` | `RichMutationForAction` / `SimpleMutationForAction` pipelines |

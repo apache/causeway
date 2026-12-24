@@ -27,8 +27,8 @@ import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
 import org.jspecify.annotations.Nullable;
 
+import org.apache.causeway.core.hull.ActionInvocationPipeline;
 import org.apache.causeway.core.hull.MemberAccessContext;
-import org.apache.causeway.core.hull.ObjectFacade;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAction;
@@ -115,9 +115,8 @@ public class RichActionInvokeResult extends Element {
 
         var argumentManagedObjects = actionInteractor.argumentManagedObjectsFor(environment, objectAction, context.bookmarkService);
 
-        return InteractionOutcomeMapper.map(
-                ObjectFacade.of(managedObject).invoke(objectAction, argumentManagedObjects, accessContext),
-                objectAction);
+        var negotiation = ActionInvocationPipeline.negotiate(managedObject, objectAction, accessContext, argumentManagedObjects);
+        return InteractionOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
     }
 
 }

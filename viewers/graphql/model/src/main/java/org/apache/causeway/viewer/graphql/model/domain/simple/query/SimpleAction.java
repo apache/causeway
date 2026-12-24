@@ -36,8 +36,8 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.ActionInvocationPipeline;
 import org.apache.causeway.core.hull.MemberAccessContext;
-import org.apache.causeway.core.hull.ObjectFacade;
 import org.apache.causeway.core.hull.ObjectResolution;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
@@ -319,9 +319,8 @@ public class SimpleAction
 
         var argumentManagedObjects = argumentManagedObjectsFor(environment, objectAction, context.bookmarkService);
 
-        return InteractionOutcomeMapper.map(
-                ObjectFacade.of(managedObject).invoke(objectAction, argumentManagedObjects, accessContext),
-                objectAction);
+        var negotiation = ActionInvocationPipeline.negotiate(managedObject, objectAction, accessContext, argumentManagedObjects);
+        return InteractionOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
     }
 
 }

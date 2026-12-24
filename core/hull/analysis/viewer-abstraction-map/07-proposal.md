@@ -46,22 +46,17 @@ public record MemberAccessContext(
 //       -> Optional<Object>  // overloads: with declared-type check, and visibility-only (no type check)
 // Only InteractionInitiatedBy.USER enforces visibility; FRAMEWORK/PASS_THROUGH skip it by design.
 
-// ObjectFacade - first slice LANDED (CAUSEWAY-4086), in core/hull: the client-agnostic facade
-// over a resolved domain object, composing the landed operations.  The earlier sketch (an interface
-// returning Optional<T>) was a draft; the landed form is a record whose operations return the hull
-// InteractionOutcome (denial-as-value, never a throw).  resolve() enforces object-level visibility
-// (empty for stale/invisible - no existence disclosure); read()/write() delegate to MemberAccess,
-// invoke() to ActionInvocationPipeline; a Denied maps to a client-agnostic InteractionError via
-// InteractionError.from(member, denied).
-public record ObjectFacade(ManagedObject managedObject) {
-    static ObjectFacade of(ManagedObject managedObject);
-    static Optional<ObjectFacade> resolve(BookmarkService, ObjectManager, Bookmark, MemberAccessContext);
-    InteractionOutcome read(ObjectMember member, MemberAccessContext context);
-    InteractionOutcome write(ObjectMember member, ManagedObject proposedValue, MemberAccessContext context);
-    InteractionOutcome invoke(ObjectAction action, Can<ManagedObject> arguments, MemberAccessContext context);
-}
-// Pinned by ObjectFacade_forHullTest (read/write composition + veto->error mapping); invoke() and
-// resolve() are pinned by the client e2e tests (they need a member executor / BookmarkService).
+// ObjectFacade - CONSIDERED AND DROPPED (CAUSEWAY-4086).  A facade-first entry point (a record
+// composing ObjectResolution + MemberAccess + ActionInvocationPipeline over a resolved object) was
+// landed as a first slice, then removed: a survey of all four hull-consuming clients found no rich
+// fit.  Each tailors access per operation type, and none resolves-from-bookmark then does multiple
+// operations through one entry point - graphql has single-op resolvers reading through raw handles
+// (targets come from the DataFetchingEnvironment, not a bookmark); restfulobjects has bespoke
+// renderers + a deliberately richer action flow; wicket has the legacy interaction stack;
+// wrapperfactory proxies per-method-call on live pojos.  The atomic hull operations
+// (ObjectResolution, MemberAccess, ActionInvocationPipeline) are well-adopted and remain; the
+// facade composition layer was an abstraction in search of a problem.  InteractionError.from
+// (veto->error mapping) is kept - genuine infrastructure, adoptable by clients when useful.
 
 // MemberAccess - LANDED (CAUSEWAY-4086), in core/hull - checked, context-bound member access (replaces RichMemberAccess + consent wrappers)
 public record MemberAccess(
@@ -419,8 +414,10 @@ and the viewer-commons sites (`b561837b77a` - UiProperty via the hull checked op
 UiParameter/HasUiParameter via the fused parameter visibility consent; a checked parameter facade is
 a follow-up design item).  Wicket observable validation still needs a hull equivalent before its
 negotiation-model path can retire.  The
-long-term destination remains `ObjectFacade` (section 2) - the facade-first shape that turns resolution
-+ visibility + member access + action invocation into one client-agnostic entry point.
+`ObjectFacade` long-term destination (section 2) was considered and dropped (CAUSEWAY-4086): a survey
+of all four hull-consuming clients (graphql, restfulobjects, wicket, wrapperfactory) found no rich
+fit - each tailors access per operation type, and the hull atomic operations are already well-adopted
+directly, so the facade composition layer was an abstraction in search of a problem.
 
 **Test-domain consolidation (step 2, `f0c2d223ade`; family merge completed `a9ad742f817`).**  The
 viewer test domains are scattered - and partly duplicated - across the suites.  Curated them into a
