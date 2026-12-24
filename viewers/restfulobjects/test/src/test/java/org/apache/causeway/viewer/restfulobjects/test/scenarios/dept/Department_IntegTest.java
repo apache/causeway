@@ -20,7 +20,7 @@ package org.apache.causeway.viewer.restfulobjects.test.scenarios.dept;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.commons.internal.functions._Predicates;
-import org.apache.causeway.viewer.restfulobjects.test.domain.dom.Department;
+import org.apache.causeway.core.mmtestsupport.domain.Department;
 import org.apache.causeway.viewer.restfulobjects.test.scenarios.Abstract_IntegTest;
 import org.approvaltests.Approvals;
 import org.approvaltests.reporters.DiffReporter;

@@ -2,10 +2,8 @@
   "name" : {
     "value" : "Fred Smith"
   },
-  "departmentSecondaryKey" : {
-    "value" : {
-      "name" : "Classics"
-    }
+  "departmentName" : {
+    "value" : "Classics"
   },
   "photo" : {
     "value" : {

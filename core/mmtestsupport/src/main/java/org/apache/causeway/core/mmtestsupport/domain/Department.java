@@ -44,13 +44,10 @@ import org.apache.causeway.applib.annotation.Property;
 import org.apache.causeway.applib.annotation.SemanticsOf;
 import org.apache.causeway.applib.layout.component.CssClassFaPosition;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import lombok.Value;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -76,16 +73,6 @@ public class Department implements Comparable<Department> {
         this.deptHead = deptHead;
     }
 
-    /**
-     * RO-specific: an action-parameter type used by the RO Staff collection
-     * (and pinned by its Staff_IntegTest).  Other viewers simply do not use it.
-     * Retained here so the family can be shared (CAUSEWAY-4086).
-     */
-    @Value
-    @Data @AllArgsConstructor
-    public static class SecondaryKey {
-        String name;
-    }
 
     @Id
     @GeneratedValue

@@ -27,6 +27,7 @@ import org.apache.causeway.applib.annotation.Action;
 import org.apache.causeway.applib.annotation.DomainService;
 import org.apache.causeway.applib.annotation.PriorityPrecedence;
 import org.apache.causeway.applib.annotation.SemanticsOf;
+import org.apache.causeway.applib.value.Blob;
 
 import lombok.RequiredArgsConstructor;
 
@@ -37,6 +38,7 @@ import lombok.RequiredArgsConstructor;
 public class Staff {
 
     final StaffMemberRepository staffMemberRepository;
+    final DepartmentRepository departmentRepository;
 
     @Action(semantics = SemanticsOf.NON_IDEMPOTENT)
     public StaffMember createStaffMember(
@@ -44,6 +46,37 @@ public class Staff {
             final Department department
     ){
         return staffMemberRepository.create(name, department);
+    }
+
+    /**
+     * RO-specific: creates a staff member with a photo, resolving the department
+     * by name.  Pinned by the RO Staff_IntegTest.
+     */
+    @Action(semantics = SemanticsOf.NON_IDEMPOTENT)
+    public StaffMember createStaffMemberWithPhoto(
+            final String name,
+            final String departmentName,
+            final Blob photo
+    ){
+        var department = departmentRepository.findByName(departmentName);
+        final var staffMember = createStaffMember(name, department);
+        staffMember.setPhoto(photo);
+        return staffMember;
+    }
+
+    /**
+     * RO-specific: creates a staff member with a photo, taking the department
+     * directly.  Pinned by the RO Staff_IntegTest.
+     */
+    @Action(semantics = SemanticsOf.NON_IDEMPOTENT)
+    public StaffMember createStaffMemberWithPhoto2(
+            final String name,
+            final Department department,
+            final Blob photo
+    ){
+        final var staffMember = createStaffMember(name, department);
+        staffMember.setPhoto(photo);
+        return staffMember;
     }
 
     @Action(semantics = SemanticsOf.SAFE)
