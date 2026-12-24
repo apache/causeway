@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Propagation;
 
 import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
-import org.apache.causeway.viewer.graphql.viewer.test.domain.dept.DeptHead;
+import org.apache.causeway.core.mmtestsupport.domain.DeptHead;
 import org.apache.causeway.viewer.graphql.viewer.test.e2e.Abstract_IntegTest;
 
 //NOT USING @Transactional since we are running server within same transaction otherwise
