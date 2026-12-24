@@ -57,6 +57,31 @@ public sealed interface InteractionError
     InteractionVeto veto();
 
     /**
+     * Maps a denied interaction outcome to a client-agnostic error for the given
+     * member.
+     *
+     * <p>
+     *     The hull checked operations ({@link MemberAccess} read/write, and
+     *     {@link ActionInvocationPipeline} execute) veto with {@code HIDDEN},
+     *     {@code READONLY} or {@code INVALID}, which map to {@link Hidden},
+     *     {@link Disabled} and {@link Invalid} respectively.
+     * </p>
+     *
+     * @throws IllegalArgumentException if the veto type is not one the checked
+     *                                  operations produce (an API misuse)
+     */
+    static InteractionError from(final ObjectMember member, final InteractionOutcome.Denied denied) {
+        final var veto = denied.veto();
+        return switch(veto.vetoType()) {
+            case HIDDEN   -> new Hidden(member, veto);
+            case READONLY -> new Disabled(member, veto);
+            case INVALID  -> new Invalid(member, veto);
+            default -> throw new IllegalArgumentException(
+                    "veto type not mappable to an InteractionError: " + veto.vetoType());
+        };
+    }
+
+    /**
      * The member is hidden (not visible) in the given context.
      */
     record Hidden(ObjectMember member, InteractionVeto veto) implements InteractionError {

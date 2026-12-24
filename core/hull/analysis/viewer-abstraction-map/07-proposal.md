@@ -46,18 +46,22 @@ public record MemberAccessContext(
 //       -> Optional<Object>  // overloads: with declared-type check, and visibility-only (no type check)
 // Only InteractionInitiatedBy.USER enforces visibility; FRAMEWORK/PASS_THROUGH skip it by design.
 
-// ObjectFacade - PLANNED (long-term vision). Given a Bookmark + who is asking
-// (InteractionInitiatedBy / MemberAccessContext), a hull service returns a facade on the domain
-// object that encapsulates: visibility/consent, bookmark resolution + staleness, member access,
-// action invocation, and veto->error mapping. ObjectResolution.resolveManagedObject (empty for
-// invisible/stale, no existence disclosure) is step one toward this - not yet the facade.
-public interface ObjectFacade {
-    Bookmark bookmark();
-    boolean isVisible(MemberAccessContext context);
-    <T> Optional<T> readProperty(ObjectSpecification prop, MemberAccessContext context);
-    void writeProperty(ObjectSpecification prop, Object value, MemberAccessContext context);
-    // action invocation + veto->InteractionError mapping happen here, not per client
+// ObjectFacade - first slice LANDED (CAUSEWAY-4086), in core/hull: the client-agnostic facade
+// over a resolved domain object, composing the landed operations.  The earlier sketch (an interface
+// returning Optional<T>) was a draft; the landed form is a record whose operations return the hull
+// InteractionOutcome (denial-as-value, never a throw).  resolve() enforces object-level visibility
+// (empty for stale/invisible - no existence disclosure); read()/write() delegate to MemberAccess,
+// invoke() to ActionInvocationPipeline; a Denied maps to a client-agnostic InteractionError via
+// InteractionError.from(member, denied).
+public record ObjectFacade(ManagedObject managedObject) {
+    static ObjectFacade of(ManagedObject managedObject);
+    static Optional<ObjectFacade> resolve(BookmarkService, ObjectManager, Bookmark, MemberAccessContext);
+    InteractionOutcome read(ObjectMember member, MemberAccessContext context);
+    InteractionOutcome write(ObjectMember member, ManagedObject proposedValue, MemberAccessContext context);
+    InteractionOutcome invoke(ObjectAction action, Can<ManagedObject> arguments, MemberAccessContext context);
 }
+// Pinned by ObjectFacade_forHullTest (read/write composition + veto->error mapping); invoke() and
+// resolve() are pinned by the client e2e tests (they need a member executor / BookmarkService).
 
 // MemberAccess - LANDED (CAUSEWAY-4086), in core/hull - checked, context-bound member access (replaces RichMemberAccess + consent wrappers)
 public record MemberAccess(
