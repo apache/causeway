@@ -90,7 +90,15 @@ implements MemberInteraction<ManagedAction, ActionInteraction> {
                 railway);
     }
 
-    /** Supports composite-value-types via mixin (in case detected). */
+    /**
+     * Supports composite-value-types via mixin (in case detected).
+     *
+     * <p>
+     *     SECURITY (CAUSEWAY-4086): a property that is hidden does not disclose its
+     *     value: the conventional lookup applies instead, which yields not-found for
+     *     the mixin's memberId.
+     * </p>
+     */
     public static ActionInteraction startAsBoundToProperty(
             final ManagedProperty associatedWithProperty,
             final String memberId,
@@ -108,7 +116,13 @@ implements MemberInteraction<ManagedAction, ActionInteraction> {
                 //XXX guard against memberId collision,
                 // such that if there is a conflict, the conventional member wins
                 // (maybe improve programming model so this cannot happen)
-                && propertyOwner.objSpec().getAction(memberId, MixedIn.INCLUDED).isEmpty()) {
+                && propertyOwner.objSpec().getAction(memberId, MixedIn.INCLUDED).isEmpty()
+                // SECURITY (CAUSEWAY-4086): member-level visibility still applies to
+                // properties whose element type is a value-type: value-types have no
+                // type-level veto (always visible), but the property itself may be
+                // hidden; a hidden property must not disclose its value through the
+                // composite-value mixin actions.
+                && associatedWithProperty.checkVisibility().isEmpty()) {
 
             var compositeValueNullable = MemberHandle.Unsafe.get(propertyOwner, prop, InteractionInitiatedBy.USER);
             var compositeValue =

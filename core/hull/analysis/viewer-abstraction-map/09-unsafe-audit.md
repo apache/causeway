@@ -181,7 +181,7 @@ hull is meant to absorb gradually.
 | `core/metamodel/.../interactions/managed/ManagedCollection.java:86,98` | `get` (`USER`, param) |
 | `core/metamodel/.../interactions/managed/PropertyNegotiationModel.java:70,84,91` | `getDefault`, `getAutoComplete`, `getChoices` |
 | `core/metamodel/.../interactions/managed/ParameterNegotiationModel.java:312,442,448` | `getDefault`, `getAutoComplete`, `getChoices` |
-| `core/metamodel/.../interactions/managed/ActionInteraction.java:113` | `get` (`USER`, composite value) |
+| `core/metamodel/.../interactions/managed/ActionInteraction.java:127` | `get` (`USER`, composite value) |
 | `core/metamodel/.../interactions/managed/ActionInteractionHead.java:58` | `getDefault` (`USER`) |
 
 The legacy stack hardcodes `USER` internally (see README finding 2), so these accesses are
@@ -234,15 +234,28 @@ usability, but that dimension is deliberately not gated here:
 The hull `write()` usability gate is to be adopted when the legacy stack is retired in full;
 `ManagedPropertyTest` pins the current scope, so adopting it later is a deliberate change.
 
+### C5 phase 2b - composite-value binding (CAUSEWAY-4086)
+
+`ActionInteraction.startAsBoundToProperty()` reads the property value to bind the composite-value
+mixin actions (`CompositeValueUpdater` delegators, CAUSEWAY-3648).  It now checks the property's
+member-level visibility (`ManagedProperty.checkVisibility()`) before the `Unsafe` read: a hidden
+property discloses no value - the conventional lookup applies instead, yielding not-found for the
+mixin memberId, consistent with the framework semantics that a member which does not exist, is
+disabled or is not visible is reported as not-found.
+
+The check is on the property, not the element type: value types have no type-level veto (always
+visible), but the property whose element type is a value-type is a member of the owner and can be
+hidden.  Pinned by `ActionInteractionTest` (core/metamodel): a hidden property reads no value and
+resolves no mixin action; a visible property binds the mixin action to the value as before.
+Note: the sibling `startAsBoundToParameter()` reads the parameter pending value (not a member
+read); parameter visibility is governed by the parameter-negotiation fusion (phase 1 and the
+skipped item below).
+
 **Deliberately skipped (need their own analysis):**
 
 1. `ParameterNegotiationModel.reassessDefaults()` and `ActionInteractionHead.defaults()` - parameter
    defaults feed the submitted values: fusing visibility would change what hidden parameters submit
    on cascading resets.
-2. `ActionInteraction.startAsBoundToProperty()` - composite-value binding: property visibility vs
-   action availability needs its own analysis; note that value types have no type-level veto
-   (always visible), but member-level visibility still applies to properties or other features
-   whose element type is a value type.
 
 The parameter-choices fusion is pinned by the domainmodel regression test (`properMemberSupportDiscovery`
 - a hidden parameter discloses no choices, though the mechanism is still discovered).  The e2e fixture
