@@ -177,7 +177,7 @@ hull is meant to absorb gradually.
 
 | Callsite | Access |
 |----------|--------|
-| `core/metamodel/.../interactions/managed/ManagedProperty.java:123,139` | `set`, `get` (`USER`) |
+| `core/metamodel/.../interactions/managed/ManagedProperty.java:136,152` | `set`, `get` (`USER`) |
 | `core/metamodel/.../interactions/managed/ManagedCollection.java:86,98` | `get` (`USER`, param) |
 | `core/metamodel/.../interactions/managed/PropertyNegotiationModel.java:70,84,91` | `getDefault`, `getAutoComplete`, `getChoices` |
 | `core/metamodel/.../interactions/managed/ParameterNegotiationModel.java:312,442,448` | `getDefault`, `getAutoComplete`, `getChoices` |
@@ -210,16 +210,39 @@ choices fusion and the `ManagedCollection` fusion are unaffected and remain.  Th
 behaviour is now pinned by the domainmodel regression test (`properMemberSupportDiscovery`): the
 choices mechanism is still discovered (`hasChoices`), but a hidden parameter discloses no choices.
 
+### C5 phase 2 - write-path gating (CAUSEWAY-4086)
+
+Product decision: **a hidden property is not writable.**  `ManagedProperty.modifyProperty()`
+now gates visibility (via `ManagedMember.checkVisibility()` - the same check the RO endpoints
+apply at the interaction level) before validity, and only then performs the `Unsafe` set.
+That closes the write path that `PropertyNegotiationModel.submit()` and other callers had left
+ungated; the RO endpoints themselves are unaffected (they already gated at the interaction
+level).  Pinned by `ManagedPropertyTest` (core/metamodel) and the regressiontest suites.
+
+**Scope: visibility only, deliberately.**  The hull `MemberAccess.write()` also gates
+usability, but that dimension is deliberately not gated here:
+
+* the viewers already enforce usability (the RO endpoints check usability at the interaction
+  level; Wicket only renders editable controls);
+* gating usability broke regressiontests that encode deliberate behavior - the two
+  `viewmodelWith*` domainmodel tests update a disabled property via `assertValueUpdate`, and
+  the publishing 'Interaction Api (property update)' variant updates the deliberately
+  `Editing.DISABLED` `name` property to prove that a property update publishes lifecycle
+  events (the 'Wrapper Sync w/ Rules' variant needs that disabled property for its
+  `DisabledException` expectation).
+
+The hull `write()` usability gate is to be adopted when the legacy stack is retired in full;
+`ManagedPropertyTest` pins the current scope, so adopting it later is a deliberate change.
+
 **Deliberately skipped (need their own analysis):**
 
-1. `ManagedProperty.modifyProperty()` - the write path: gating visibility/usability there would
-   change the RO modify-property endpoint behavior (it checks validity only before the `Unsafe`
-   set today); needs a product decision.
-2. `ParameterNegotiationModel.reassessDefaults()` and `ActionInteractionHead.defaults()` - parameter
+1. `ParameterNegotiationModel.reassessDefaults()` and `ActionInteractionHead.defaults()` - parameter
    defaults feed the submitted values: fusing visibility would change what hidden parameters submit
    on cascading resets.
-3. `ActionInteraction.startAsBoundToProperty()` - composite-value binding: property visibility vs
-   action availability needs its own analysis.
+2. `ActionInteraction.startAsBoundToProperty()` - composite-value binding: property visibility vs
+   action availability needs its own analysis; note that value types have no type-level veto
+   (always visible), but member-level visibility still applies to properties or other features
+   whose element type is a value type.
 
 The parameter-choices fusion is pinned by the domainmodel regression test (`properMemberSupportDiscovery`
 - a hidden parameter discloses no choices, though the mechanism is still discovered).  The e2e fixture
