@@ -43,10 +43,13 @@ import org.apache.causeway.viewer.wicket.viewer.test.domain.dom.ArchiveEntry;
  * {@code choices()}) added in CAUSEWAY-4086 phase 6, against the {@link Archive} fixture.
  *
  * <p>
- *     The hull module has no test harness of its own, so the operations - which any viewer will
- *     delegate to in the phase-6 retirement - are pinned here, where a booted metamodel context,
- *     a domain with hidden / editable / read-only members, and transactional boundaries are all
- *     to hand.  The key behaviour pinned: {@code read()} and {@code write()} return an
+ *     The hull now carries its own harness ({@code MemberAccess_forHullTest} in {@code core/hull}),
+ *     which pins the consent/veto behaviour against a persistence-free domain.  This e2e test
+ *     complements it: it pins the operations against a fully-booted viewer context, where a
+ *     booted metamodel, a domain with hidden / editable / read-only members, and transactional
+ *     and persistence boundaries are all to hand - notably the write-success-and-persists case,
+ *     which the hull harness deliberately leaves to a persistence context.  The key behaviour
+ *     pinned: {@code read()} and {@code write()} return an
  *     {@link InteractionOutcome}, and a consent veto is an {@link InteractionOutcome.Denied}
  *     (never a throw); a member type the operation does not support is an
  *     {@link IllegalArgumentException} (an API misuse, distinct from a veto).
