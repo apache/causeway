@@ -248,14 +248,32 @@ visible), but the property whose element type is a value-type is a member of the
 hidden.  Pinned by `ActionInteractionTest` (core/metamodel): a hidden property reads no value and
 resolves no mixin action; a visible property binds the mixin action to the value as before.
 Note: the sibling `startAsBoundToParameter()` reads the parameter pending value (not a member
-read); parameter visibility is governed by the parameter-negotiation fusion (phase 1 and the
-skipped item below).
+read); parameter visibility is governed by the parameter-negotiation fusion (phase 1 and
+phase 2c below).
 
-**Deliberately skipped (need their own analysis):**
+### C5 phase 2c - parameter defaults (CAUSEWAY-4086)
 
-1. `ParameterNegotiationModel.reassessDefaults()` and `ActionInteractionHead.defaults()` - parameter
-   defaults feed the submitted values: fusing visibility would change what hidden parameters submit
-   on cascading resets.
+`ActionInteractionHead.defaults()` (the initial defaults sweep) and `ParameterNegotiationModel.reassessDefaults()`
+(the cascading reset) read parameter defaults via `Unsafe.getDefault(..., USER)`.  After careful analysis these
+are deliberately **not** gated on visibility:
+
+* **The defaults keep mandatory members valid.**  Gating a hidden mandatory property/parameter default leaves it
+  empty and fires the mandatory veto, which makes the action (or object) uncallable - the defaults exist
+  precisely for this.  This was proven in phase 1, where gating a hidden mandatory property default broke its
+  validity and the fusion was reverted (`15d6a143670`).
+* **Not a disclosure surface.**  A hidden parameter is never rendered (the Wicket `AttributePanel` gates on
+  `whetherHidden()`), and `PendingParamsSnapshot` is server-side state restoration - so a hidden parameter's
+  pending value never reaches the client.  The default is server-side plumbing for the action invocation.
+* **A principled asymmetry, consistent with phase 1.**  Disclosure facets (choices, autocomplete) are gated on
+  visibility; value facets (the default, the pending value) are not.  Visibility governs disclosure, not the
+  value plumbing the action requires.  Gating the defaults would change what hidden parameters submit on
+  cascading resets, with no compensating benefit.
+
+The decision is pinned by the domainmodel regression test (`properMemberSupportDiscovery`): hidden parameter 0
+still receives its default ("my default-0") via `assertParameterValues`, which runs through
+`ActionInteractionHead.defaults()` - so a future change that gated the defaults on visibility would fail that
+test.  The rationale is also documented in comments at both callsites.  With this, the C5 deliberately-skipped
+list is empty.
 
 The parameter-choices fusion is pinned by the domainmodel regression test (`properMemberSupportDiscovery`
 - a hidden parameter discloses no choices, though the mechanism is still discovered).  The e2e fixture
