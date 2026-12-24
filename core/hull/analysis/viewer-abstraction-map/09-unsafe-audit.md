@@ -195,10 +195,20 @@ tightening the ungated ones:
 
 | Site | Phase 1 |
 |------|---------|
-| `PropertyNegotiationModel` - default / autoComplete / choices | **fused**: a hidden property proposes no default (the mandatory-property initial value) and no choices/autocomplete |
+| `PropertyNegotiationModel` - default / autoComplete / choices | **reverted** (`15d6a143670`): gating the default of a hidden mandatory property breaks its validity - see the scope correction below |
 | `ParameterNegotiationModel` - autoComplete / choices | **fused**: a hidden parameter proposes no choices/autocomplete, via `getVisibilityConsent()` - the same consent `whetherHidden()` uses |
 | `ManagedCollection.getCollectionValue()` / `streamElements()` | **fused**: honours the documented contract - a vetoed collection discloses no value and an empty Stream; only USER initiates enforce, FRAMEWORK/PASS_THROUGH keep the prior behavior |
 | `ManagedProperty.reassessPropertyValue()` | already fused (C1 pattern) - no change needed |
+
+**Scope correction (`15d6a143670`):** the `PropertyNegotiationModel` fusion was reverted after the
+domainmodel regression suite caught a real side effect - gating the default of a hidden *mandatory*
+property leaves `proposedValue` empty, so `submit()` commits empty and the mandatory veto fires (the
+validation message gains a mandatory-reason suffix).  The default exists precisely to keep mandatory
+properties valid, so the visibility check must not gate it; that site - and its choices/autocomplete
+sibling, reverted together for coherence - needs more careful design.  The `ParameterNegotiationModel`
+choices fusion and the `ManagedCollection` fusion are unaffected and remain.  The parameter-choices
+behaviour is now pinned by the domainmodel regression test (`properMemberSupportDiscovery`): the
+choices mechanism is still discovered (`hasChoices`), but a hidden parameter discloses no choices.
 
 **Deliberately skipped (need their own analysis):**
 
@@ -211,9 +221,11 @@ tightening the ungated ones:
 3. `ActionInteraction.startAsBoundToProperty()` - composite-value binding: property visibility vs
    action availability needs its own analysis.
 
-No dedicated pin yet: the e2e fixture has no hidden collection nor a choices property.  The gates
-(mmtest 975, e2e 28, ui-test 101, graphql 134+26, RO 11 - 0 failures) evidence the behavior
-preservation; the fusions only close the ungated paths.
+The parameter-choices fusion is pinned by the domainmodel regression test (`properMemberSupportDiscovery`
+- a hidden parameter discloses no choices, though the mechanism is still discovered).  The e2e fixture
+has no hidden collection nor a choices property.  The gates (mmtest 975, e2e 28, ui-test 101, graphql
+134+26, RO 11, regressiontests suite 21 modules - 0 failures) evidence the behavior preservation; the
+remaining fusions only close the ungated paths.
 
 ## C6 - Extension
 
