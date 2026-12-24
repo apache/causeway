@@ -417,3 +417,14 @@ a follow-up design item).  Wicket observable validation still needs a hull equiv
 negotiation-model path can retire.  The
 long-term destination remains `ObjectFacade` (section 2) - the facade-first shape that turns resolution
 + visibility + member access + action invocation into one client-agnostic entry point.
+
+**Test-domain consolidation (step 2, `f0c2d223ade`).**  The viewer test domains are scattered - and
+partly duplicated - across the suites.  Began curating them into a shared `domain` package in
+`core/mmtestsupport`, landing the foundation with the cleanest candidate: the standalone `Archive`
+domain (identical across the graphql and RO suites, independent of the diverged `Department` family).
+mmtestsupport now hosts the canonical `Archive` (plus a `jakarta.persistence-api` dep for JPA-entity
+sample domains), and the RO suite adopts it - its `UniversityModule` scans the mmtestsupport domain
+package (`@DomainObject` is a `@Component`), and RO stays green (11 tests).  The diverged `Department`
+family is deferred: graphql grew test-specific instrumentation and extra collections onto it (and RO a
+`SecondaryKey`), so a single canonical version first needs a decision on whether viewer-specific test
+hooks belong in a shared domain.  graphql and wicket-e2e keep their local copies until then.
