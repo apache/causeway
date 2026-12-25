@@ -339,7 +339,7 @@ public @interface Property {
      * Whether to use the value of this property for autocompletes.
      *
      * <p>
-     *     The minimum number of characters can be specified by annotating the the containing entity with
+     *     The minimum number of characters can be specified by annotating the containing entity with
      *     {@link DomainObject#queryDslAutoCompleteMinLength()}.  The number of returned rows can also be limited using
      *     {@link DomainObject#queryDslAutoCompleteLimitResults()}.
      * </p>

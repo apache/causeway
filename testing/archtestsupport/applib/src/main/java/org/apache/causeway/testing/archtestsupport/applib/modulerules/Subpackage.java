@@ -53,7 +53,7 @@ public interface Subpackage {
      * have access.
      *
      * <p>
-     * For example, in some cases the the &quot;dom&quot; subpackage may <i>not</i> be accessible from other
+     * For example, in some cases the &quot;dom&quot; subpackage may <i>not</i> be accessible from other
      * modules if the intention is to require all programmatic access through an &quot;api&quot; subpackage
      * (where the classes in <code>dom</code> implement interfaces defined in <code>api</code>).
      * </p>

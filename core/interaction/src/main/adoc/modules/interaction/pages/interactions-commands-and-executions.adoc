@@ -224,5 +224,5 @@ This is done by:
 
 Ultimately all of the scenarios will use the action invocation facet to invoke the action.
 That code will only create a new transaction if one is not already in progress, so there's no harm in `AsyncCallable` or `RunBackgroundCommandsJob` in explicitly managing the transactions.
-This is particulary important for `RunBackgroundCommandsJob` because it intentionally runs each of the queued commands in a separate transaction.
+This is particularly important for `RunBackgroundCommandsJob` because it intentionally runs each of the queued commands in a separate transaction.
 

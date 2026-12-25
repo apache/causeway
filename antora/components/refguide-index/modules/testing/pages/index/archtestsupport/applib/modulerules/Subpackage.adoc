@@ -53,6 +53,6 @@ The special value of "*" is a wildcard meaning that all subpackages (in the same
 
 A list of the (names of the) subpackages where classes in the packages of other referencing modules may have access.
 
-For example, in some cases the the "dom" subpackage may _not_ be accessible from other modules if the intention is to require all programmatic access through an "api" subpackage (where the classes in `dom` implement interfaces defined in `api` ).
+For example, in some cases the "dom" subpackage may _not_ be accessible from other modules if the intention is to require all programmatic access through an "api" subpackage (where the classes in `dom` implement interfaces defined in `api` ).
 
 The special value of "*" is a wildcard meaning that all subpackages (in other modules) can access.

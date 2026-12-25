@@ -260,7 +260,7 @@ public class TitleBuffer {
      * @param object
      *            object whose title needs to be appended
      * @param defaultTitle
-     *            the text to use if the the object's title is null.
+     *            the text to use if the object's title is null.
      * @return a reference to the called object (itself).
      */
     public TitleBuffer append(final String joiner, final Object object, final String defaultTitle) {
@@ -315,8 +315,8 @@ public class TitleBuffer {
     }
 
     /**
-     * Concatenate the the title value (the result of calling an objects label()
-     * method) to this TitleString object. If the value is null the no text is
+     * Concatenate the title value (the result of calling an objects label()
+     * method) to this TitleString object. If the value is null then no text is
      * added.
      *
      * @param object

@@ -204,7 +204,7 @@ permits Consent.Allow, Consent.Veto {
     }
 
     /**
-     * Optionally the The {@link InteractionResult} that created this {@link Consent}.
+     * Optionally the {@link InteractionResult} that created this {@link Consent}.
      */
     Optional<InteractionResult> interactionResult();
 

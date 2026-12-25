@@ -265,7 +265,7 @@ A further check checks at a more fine-grained level for the placement of classes
 The `@Import` statements between modules form an acyclic dependency graph.
 If there is a cycle between those modules, then Spring itself will fail to boot.
 
-This architecture check doesn't check the the modules' graph itself, but rather ensures that the dependencies between classes that live within each module honour the direction of the module graph.
+This architecture check doesn't check the modules' graph itself, but rather ensures that the dependencies between classes that live within each module honour the direction of the module graph.
 
 For example, if the `OrderModule` depends on (``@Import``s) the `CustomerModule`, then we allow for the `Order` entity to reference the `Customer` entity.
 However, we do not allow the opposite reference.
@@ -351,7 +351,7 @@ The special value of "*" is a wildcard meaning that all subpackages (in the same
 
 <.> A list of the (names of the) subpackages where classes in the packages of other referencing modules may have access.
 +
-For example, in some cases the the "dom" subpackage may <i>not</i> be accessible from other modules if the intention is to require all programmatic access through an "api" subpackage (where the classes in `dom` implement interfaces defined in `api`).
+For example, in some cases the "dom" subpackage may <i>not</i> be accessible from other modules if the intention is to require all programmatic access through an "api" subpackage (where the classes in `dom` implement interfaces defined in `api`).
 +
 The special value of "*" is a wildcard meaning that all subpackages (in other modules) can access.
 
