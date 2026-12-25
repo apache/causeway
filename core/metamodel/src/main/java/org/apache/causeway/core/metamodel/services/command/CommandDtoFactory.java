@@ -101,7 +101,7 @@ public interface CommandDtoFactory {
      * element a {@link CommandDto} representing an property edit).
      *
      * <p>
-     *  This is used when the command is actually executed to set the the new
+     *  This is used when the command is actually executed to set the new
      *  value of the equivalent {@link org.apache.causeway.schema.ixn.v2.PropertyEditDto}.
      * </p>
      *

@@ -107,7 +107,7 @@ Append a space to the text of this TitleString object if, and only if, there is 
 <.> xref:#concat_Object[concat(Object)]
 +
 --
-Concatenate the the title value (the result of calling an objects label() method) to this TitleString object. If the value is null the no text is added.
+Concatenate the title value (the result of calling an objects label() method) to this TitleString object. If the value is null then no text is added.
 --
 <.> xref:#concat_Object_String[concat(Object, String)]
 +
@@ -232,7 +232,7 @@ Append a space to the text of this TitleString object if, and only if, there is 
 [#concat_Object]
 === concat(Object)
 
-Concatenate the the title value (the result of calling an objects label() method) to this TitleString object. If the value is null the no text is added.
+Concatenate the title value (the result of calling an objects label() method) to this TitleString object. If the value is null then no text is added.
 
 [#concat_Object_String]
 === concat(Object, String)

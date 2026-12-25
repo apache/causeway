@@ -23,7 +23,7 @@ The query expressions from xref:refguide:persistence:index/querydsl/applib/servi
 Those from xref:refguide:persistence:index/querydsl/applib/services/support/DetachedQueryFactory.adoc[] are detached; they cannot be submitted directly.
 Instead, they are intended to be combined with the attached queries, e.g. in subqueries.
 +
-The xref:refguide:persistence:index/querydsl/applib/services/support/QueryDslSupport.adoc[] service is abstract, while the the xref:pjpa::about.adoc[JPA/EclipseLink] persistence mechanism provides the concrete implementations.
+The xref:refguide:persistence:index/querydsl/applib/services/support/QueryDslSupport.adoc[] service is abstract, while the xref:pjpa::about.adoc[JPA/EclipseLink] persistence mechanism provides the concrete implementations.
 
 * xref:refguide:persistence:index/querydsl/applib/services/auto/AutoCompleteGeneratedQueryService.adoc[]
 +

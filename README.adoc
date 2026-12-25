@@ -27,7 +27,7 @@ Apache Causeway automatically generates the UI from the domain classes.
 
 Apache Causeway integrates with link:https://spring.io/projects/spring-security[Spring Security] and link:https://www.keycloak.org/[Keycloak] for authentication concerns, typically in combination with OAuth2.
 These are usually combined with the __SecMan__ module, which provides a set of domain entities that model an authentication model: users, roles and permissions against features derived from the Apache Causeway metamodel.
-The SecMan user is mapped to the authentical principle provided by Spring or Keycloak.
+The SecMan user is mapped to the authenticated principal provided by Spring or Keycloak.
 Alternatively, SecMan can perform its own local authentication.
 
 image::https://raw.githubusercontent.com/apache/causeway/main/antora/components/docs/modules/ROOT/images/what-is-apache-causeway/causeway-in-pictures/010-login.png[link="https://raw.githubusercontent.com/apache/causeway/main/antora/components/docs/modules/ROOT/images/what-is-apache-causeway/causeway-in-pictures/010-login.png"]

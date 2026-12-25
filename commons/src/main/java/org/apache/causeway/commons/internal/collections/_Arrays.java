@@ -253,7 +253,7 @@ public final class _Arrays {
      */
     public static <T> T[] removeByIndex(final T[] array, final int index) {
         if(array==null || array.length<1) {
-            throw new IllegalArgumentException("Array must be of lenght 1 or larger.");
+            throw new IllegalArgumentException("Array must be of length 1 or larger.");
         }
         if(index<0 || index>=array.length) {
             var msg = String.format("Array index %d is out of bounds [0, %d]", index, array.length-1);

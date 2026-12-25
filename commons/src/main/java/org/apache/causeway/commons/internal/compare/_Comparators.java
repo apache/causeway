@@ -90,12 +90,12 @@ public final class _Comparators {
 
     // -- DEWEY ORDER
 
-    private static final String DEWEY_SEPERATOR = ".";
+    private static final String DEWEY_SEPARATOR = ".";
 
     public int deweyOrderCompare(
             final @Nullable String sequence1,
             final @Nullable String sequence2) {
-        return _Comparators_SequenceCompare.compareNullLast(sequence1, sequence2, DEWEY_SEPERATOR);
+        return _Comparators_SequenceCompare.compareNullLast(sequence1, sequence2, DEWEY_SEPARATOR);
     }
 
     private static final Comparator<String> DEWEY_ORDER_COMPARATOR = _Comparators::deweyOrderCompare;

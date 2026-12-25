@@ -246,7 +246,7 @@ Replacement text for the pattern in generated error message.
 
 Whether to use the value of this property for autocompletes.
 
-The minimum number of characters can be specified by annotating the the containing entity with _DomainObject#queryDslAutoCompleteMinLength()_ . The number of returned rows can also be limited using _DomainObject#queryDslAutoCompleteLimitResults()_ .
+The minimum number of characters can be specified by annotating the containing entity with _DomainObject#queryDslAutoCompleteMinLength()_ . The number of returned rows can also be limited using _DomainObject#queryDslAutoCompleteLimitResults()_ .
 
 Moreover, additional criteria (predicates) can be specified for the auto-complete query, by annotating the containing entity with _DomainObject#queryDslAutoCompleteAdditionalPredicateRepository()_ and (if required) _DomainObject#queryDslAutoCompleteAdditionalPredicateMethod()_ .
 

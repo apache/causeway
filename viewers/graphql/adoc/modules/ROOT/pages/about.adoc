@@ -79,7 +79,7 @@ For the top-level mutation, the "simple" schema is used.
 For the top-level mutation, the "rich" schema is used.
 
 If only the simple or the rich schema is enabled (`SIMPLE_ONLY` or `RICH_ONLY`), then the set of types defined by each of these schemes is available at the root query.
-If both schemas are enabled (`SIMPLE_AND_RICH` or `RICH_AND_SIMPLE`), the these each reside under a top-level field, by default "simple" or "rich".
+If both schemas are enabled (`SIMPLE_AND_RICH` or `RICH_AND_SIMPLE`), then these each reside under a top-level field, by default "simple" or "rich".
 The name of these fields can be configured to something else if required using xref:refguide:config:sections/causeway.viewer.graphql.adoc#causeway.viewer.graphql.top-level-field-name-for-simple[causeway.viewer.graphql.top-level-field-name-for-simple] and xref:refguide:config:sections/causeway.viewer.graphql.adoc#causeway.viewer.graphql.top-level-field-name-for-rich[causeway.viewer.graphql.top-level-field-name-for-rich] configuration properties.
 
 
