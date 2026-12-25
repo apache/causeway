@@ -92,7 +92,7 @@ public interface JaxbService {
      *     A JAXB-annotated domain object will live in its own XSD namespace
      *     and may reference multiple other XSD schemas.
      *     In particular, many JAXB domain objects will reference the common
-     *     causeway schemas.  The {@link CausewaySchemas} paramter indicates whether
+     *     causeway schemas.  The {@link CausewaySchemas} parameter indicates whether
      *     these schemas should be included or excluded from the map.
      * </p>
      *
