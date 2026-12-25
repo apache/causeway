@@ -180,6 +180,29 @@ public record MemberAccess(
     }
 
     /**
+     * Checked validation of a proposed value for this property: the value-validity
+     * consent, without committing.  This is the validity step of {@link #write}
+     * factored out on its own, so a form can validate-as-you-edit without setting.
+     *
+     * <p>
+     *     Value-validity only - visibility and usability are separate concerns
+     *     ({@link #visibility()} and {@link #usability()}), exactly as {@link #write}
+     *     treats them as distinct steps.  A veto is returned as a {@link Consent},
+     *     never thrown.
+     * </p>
+     *
+     * @param proposedValue the value to validate, as a {@link ManagedObject}
+     * @return the validity consent for the proposed value
+     * @throws IllegalArgumentException if the member is not a property (an API misuse, distinct from a consent veto)
+     */
+    public Consent validate(final ManagedObject proposedValue) {
+        if(member instanceof OneToOneAssociation prop) {
+            return propertyHandle(prop).validity(proposedValue);
+        }
+        throw new IllegalArgumentException("validate() is supported for property members only, but the member is: " + member);
+    }
+
+    /**
      * Checked choices: a property's choice options.
      *
      * <p>

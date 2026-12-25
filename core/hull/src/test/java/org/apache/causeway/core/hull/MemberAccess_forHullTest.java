@@ -1,6 +1,7 @@
 package org.apache.causeway.core.hull;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -165,5 +166,25 @@ class MemberAccess_forHullTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new MemberAccess(mo, coll, MemberAccessContext.forUser()).choices(),
                 "choices() is supported for property members only");
+    }
+
+    @Test
+    void validate_visible_property_with_valid_value_is_not_vetoed() {
+        var mo = managed(new HullTestDomain());
+        var prop = mo.objSpec().getProperty("label").orElseThrow();
+        var proposed = ManagedObject.adaptProperty(prop, "a-valid-label");
+        var consent = new MemberAccess(mo, prop, MemberAccessContext.forUser()).validate(proposed);
+        assertFalse(consent.isVetoed(), "a valid value validates without a veto");
+    }
+
+    @Test
+    void validate_on_collection_member_throws_illegal_argument() {
+        var mo = managed(new HullTestDomain());
+        var coll = mo.objSpec().getCollection("entries").orElseThrow();
+        var labelProp = mo.objSpec().getProperty("label").orElseThrow();
+        var proposed = ManagedObject.adaptProperty(labelProp, "x");
+        assertThrows(IllegalArgumentException.class,
+                () -> new MemberAccess(mo, coll, MemberAccessContext.forUser()).validate(proposed),
+                "validate() is supported for property members only");
     }
 }
