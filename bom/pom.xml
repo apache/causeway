@@ -172,7 +172,7 @@ identified
         -->
         <select2.version>4.2.0</select2.version>
         <vega.version>6.4.3</vega.version>
-        <vega-embed.version>7.5.0</vega-embed.version>
+        <vega-embed.version>8.0.0</vega-embed.version>
         <vega-lite.version>6.5.0</vega-lite.version>
         <!-- OTHER -->
 
