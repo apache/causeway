@@ -208,7 +208,7 @@ class OnSelectBehavior extends AbstractAjaxBehavior {
                 param->
                     param.getParameterNegotiationModel().getBindableParamValue(param.getParameterIndex()),
                 prop->
-                    prop.getPendingPropertyModel().getValue());
+                    prop.getValueNegotiation().getValue());
         return updateReceiver;
     }
 
@@ -226,7 +226,7 @@ class OnSelectBehavior extends AbstractAjaxBehavior {
                 .getElseFail(param.getParameterIndex())
                 .clear(),
             prop->
-                prop.getPendingPropertyModel().clear());
+                prop.getValueNegotiation().clear());
     }
 
 }
