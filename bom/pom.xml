@@ -160,7 +160,7 @@ identified
         <swagger-core.version>3.0.0</swagger-core.version>
 
         <wicket.version>11.0.0</wicket.version>
-        <wicket-bootstrap.version>8.0.1</wicket-bootstrap.version> <!--
+        <wicket-bootstrap.version>8.0.2</wicket-bootstrap.version> <!--
         de.agilecoders.wicket:wicket-bootstrap... -->
         <wicket-webjars.version>5.0.0</wicket-webjars.version> <!--
         de.agilecoders.wicket.webjars:wicket-webjars -->
