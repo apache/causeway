@@ -47,6 +47,18 @@ public interface UiProperty extends UiAttribute {
 
     PropertyNegotiationModel getPendingPropertyModel();
 
+    /**
+     * The editing state of this property's pending value, as a viewer-owned abstraction.
+     * <p>
+     *     (CAUSEWAY-4086) This is the seam that viewers migrate onto, replacing direct use of
+     *     the metamodel-internal editing-state model.  It initially delegates to the legacy
+     *     model; it will later be backed by the hull's {@code MemberAccess}.
+     * </p>
+     */
+    default ValueNegotiation getValueNegotiation() {
+        return new ValueNegotiationLegacyAdapter(getPendingPropertyModel());
+    }
+
     default ManagedProperty getManagedProperty() {
         return getPendingPropertyModel().getManagedProperty();
     }
