@@ -21,8 +21,8 @@ import java.util.Optional;
 
 import graphql.schema.DataFetchingEnvironment;
 
-import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.ActionHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.CollectionHandle;
@@ -38,8 +38,15 @@ import lombok.experimental.UtilityClass;
 
 /**
  * Resolves the (managed) source object of a rich-schema read resolver, after
- * enforcing the framework's {@code isVisible()} visibility/authorization
- * consent for the member being read (CWE-863).
+ * enforcing the framework's visibility/authorization consent for the member
+ * being read (CWE-863).
+ *
+ * <p>
+ * The consent check itself is delegated to the hull's {@link MemberAccess},
+ * evaluated in a {@link MemberAccessContext} (CAUSEWAY-4086); this class remains
+ * responsible for the GraphQL-specific source lookup and for mapping a veto to
+ * a {@link HiddenException}.
+ * </p>
  *
  * <p>
  * Shared by collection, property and Blob/Clob read resolvers so that a member
@@ -55,10 +62,12 @@ class RichMemberAccess {
             final OneToOneAssociation prop,
             final Context context) {
 
+        var accessContext = MemberAccessContext.forUser();
         return lookupSource(environment, context)
-                .map(mo->new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE))
+                .map(mo->new PropertyHandle(mo, prop, accessContext.initiatedBy(), accessContext.where()))
                 .filter(propHandle->{
-                    if (propHandle.visibility().isVetoed())
+                    var memberAccess = new MemberAccess(propHandle.mo(), propHandle.prop(), accessContext);
+                    if (memberAccess.visibility().isVetoed())
                         throw new HiddenException(prop.getFeatureIdentifier());
                     return true;
                 });
@@ -69,10 +78,12 @@ class RichMemberAccess {
             final OneToManyAssociation coll,
             final Context context) {
 
+        var accessContext = MemberAccessContext.forUser();
         return lookupSource(environment, context)
-                .map(mo->new CollectionHandle(mo, coll, InteractionInitiatedBy.USER, Where.ANYWHERE))
+                .map(mo->new CollectionHandle(mo, coll, accessContext.initiatedBy(), accessContext.where()))
                 .filter(collHandle->{
-                    if (collHandle.visibility().isVetoed())
+                    var memberAccess = new MemberAccess(collHandle.mo(), collHandle.coll(), accessContext);
+                    if (memberAccess.visibility().isVetoed())
                         throw new HiddenException(coll.getFeatureIdentifier());
                     return true;
                 });
@@ -83,10 +94,12 @@ class RichMemberAccess {
             final ObjectAction act,
             final Context context) {
 
+        var accessContext = MemberAccessContext.forUser();
         return lookupSource(environment, context)
-                .map(mo->new ActionHandle(mo, act, InteractionInitiatedBy.USER, Where.ANYWHERE))
+                .map(mo->new ActionHandle(mo, act, accessContext.initiatedBy(), accessContext.where()))
                 .filter(actHandle->{
-                    if (actHandle.visibility().isVetoed())
+                    var memberAccess = new MemberAccess(actHandle.mo(), actHandle.act(), accessContext);
+                    if (memberAccess.visibility().isVetoed())
                         throw new HiddenException(act.getFeatureIdentifier());
                     return true;
                 });

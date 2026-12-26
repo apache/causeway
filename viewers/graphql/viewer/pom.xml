@@ -50,6 +50,11 @@
 
 		<dependency>
 			<groupId>org.apache.causeway.core</groupId>
+			<artifactId>causeway-core-hull</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.causeway.core</groupId>
 			<artifactId>causeway-core-webapp</artifactId>
 		</dependency>
 

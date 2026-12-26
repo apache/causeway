@@ -309,6 +309,11 @@ public final class ParameterNegotiationModel {
                 // always allow when not dirtied by the user (UI)
                 || ! bindableParamDirtyFlag.getValue().booleanValue() ) {
             // reassess defaults honoring defaults semantics
+            // SECURITY (CAUSEWAY-4086, C5): the default is deliberately not gated on the
+            // parameter visibility - see ActionInteractionHead.defaults() for the rationale:
+            // the default is value plumbing that keeps mandatory parameters valid, not a
+            // disclosure (a hidden parameter is not rendered, so its pending value never
+            // reaches the user).
             var paramDefaultValue = MemberHandle.Unsafe.getDefault(pendingArgs, param, InteractionInitiatedBy.USER);
             pendingArgs.updateParamValue(paramIndex, paramOldValue->{
                 if(!ManagedObjects.pojoEquals(paramOldValue, paramDefaultValue)) {
@@ -437,16 +442,22 @@ public final class ParameterNegotiationModel {
             });
 
             // has either autoComplete, choices, or none
+            // SECURITY (CAUSEWAY-4086, C5): a hidden parameter proposes no choices/autocomplete
+            // (was: MemberHandle.Unsafe, gated elsewhere - see getVisibilityConsent()).
             this.observableParamChoices = metaModel().hasAutoComplete()
                 ? _Observables.lazy(()->
-                    MemberHandle.Unsafe.getAutoComplete(negotiationModel(), metaModel(),
-                            InteractionInitiatedBy.USER,
-                            bindableParamSearchArgument().getValue())
+                    negotiationModel().getVisibilityConsent(paramIndex).isVetoed()
+                        ? Can.<ManagedObject>empty()
+                        : MemberHandle.Unsafe.getAutoComplete(negotiationModel(), metaModel(),
+                                InteractionInitiatedBy.USER,
+                                bindableParamSearchArgument().getValue())
                     )
                 : metaModel().hasChoices()
                     ? _Observables.lazy(()->
-                        MemberHandle.Unsafe.getChoices(negotiationModel(), getMetaModel(),
-                                InteractionInitiatedBy.USER))
+                        negotiationModel().getVisibilityConsent(paramIndex).isVetoed()
+                            ? Can.<ManagedObject>empty()
+                            : MemberHandle.Unsafe.getChoices(negotiationModel(), getMetaModel(),
+                                    InteractionInitiatedBy.USER))
                     : _Observables.lazy(Can::empty);
 
             // if has autoComplete, then activate the search argument

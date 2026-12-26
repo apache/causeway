@@ -22,9 +22,12 @@ import org.jspecify.annotations.NonNull;
 
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.internal.base._Casts;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.facetapi.Facet;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedMember;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
@@ -300,11 +303,13 @@ extends ReprRendererAbstract<ManagedMember> {
     }
 
     protected Consent usability() {
-        return objectMember.isUsable(objectAdapter, getInteractionInitiatedBy(), where);
+        return new MemberAccess(objectAdapter, objectMember, new MemberAccessContext(getInteractionInitiatedBy(), where, MemberInteraction.AccessIntent.ACCESS))
+                .usability();
     }
 
     protected Consent visibility() {
-        return objectMember.isVisible(objectAdapter, getInteractionInitiatedBy(), where);
+        return new MemberAccess(objectAdapter, objectMember, new MemberAccessContext(getInteractionInitiatedBy(), where, MemberInteraction.AccessIntent.ACCESS))
+                .visibility();
     }
 
 }

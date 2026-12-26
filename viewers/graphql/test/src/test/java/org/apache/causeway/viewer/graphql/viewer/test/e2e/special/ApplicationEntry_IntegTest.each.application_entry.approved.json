@@ -6,7 +6,7 @@
           "href" : "/graphql/application/menu-bars",
           "mediaType" : "application/xml",
           "formatVersion" : "https://causeway.apache.org/applib/layout/menubars/bootstrap3",
-          "generation" : "96669526f0b84c521f11448e7c1c39cbd35b20c0faa6e50c244fd152c3c7d017",
+          "generation" : "c3c2338213e6db5608b311b6fa237026cdc39d664ed7a410f76c4ffc073ec359",
           "cacheControl" : "private, no-store"
         },
         "home" : {

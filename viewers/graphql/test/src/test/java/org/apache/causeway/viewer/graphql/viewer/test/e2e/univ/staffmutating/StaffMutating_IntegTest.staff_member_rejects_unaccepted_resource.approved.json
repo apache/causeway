@@ -1,6 +1,6 @@
 {
   "errors" : [ {
-    "message" : "Exception while fetching data (/university_dept_StaffMember__photo) : Resource media type is not accepted for member 'org.apache.causeway.viewer.graphql.viewer.test.domain.dept.StaffMember#photo'",
+    "message" : "Exception while fetching data (/university_dept_StaffMember__photo) : Resource media type is not accepted for member 'org.apache.causeway.core.mmtestsupport.domain.StaffMember#photo'",
     "locations" : [ {
       "column" : 3,
       "line" : 2

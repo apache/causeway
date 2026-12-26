@@ -83,8 +83,12 @@ public final class ManagedCollection extends ManagedMember {
     }
 
     public ManagedObject getCollectionValue() {
-        return Optional.ofNullable(MemberHandle.Unsafe.get(getOwner(), getCollection(), InteractionInitiatedBy.USER))
-                .orElse(ManagedObject.empty(getElementType()));
+        // SECURITY (CAUSEWAY-4086, C5): a hidden collection discloses no value (was:
+        // MemberHandle.Unsafe, gated elsewhere); matches the streamElements() contract.
+        return getCollection().isVisible(getOwner(), InteractionInitiatedBy.USER, getWhere()).isAllowed()
+                ? Optional.ofNullable(MemberHandle.Unsafe.get(getOwner(), getCollection(), InteractionInitiatedBy.USER))
+                        .orElse(ManagedObject.empty(getElementType()))
+                : ManagedObject.empty(getElementType());
     }
 
     // -- INTERACTION
@@ -95,6 +99,15 @@ public final class ManagedCollection extends ManagedMember {
      * @return Stream of this collection's element values as to be used by the UI for representation
      */
     public Stream<ManagedObject> streamElements(final InteractionInitiatedBy interactionInitiatedBy) {
+        // SECURITY (CAUSEWAY-4086, C5): honor the documented contract - if visibility is
+        // vetoed, an empty Stream (was: MemberHandle.Unsafe regardless).  Only USER
+        // initiates enforce visibility (see InteractionInitiatedBy); other initiators are
+        // always authorized by contract and keep the prior behavior.
+        final boolean visible = !interactionInitiatedBy.isUser()
+                || getCollection().isVisible(getOwner(), interactionInitiatedBy, getWhere()).isAllowed();
+        if(!visible) {
+            return Stream.empty();
+        }
         var valueAdapter = MemberHandle.Unsafe.get(getOwner(), getCollection(), interactionInitiatedBy);
         return CollectionFacet.streamAdapters(valueAdapter);
     }

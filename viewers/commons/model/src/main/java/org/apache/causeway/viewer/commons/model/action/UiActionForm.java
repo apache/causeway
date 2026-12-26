@@ -23,9 +23,12 @@ import java.util.stream.Stream;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.commons.internal.assertions._Assert;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.Consent.Veto;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.object.MmTitleUtils;
 import org.apache.causeway.viewer.commons.model.UiModel;
@@ -43,10 +46,11 @@ extends
     // -- USABILITY
 
     default Consent getUsabilityConsent(final Where where) {
-        return getAction().isUsable(
+        return new MemberAccess(
                 getActionOwner(),
-                InteractionInitiatedBy.USER,
-                where);
+                getAction(),
+                new MemberAccessContext(InteractionInitiatedBy.USER, where, MemberInteraction.AccessIntent.ACCESS))
+                .usability();
     }
 
     // -- VISABILITY
@@ -62,10 +66,11 @@ extends
         if (getActionOwner().objSpec().isHidden())
             return Veto.DEFAULT;
 
-        return getAction().isVisible(
+        return new MemberAccess(
                 actionOwner,
-                InteractionInitiatedBy.USER,
-                where);
+                getAction(),
+                new MemberAccessContext(InteractionInitiatedBy.USER, where, MemberInteraction.AccessIntent.ACCESS))
+                .visibility();
     }
 
     // -- VALIDITY

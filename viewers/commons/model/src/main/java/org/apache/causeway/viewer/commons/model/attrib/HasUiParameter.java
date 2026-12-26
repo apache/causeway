@@ -78,19 +78,29 @@ public interface HasUiParameter extends UiParameter {
         return getMetaModel().hasAutoComplete();
     }
 
+    // SECURITY (CAUSEWAY-4086, C2/S4): mirrors UiParameter - the parameter's own
+    // visibility consent is fused with the access, so the check cannot drift from
+    // it; a hidden parameter discloses no default, choices or autocomplete.
+
     @Override
     default ManagedObject getDefault() {
-        return MemberHandle.Unsafe.getDefault(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
+        return getParameterNegotiationModel().getVisibilityConsent(getParameterIndex()).isVetoed()
+                ? null
+                : MemberHandle.Unsafe.getDefault(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override
     default Can<ManagedObject> getChoices() {
-        return MemberHandle.Unsafe.getChoices(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
+        return getParameterNegotiationModel().getVisibilityConsent(getParameterIndex()).isVetoed()
+                ? Can.empty()
+                : MemberHandle.Unsafe.getChoices(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override
     default Can<ManagedObject> getAutoComplete(final String searchArg) {
-        return MemberHandle.Unsafe.getAutoComplete(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER, searchArg);
+        return getParameterNegotiationModel().getVisibilityConsent(getParameterIndex()).isVetoed()
+                ? Can.empty()
+                : MemberHandle.Unsafe.getAutoComplete(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER, searchArg);
     }
 
     @Override

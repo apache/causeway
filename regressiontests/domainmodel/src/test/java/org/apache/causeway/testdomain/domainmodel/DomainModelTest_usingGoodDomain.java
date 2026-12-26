@@ -886,15 +886,23 @@ class DomainModelTest_usingGoodDomain extends CausewayIntegrationTestAbstract {
                         arg1Veto));
 
         // choices0PlaceOrder(x): List.of("my choice")
+        // SECURITY (CAUSEWAY-4086, C5): param 0 is hidden (hide0PlaceOrder).  The choices
+        // mechanism is still discovered (hasChoices), but the negotiation model fuses the
+        // visibility check with the choices read, so a hidden parameter discloses no
+        // choices (was: MemberHandle.Unsafe returned them regardless of visibility).
         act.assertParameterModel(
                 false, // skip rule checking
                 pendingArgsWhen->{},
                 pendingArgsThen->{
 
+                    Assertions.assertTrue(
+                            pendingArgsThen.getParamMetamodel(0).hasChoices(),
+                            "the choices mechanism is discovered");
+
                     var actualChoices =
                             pendingArgsThen.getObservableParamChoices(0).getValue().map(ManagedObject::getPojo);
                     assertEquals(
-                            Can.of("my choice"),
+                            Can.empty(),
                             actualChoices);
 
                 });

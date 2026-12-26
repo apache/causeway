@@ -27,11 +27,10 @@ import graphql.schema.GraphQLOutputType;
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 import static graphql.schema.GraphQLObjectType.newObject;
 
-import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.value.Blob;
 import org.apache.causeway.applib.value.Clob;
 import org.apache.causeway.core.config.CausewayConfiguration;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
@@ -175,9 +174,10 @@ public class SimpleProperty
 			// not expected
             return null;
 
+        var accessContext = MemberAccessContext.forUser();
         var propHandle = new PropertyHandle(
                 ManagedObject.adaptSingular(objectSpecification, sourcePojo),
-                prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
+                prop, accessContext.initiatedBy(), accessContext.where());
 
         var visibleConsent = propHandle.visibility();
         if (visibleConsent.isVetoed())

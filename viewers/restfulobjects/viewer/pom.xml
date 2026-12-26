@@ -53,6 +53,11 @@
         </dependency>
 
         <dependency>
+            <groupId>org.apache.causeway.core</groupId>
+            <artifactId>causeway-core-hull</artifactId>
+        </dependency>
+
+        <dependency>
 		    <groupId>tools.jackson.module</groupId>
 		    <artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId>
 		</dependency>

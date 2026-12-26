@@ -28,8 +28,11 @@ import org.apache.causeway.applib.annotation.TableDecorator;
 import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.layout.component.CollectionLayoutData;
 import org.apache.causeway.commons.collections.Can;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.util.Facets;
 import org.apache.causeway.viewer.wicket.model.models.ActionModel;
@@ -159,8 +162,11 @@ implements HasDynamicallyVisibleContent {
         Wkt.cssAppend(div, collectionModel.getElementType().getFeatureIdentifier());
 
         var objectAdapter = getModel().getObject();
-        final Consent visibility = collectionMetaModel
-                .isVisible(objectAdapter, InteractionInitiatedBy.USER, Where.OBJECT_FORMS);
+        final Consent visibility = new MemberAccess(
+                objectAdapter,
+                collectionMetaModel,
+                new MemberAccessContext(InteractionInitiatedBy.USER, Where.OBJECT_FORMS, MemberInteraction.AccessIntent.ACCESS))
+                .visibility();
 
         this.tableDecorator = collectionMetaModel.getTableDecorator();
 

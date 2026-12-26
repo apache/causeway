@@ -52,6 +52,14 @@ implements HasMetaModel<ObjectAction> {
 
         // fill in the parameter defaults with a single sweep through all default providing methods in order,
         // updating the pendingParamModel at each iteration
+        //
+        // SECURITY (CAUSEWAY-4086, C5): the default is deliberately not gated on the
+        // parameter visibility.  The default is value plumbing that keeps the action
+        // invocable - in particular it keeps a mandatory parameter valid (gating it would
+        // leave a hidden mandatory parameter empty and fire the mandatory veto; see the
+        // phase-1 revert 15d6a143670).  It is not a disclosure: a hidden parameter is not
+        // rendered, so its pending value never reaches the user.  Choices and autocomplete
+        // (the disclosures) are gated on visibility; the default (the value) is not.
         for(var param : getMetaModel().getParameters()) {
             pendingParamModel = pendingParamModel
                 .withParamValue(param.getParameterIndex(),

@@ -49,6 +49,18 @@ additional
             <artifactId>causeway-core-internaltestsupport</artifactId>
         </dependency>
 
+        <!-- provides @Entity/@Table/... for the shared sample domains hosted here -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+        </dependency>
+
+        <!-- provides BlobJpaEmbeddable etc., used by the shared StaffMember sample domain -->
+        <dependency>
+            <groupId>org.apache.causeway.persistence</groupId>
+            <artifactId>causeway-persistence-jpa-applib</artifactId>
+        </dependency>
+
     </dependencies>
 
 </project>

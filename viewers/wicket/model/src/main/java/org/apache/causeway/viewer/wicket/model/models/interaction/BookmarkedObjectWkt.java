@@ -24,8 +24,11 @@ import org.jspecify.annotations.Nullable;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
-import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.hull.ObjectResolution;
+import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.object.BookmarkedObjectHolder;
+import org.apache.causeway.core.metamodel.object.ManagedObject;
+import org.apache.causeway.core.metamodel.spec.feature.ObjectMember;
 
 public record BookmarkedObjectWkt(
     @NonNull BookmarkedObjectHolder moHolder)
@@ -47,7 +50,15 @@ implements IModel<ManagedObject> {
     }
 
     public ManagedObject managedObject() {
-        return moHolder.managedObject();
+        var managedObject = moHolder.managedObject();
+        // CAUSEWAY-4050 / analysis finding S1: enforce object-level visibility at resolution,
+        // so that a hidden object is unreachable through every consumer of this holder -
+        // not only at DomainObjectPage priming.  Fails closed with the same opaque exception
+        // the page lifecycle used to throw, so a hidden instance stays indistinguishable
+        // from a nonexisting one.
+        if(!ObjectResolution.isObjectVisible(managedObject, InteractionInitiatedBy.USER))
+            throw new ObjectMember.AuthorizationException();
+        return managedObject;
     }
 
     @Override

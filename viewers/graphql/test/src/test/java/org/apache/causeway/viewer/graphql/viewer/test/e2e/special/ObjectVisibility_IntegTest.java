@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Propagation;
 
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 
-import org.apache.causeway.viewer.graphql.viewer.test.domain.dept.Archive;
+import org.apache.causeway.core.mmtestsupport.domain.Archive;
 import org.apache.causeway.viewer.graphql.viewer.test.domain.dept.ArchiveRepository;
 import org.apache.causeway.viewer.graphql.viewer.test.e2e.Abstract_IntegTest;
 

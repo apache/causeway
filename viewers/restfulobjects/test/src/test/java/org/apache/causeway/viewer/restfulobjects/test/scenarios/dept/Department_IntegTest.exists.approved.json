@@ -68,12 +68,53 @@
       },
       "disabledReason" : "Disabled via @DomainObject annotation, reason not given."
     },
+    "configuredStaffMembers" : {
+      "id" : "configuredStaffMembers",
+      "memberType" : "collection",
+      "links" : [ {
+        "rel" : "urn:org.restfulobjects:rels/details;collection=\"configuredStaffMembers\"",
+        "href" : "http://0.0.0.0:NNN/restful/objects/university.dept.Department/NNN/collections/configuredStaffMembers",
+        "method" : "GET",
+        "type" : "application/json;profile=\"urn:org.restfulobjects:repr-types/object-collection\""
+      } ]
+    },
     "staffMembers" : {
       "id" : "staffMembers",
       "memberType" : "collection",
       "links" : [ {
         "rel" : "urn:org.restfulobjects:rels/details;collection=\"staffMembers\"",
         "href" : "http://0.0.0.0:NNN/restful/objects/university.dept.Department/NNN/collections/staffMembers",
+        "method" : "GET",
+        "type" : "application/json;profile=\"urn:org.restfulobjects:repr-types/object-collection\""
+      } ]
+    },
+    "disabledStaffMembers" : {
+      "id" : "disabledStaffMembers",
+      "memberType" : "collection",
+      "links" : [ {
+        "rel" : "urn:org.restfulobjects:rels/details;collection=\"disabledStaffMembers\"",
+        "href" : "http://0.0.0.0:NNN/restful/objects/university.dept.Department/NNN/collections/disabledStaffMembers",
+        "method" : "GET",
+        "type" : "application/json;profile=\"urn:org.restfulobjects:repr-types/object-collection\""
+      } ],
+      "disabledReason" : "Collection interactions are disabled"
+    },
+    "instrumentedStaffMembers" : {
+      "id" : "instrumentedStaffMembers",
+      "memberType" : "collection",
+      "links" : [ {
+        "rel" : "urn:org.restfulobjects:rels/details;collection=\"instrumentedStaffMembers\"",
+        "href" : "http://0.0.0.0:NNN/restful/objects/university.dept.Department/NNN/collections/instrumentedStaffMembers",
+        "method" : "GET",
+        "type" : "application/json;profile=\"urn:org.restfulobjects:repr-types/object-collection\""
+      } ]
+    },
+    "people" : {
+      "id" : "people",
+      "memberType" : "collection",
+      "links" : [ {
+        "rel" : "urn:org.restfulobjects:rels/details;collection=\"people\"",
+        "href" : "http://0.0.0.0:NNN/restful/objects/university.dept.Department/NNN/collections/people",
         "method" : "GET",
         "type" : "application/json;profile=\"urn:org.restfulobjects:repr-types/object-collection\""
       } ]
@@ -94,6 +135,16 @@
       "links" : [ {
         "rel" : "urn:org.restfulobjects:rels/details;action=\"changeDeptHead\"",
         "href" : "http://0.0.0.0:NNN/restful/objects/university.dept.Department/NNN/actions/changeDeptHead",
+        "method" : "GET",
+        "type" : "application/json;profile=\"urn:org.restfulobjects:repr-types/object-action\""
+      } ]
+    },
+    "inspectPeople" : {
+      "id" : "inspectPeople",
+      "memberType" : "action",
+      "links" : [ {
+        "rel" : "urn:org.restfulobjects:rels/details;action=\"inspectPeople\"",
+        "href" : "http://0.0.0.0:NNN/restful/objects/university.dept.Department/NNN/actions/inspectPeople",
         "method" : "GET",
         "type" : "application/json;profile=\"urn:org.restfulobjects:repr-types/object-action\""
       } ]

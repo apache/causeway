@@ -30,12 +30,16 @@ import org.apache.wicket.markup.html.list.AbstractItem;
 import org.apache.wicket.markup.repeater.RepeatingView;
 import org.apache.wicket.model.Model;
 
+import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.commons.internal.collections._Lists;
+import org.apache.causeway.core.hull.InteractionOutcome;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmUnwrapUtils;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
-import org.apache.causeway.core.metamodel.spec.feature.MemberHandle;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectAssociation;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -96,19 +100,24 @@ implements CollectionCountProvider {
         addOrReplace(repeating);
 
         numberAssociations.forEach(numberAssociation->{
-            AbstractItem item = new AbstractItem(repeating.newChildId());
-
-            repeating.add(item);
-
-            var propertyColumnName = numberAssociation.getCanonicalFriendlyName();
-            Wkt.labelAdd(item, ID_PROPERTY_NAME, propertyColumnName);
-
             var visibleAdapters = collectionModel.getDataTableModel().dataRowsFilteredAndSortedObservable()
                     .getValue()
                     .map(DataRow::rowElement)
                     .toList();
 
+            var propertyColumnName = numberAssociation.getCanonicalFriendlyName();
             Summary summary = new Summary(propertyColumnName, visibleAdapters, numberAssociation);
+            if(summary.isHiddenOnEveryElement()) {
+                // SECURITY (CAUSEWAY-4086): the member is denied on every element;
+                // do not disclose even its presence in the summary.
+                return;
+            }
+
+            AbstractItem item = new AbstractItem(repeating.newChildId());
+
+            repeating.add(item);
+
+            Wkt.labelAdd(item, ID_PROPERTY_NAME, propertyColumnName);
             addItem(item, ID_SUM, summary.getTotal());
             addItem(item, ID_AVG, summary.getAverage());
             addItem(item, ID_MIN, summary.getMin());
@@ -126,6 +135,7 @@ implements CollectionCountProvider {
         private final List<BigDecimal> values = new ArrayList<>();
         private final BigDecimal average;
         private final String propertyName;
+        private final boolean hiddenOnEveryElement;
 
         public Summary(final List<ManagedObject> adapters, final ObjectAssociation numberAssociation) {
             this(null, adapters, numberAssociation);
@@ -133,28 +143,47 @@ implements CollectionCountProvider {
 
         public Summary(final String propertyName, final List<ManagedObject> mos, final ObjectAssociation numberAssociation) {
             this.propertyName = propertyName;
+            final var memberAccessContext = new MemberAccessContext(
+                    InteractionInitiatedBy.USER, Where.ALL_TABLES, MemberInteraction.AccessIntent.ACCESS);
             int nonNullCount = 0;
+            int deniedCount = 0;
             for (var mo : mos) {
                 titles.add(mo.getTitle());
-                final ManagedObject valueAdapter = MemberHandle.Unsafe.get(mo, numberAssociation, InteractionInitiatedBy.USER);
-                if (valueAdapter == null) {
-                    values.add(null);
-                    continue;
+                // SECURITY (CAUSEWAY-4086): checked read; a member this user cannot see is
+                // Denied and skipped, rather than read and folded into the aggregate.
+                final var outcome = new MemberAccess(mo, numberAssociation, memberAccessContext).read();
+                if(outcome instanceof InteractionOutcome.Denied) {
+                    deniedCount++;
                 }
-                final Object valueObj = MmUnwrapUtils.single(valueAdapter);
-                if (valueObj == null) {
+                BigDecimal value = null;
+                if (outcome instanceof InteractionOutcome.Single single) {
+                    final Object valueObj = MmUnwrapUtils.single(single.element());
+                    if (valueObj != null) {
+                        value = (BigDecimal) valueObj;
+                    }
+                }
+                if (value == null) {
                     values.add(null);
                     continue;
                 }
 
                 nonNullCount++;
-                BigDecimal value = (BigDecimal) valueObj;
                 sum = sum.add(value);
                 min = min != null && min.compareTo(value) < 0 ? min : value;
                 max = max != null && max.compareTo(value) > 0 ? max : value;
                 values.add(value);
             }
             average = nonNullCount != 0 ? sum.divide(BigDecimal.valueOf(nonNullCount), 2, RoundingMode.HALF_UP) : null;
+            this.hiddenOnEveryElement = !mos.isEmpty() && deniedCount == mos.size();
+        }
+
+        /**
+         * Whether this member was denied on every element of the collection.  In that case
+         * the member discloses nothing here - not even its presence in a summary row - so
+         * the viewer should not render the row at all (CAUSEWAY-4086).
+         */
+        public boolean isHiddenOnEveryElement() {
+            return hiddenOnEveryElement;
         }
 
         public String getPropertyName() {

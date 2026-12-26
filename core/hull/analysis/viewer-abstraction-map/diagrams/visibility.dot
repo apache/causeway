@@ -1,0 +1,31 @@
+digraph visibility {
+    rankdir=LR;
+    compound=true;
+    fontname="Helvetica";
+    nodesep=0.45;
+    ranksep=0.9;
+    node [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", margin="0.18,0.10"];
+    edge [fontname="Helvetica", fontsize=10];
+    labelloc="t";
+    fontsize=17;
+    label="Object-level visibility enforcement - where we stand (CAUSEWAY-4050)";
+
+    subgraph cluster_enforced {
+        label="ENFORCED (via hull)";
+        style="rounded"; color="#82b366"; fontsize=13;
+        graphql [label="GraphQL viewer\nvia hull ObjectResolution:\n- asPojo resolvers deduped\n- CommonMetaFetcher.visibleNavigableParent\n   (fail-closed breadcrumbs)\n- CommonMetaFetcher.managedObject", fill="#d5e8d4", stroke="#82b366"];
+    }
+
+    subgraph cluster_not {
+        label="NOT ENFORCED - fix in later phases";
+        style="rounded"; color="#b85450"; fontsize=13;
+        ro [label="RestfulObjects viewer\nno object-level visibility check\nfix: Phase 4 - sign-off +\nnew invisible-object scenario test\n(none exists today)", fill="#f8cecc", stroke="#b85450"];
+        wicket [label="Wicket viewer\nno object-level visibility check\nfix: Phase 5 - add e2e tests first,\nthen adopt", fill="#f8cecc", stroke="#b85450"];
+        wf [label="WrapperFactory\ninvoke() without visibility check\nfix: Phase 3 - sign-off +\nnew tests", fill="#f8cecc", stroke="#b85450"];
+    }
+
+    note [shape=note, fill="#fff2cc", stroke="#d6b656", label="Semantics (CAUSEWAY-4050):\n- only InteractionInitiatedBy.USER enforces;\n   FRAMEWORK / PASS_THROUGH skip by design\n- stale or invisible -> empty Optional:\n   existence is not disclosed"];
+
+    cluster_enforced -> cluster_not [style=invis];
+    cluster_not -> note [style=invis];
+}

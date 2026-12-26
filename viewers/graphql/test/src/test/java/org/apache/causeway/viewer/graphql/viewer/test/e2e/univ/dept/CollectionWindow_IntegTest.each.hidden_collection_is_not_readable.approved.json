@@ -1,6 +1,6 @@
 {
   "errors" : [ {
-    "message" : "Exception while fetching data (/rich/university_dept_Departments/findDepartmentByName/invoke/results/hiddenStaffMembers/get) : org.apache.causeway.viewer.graphql.viewer.test.domain.dept.Department#hiddenStaffMembers",
+    "message" : "Exception while fetching data (/rich/university_dept_Departments/findDepartmentByName/invoke/results/hiddenStaffMembers/get) : org.apache.causeway.core.mmtestsupport.domain.Department#hiddenStaffMembers",
     "locations" : [ {
       "column" : 15,
       "line" : 9
@@ -10,7 +10,7 @@
       "classification" : "DataFetchingException"
     }
   }, {
-    "message" : "Exception while fetching data (/rich/university_dept_Departments/findDepartmentByName/invoke/results/hiddenStaffMembers/window) : org.apache.causeway.viewer.graphql.viewer.test.domain.dept.Department#hiddenStaffMembers",
+    "message" : "Exception while fetching data (/rich/university_dept_Departments/findDepartmentByName/invoke/results/hiddenStaffMembers/window) : org.apache.causeway.core.mmtestsupport.domain.Department#hiddenStaffMembers",
     "locations" : [ {
       "column" : 15,
       "line" : 10

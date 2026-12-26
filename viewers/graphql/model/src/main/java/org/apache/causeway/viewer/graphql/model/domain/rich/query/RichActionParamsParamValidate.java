@@ -22,7 +22,7 @@ import graphql.schema.DataFetchingEnvironment;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectFeature;
 import org.apache.causeway.viewer.graphql.model.context.Context;
@@ -65,13 +65,14 @@ public class RichActionParamsParamValidate extends Element {
         var objectAction = actionParamInteractor.getObjectMember();
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
         var actionInteractionHead = objectAction.interactionHead(managedObject);
+        var accessContext = MemberAccessContext.forUser();
 
         final ObjectFeature objectFeature = actionParamInteractor.getObjectActionParameter();
         var objectActionParameter = objectAction.getParameterById(objectFeature.asciiId());
 
         var argumentManagedObjects = actionParamInteractor.argumentManagedObjectsFor(new Environment.For(dataFetchingEnvironment), objectAction, context.bookmarkService);
 
-        var validity = objectActionParameter.isValid(actionInteractionHead, argumentManagedObjects, InteractionInitiatedBy.USER);
+        var validity = objectActionParameter.isValid(actionInteractionHead, argumentManagedObjects, accessContext.initiatedBy());
         return validity.isVetoed() ? validity.reasonAsString().orElse("Invalid") : null;
     }
 

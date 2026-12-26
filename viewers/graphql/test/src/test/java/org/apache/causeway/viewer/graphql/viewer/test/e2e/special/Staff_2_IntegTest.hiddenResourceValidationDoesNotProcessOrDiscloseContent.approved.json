@@ -1,6 +1,6 @@
 {
   "errors" : [ {
-    "message" : "Exception while fetching data (/rich/university_dept_Staff/findStaffMemberByName/invoke/results/hiddenPhoto/validate) : org.apache.causeway.viewer.graphql.viewer.test.domain.dept.StaffMember#hiddenPhoto",
+    "message" : "Exception while fetching data (/rich/university_dept_Staff/findStaffMemberByName/invoke/results/hiddenPhoto/validate) : org.apache.causeway.core.mmtestsupport.domain.StaffMember#hiddenPhoto",
     "locations" : [ {
       "column" : 15,
       "line" : 8

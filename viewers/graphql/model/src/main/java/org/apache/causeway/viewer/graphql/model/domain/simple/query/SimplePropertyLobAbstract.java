@@ -24,9 +24,8 @@ import graphql.Scalars;
 import graphql.schema.DataFetchingEnvironment;
 import graphql.schema.GraphQLFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.value.NamedWithMimeType;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
 import org.apache.causeway.core.metamodel.spec.feature.OneToOneAssociation;
@@ -62,9 +61,10 @@ public abstract class SimplePropertyLobAbstract extends Element {
             return null;
 
         var prop = memberInteractor.getObjectMember();
+        var accessContext = MemberAccessContext.forUser();
         var propHandle = new PropertyHandle(
                 ManagedObject.adaptSingular(objectSpecification, sourcePojo),
-                prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
+                prop, accessContext.initiatedBy(), accessContext.where());
 
         return propHandle.get(veto->{ throw new HiddenException(prop.getFeatureIdentifier()); })
                 .map(ManagedObject::getPojo)
