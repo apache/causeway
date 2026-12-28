@@ -23,12 +23,17 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import org.apache.causeway.client.kroviz.client.RestfulClient
 import org.apache.causeway.client.kroviz.client.transport.Transport
 import org.apache.causeway.client.kroviz.client.transport.TransportResponse
 
 /**
  * JVM [Transport] for the shared [org.apache.causeway.client.kroviz.client.RestfulClient],
  * implemented with [java.net.http.HttpClient].
+ *
+ * After a successful [login][Transport.login], the Basic-auth token is
+ * retained and attached to all subsequent requests, since the backend
+ * authenticates each request individually.
  *
  * @param baseUrl absolute URL of the backend, e.g. `http://localhost:8080/restful`
  * @param maxRetries number of retries on `java.net.ConnectException` (the
@@ -51,12 +56,16 @@ class RestfulClientVaadin(
         body: String?,
         headers: Map<String, String>
     ): TransportResponse {
-        val absoluteUrl = if (url.startsWith("http://") || url.startsWith("https://")) url else "$baseUrl/$url"
+        val absoluteUrl = if (url.startsWith("http://") || url.startsWith("https://")) url
+            else "$baseUrl/${url.trimStart('/')}"
         val builder = HttpRequest.newBuilder()
             .uri(URI.create(absoluteUrl))
             .header("Accept", "application/json")
             .timeout(Duration.ofSeconds(30))
         headers.forEach { (name, value) -> builder.header(name, value) }
+        if (headers.keys.none { it.equals(AUTHORIZATION_HEADER, ignoreCase = true) }) {
+            authorization?.let { builder.header(AUTHORIZATION_HEADER, it) }
+        }
 
         val methodAndBody: HttpRequest.Builder = when {
             method == "GET" -> builder.GET()
@@ -93,8 +102,17 @@ class RestfulClientVaadin(
     }
 
     companion object {
+        private const val AUTHORIZATION_HEADER = "Authorization"
+
         /** The backend the Vaadin client talks to, overridable via environment. */
         const val CAUSEWAY_BASE_URL = "CAUSEWAY_BASE_URL"
         const val DEFAULT_BASE_URL = "http://localhost:8080/restful"
+
+        /** The base URL from the [CAUSEWAY_BASE_URL] environment variable, or the default. */
+        fun baseUrlFromEnvironment(): String =
+            System.getenv(CAUSEWAY_BASE_URL) ?: DEFAULT_BASE_URL
+
+        /** A new [RestfulClient] talking to the backend configured in the environment. */
+        fun newClient(): RestfulClient = RestfulClient(RestfulClientVaadin(baseUrlFromEnvironment()))
     }
 }

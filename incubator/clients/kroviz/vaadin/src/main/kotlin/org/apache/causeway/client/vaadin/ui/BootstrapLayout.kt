@@ -30,10 +30,11 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout
 import com.vaadin.flow.component.textfield.PasswordField
 import com.vaadin.flow.component.textfield.TextField
 import com.vaadin.flow.router.Route
-import com.vaadin.flow.theme.Theme
+
 import com.vaadin.flow.server.VaadinSession
 import org.apache.causeway.client.kroviz.client.RestfulClient
 import org.apache.causeway.client.kroviz.client.RestfulClientException
+import org.apache.causeway.client.kroviz.to.Restful
 import org.apache.causeway.client.kroviz.to.mb.Menubars
 
 /**
@@ -41,14 +42,14 @@ import org.apache.causeway.client.kroviz.to.mb.Menubars
  *
  * Reads the [RestfulClient] from the [VaadinSession], probes the backend's
  * home URL and either renders the application (user name in the navbar,
- * menubars in the drawer, welcome card in the content area) or a basic
- * login form.
+ * menubars in the drawer, welcome card in the content area), a basic
+ * login form (when not authenticated) or an error card (when the
+ * backend cannot be reached at all).
  *
  * The menubar service actions are buttons that open [ObjectView] with
  * the absolute RESTful URL of the backend object.
  */
 @Route("")
-@Theme("vaadin")
 class BootstrapLayout : AppLayout() {
 
     private val restfulClient: RestfulClient
@@ -60,11 +61,22 @@ class BootstrapLayout : AppLayout() {
         restfulClient = client()
         content = contentArea
         addToNavbar(H1("Kroviz"))
+        renderContent()
+    }
 
-        val home = try {
+    /**
+     * Probes the backend's home URL and renders the application, a login
+     * form (401) or an error card (backend not reachable).
+     */
+    private fun renderContent() {
+        val home: Restful? = try {
             restfulClient.home()
         } catch (e: RestfulClientException) {
             if (e.statusCode == 401) null else throw e
+        } catch (e: Exception) {
+            // network-level failure, e.g. the backend is not (yet) running
+            contentArea.add(buildError(e))
+            return
         }
 
         if (home == null) {
@@ -76,10 +88,8 @@ class BootstrapLayout : AppLayout() {
         }
     }
 
-    /** The [RestfulClient] stored in the current [VaadinSession]. */
-    private fun client(): RestfulClient =
-        VaadinSession.getCurrent()?.getAttribute(CLIENT_ATTR) as? RestfulClient
-            ?: throw IllegalStateException("No RestfulClient stored in the VaadinSession under '$CLIENT_ATTR'")
+    /** The [RestfulClient] stored in the current [VaadinSession] (seeded if necessary). */
+    private fun client(): RestfulClient = RestfulClientSession.current()
 
     /** Renders the menubar service actions as links in the drawer. */
     private fun buildDrawer() {
@@ -113,6 +123,15 @@ class BootstrapLayout : AppLayout() {
             Paragraph("Welcome to Kroviz, the Vaadin client for Apache Causeway. " +
                     "Choose an action from the menu to open an object.")
         )
+    }
+
+    /** A card shown when the backend cannot be reached at all (not just unauthenticated). */
+    private fun buildError(cause: Exception): Component = Card().apply {
+        className = "kroviz-error"
+        setTitle(H2("Cannot reach the Causeway backend"))
+        add(Paragraph("The UI cannot connect to the backend. Check that it is running, " +
+                "or set the CAUSEWAY_BASE_URL environment variable."))
+        cause.message?.let { add(Paragraph(it)) }
     }
 
     private fun buildLogin(): Component = VerticalLayout().apply {

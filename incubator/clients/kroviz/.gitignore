@@ -12,3 +12,4 @@ package-lock.json
 node_modules/
 !gradle/wrapper/gradle-wrapper.jar
 !gradle/wrapper/gradle-wrapper.properties
+/vaadin/src/main/frontend/generated/*

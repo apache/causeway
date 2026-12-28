@@ -39,7 +39,7 @@ import org.springframework.context.annotation.Bean
  */
 @SpringBootApplication
 @Theme("vaadin")
-class KrovizVaadinApplication : SpringBootServletInitializer(), AppShellConfigurator {
+open class KrovizVaadinApplication : SpringBootServletInitializer(), AppShellConfigurator {
 
     companion object {
         @JvmStatic
@@ -49,18 +49,14 @@ class KrovizVaadinApplication : SpringBootServletInitializer(), AppShellConfigur
     }
 
     /**
-     * The shared [RestfulClient] backed by the JVM transport.  Each
-     * [BootstrapLayout] (i.e. each browser session) gets one instance
-     * that it stores in its `VaadinSession`.
+     * A provider of [RestfulClient]s backed by the JVM transport.  Each
+     * browser session gets one instance, stored lazily in its
+     * `VaadinSession` (see [org.apache.causeway.client.vaadin.ui.RestfulClientSession]).
      */
     @Bean
-    fun restfulClientProvider(): () -> RestfulClient = {
-        val baseUrl = System.getenv(RestfulClientVaadin.CAUSEWAY_BASE_URL)
-            ?: RestfulClientVaadin.DEFAULT_BASE_URL
-        RestfulClient(RestfulClientVaadin(baseUrl))
-    }
+    open fun restfulClientProvider(): () -> RestfulClient = { RestfulClientVaadin.newClient() }
 
     @Bean
-    fun restfulClient(restfulClientProvider: () -> RestfulClient): RestfulClient =
+    open fun restfulClient(restfulClientProvider: () -> RestfulClient): RestfulClient =
         restfulClientProvider()
 }

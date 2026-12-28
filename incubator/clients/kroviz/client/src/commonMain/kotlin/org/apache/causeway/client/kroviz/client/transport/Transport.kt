@@ -84,17 +84,32 @@ abstract class Transport {
     ): TransportResponse = request("POST", url, body, mapOf("Content-Type" to contentType))
 
     /**
+     * The `Authorization` header value (a Basic-auth token) retained
+     * after a successful [login], or null when not logged in.
+     *
+     * The backend authenticates each request individually (no session
+     * is established), so transport implementations are expected to
+     * attach this header to all requests after the login.
+     */
+    var authorization: String? = null
+        protected set
+
+    /**
      * Basic-auth login against the backend's home URL.
      *
      * @return true when the backend accepts the credentials
      */
     @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
     open fun login(username: String, password: String): Boolean {
-        val credentials = Base64.Default.encode(
-            (username + ":" + password).encodeToByteArray()
-        )
-        return request(
-            "GET", "/", null, mapOf("Authorization" to "Basic $credentials")
+        val token = "Basic ${basicCredentials(username, password)}"
+        val accepted = request(
+            "GET", "/", null, mapOf("Authorization" to token)
         ).isSuccess
+        authorization = if (accepted) token else null
+        return accepted
     }
+
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    private fun basicCredentials(username: String, password: String): String =
+        Base64.Default.encode((username + ":" + password).encodeToByteArray())
 }

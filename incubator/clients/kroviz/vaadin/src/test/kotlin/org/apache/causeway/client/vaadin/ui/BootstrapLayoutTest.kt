@@ -19,6 +19,8 @@ package org.apache.causeway.client.vaadin.ui
 
 import com.vaadin.flow.server.VaadinSession
 import org.apache.causeway.client.kroviz.client.RestfulClient
+import org.apache.causeway.client.kroviz.client.transport.Transport
+import org.apache.causeway.client.kroviz.client.transport.TransportResponse
 import org.apache.causeway.client.vaadin.FixtureRestfulClient
 import org.apache.causeway.client.vaadin.resp
 import org.apache.causeway.client.kroviz.snapshots.demo2_0_0.MENUBARS
@@ -86,6 +88,28 @@ class BootstrapLayoutTest {
 
             assertTrue(tree.contains("Log in"))
             assertTrue(tree.contains("vaadin-password-field"))
+        }
+    }
+
+    @Test
+    fun showsErrorCardWhenBackendUnreachable() {
+        withSession { session ->
+            val transport = object : Transport() {
+                override fun request(
+                    method: String,
+                    url: String,
+                    body: String?,
+                    headers: Map<String, String>
+                ): TransportResponse =
+                    throw RuntimeException("could not reach the backend at http://localhost:8080/restful//")
+            }
+            `when`(session.getAttribute(BootstrapLayout.CLIENT_ATTR))
+                .thenReturn(RestfulClient(transport))
+
+            val tree = BootstrapLayout().toStringTree()
+
+            assertTrue(tree.contains("Cannot reach the Causeway backend"))
+            assertTrue(!tree.contains("vaadin-password-field"))
         }
     }
 }

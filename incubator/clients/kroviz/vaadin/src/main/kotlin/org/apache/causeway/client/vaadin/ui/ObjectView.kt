@@ -28,7 +28,7 @@ import com.vaadin.flow.component.notification.Notification
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout
 import com.vaadin.flow.component.orderedlayout.VerticalLayout
 import com.vaadin.flow.router.Route
-import com.vaadin.flow.theme.Theme
+
 import com.vaadin.flow.server.VaadinSession
 import org.apache.causeway.client.kroviz.client.RestfulClient
 import org.apache.causeway.client.kroviz.to.Link
@@ -49,7 +49,6 @@ import org.apache.causeway.client.kroviz.client.vm.PropertyVM
  * route of the Vaadin application this way.
  */
 @Route("object")
-@Theme("vaadin")
 class ObjectView internal constructor(
     private val restfulClient: RestfulClient,
     private val vm: ObjectVM?
@@ -162,10 +161,8 @@ class ObjectView internal constructor(
         /** [VaadinSession] attribute key of the absolute RESTful URL of the object to display. */
         const val OBJECT_URL_ATTR = "kroviz.objectUrl"
 
-        /** The [RestfulClient] stored in the current [VaadinSession]. */
-        internal fun currentClient(): RestfulClient =
-            VaadinSession.getCurrent()?.getAttribute(BootstrapLayout.CLIENT_ATTR) as? RestfulClient
-                ?: throw IllegalStateException("No RestfulClient stored in the VaadinSession under '${BootstrapLayout.CLIENT_ATTR}'")
+        /** The [RestfulClient] stored in the current [VaadinSession] (seeded if necessary). */
+        internal fun currentClient(): RestfulClient = RestfulClientSession.current()
 
         /** Navigates to this view, displaying the object at [url]. */
         fun open(url: String) {
