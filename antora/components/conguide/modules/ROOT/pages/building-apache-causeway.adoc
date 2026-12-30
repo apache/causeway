@@ -271,6 +271,43 @@ Commit that pin on a review branch, unset the local override and run both comman
 Compare the recorded revisions, reactor summaries and test results.
 Revert a faulty pin to the last verified digest or continue using native Maven.
 
+=== Compare container verification with existing CI
+
+After the workflow reaches the default branch, open link:https://github.com/apache/causeway/actions/workflows/ci-container-verify.yml[Container verification] in GitHub Actions.
+Choose *Run workflow* on the default branch or inspect the weekly Tuesday run scheduled for 04:23 UTC.
+Dispatches for other refs skip verification.
+This comparison has no push or pull request trigger and does not change required checks.
+
+Each scope runs independently on a fresh Linux runner.
+Only the viewer job initialises the pinned submodule.
+If that fails, the core job can still finish.
+Read the job summary for the revision, timing and outcome.
+Download the corresponding `container-core-<attempt>` or `container-viewer-<attempt>` artifact within seven days for the full log.
+If checkout fails before verification starts, use the checkout step log.
+
+To reproduce, use a disposable clone and set `sha` to the full core SHA from the job summary.
+
+[source,bash]
+----
+git switch --detach "${sha:?Set sha to the workflow commit}"
+unset CAUSEWAY_LOCAL_IMAGE
+./build.sh verify
+git submodule update --init -- viewers/webcomponents
+./build.sh verify --viewer
+----
+
+Compare each local log with the matching hosted scope.
+Check the image digest, viewer SHA, platform, tools, reactor, test outcomes and failing phase before comparing elapsed times.
+Allow for runner speed, network and architecture differences.
+
+Match the same SHA in the link:https://github.com/apache/causeway/actions/workflows/ci-v4-verify.yml[existing main build].
+If no matching run exists, record that gap.
+The main Java job uses Zulu 27, Maven 4.0.0-rc-7, a reusable Maven cache and parallel `install` with `-Dmodule-all`.
+That includes Antora and regression tests.
+The container jobs use the committed image, disposable repositories and `clean verify` with the default reactor or `-Pviewer-webcomponents`.
+Expect different module totals and test coverage across these workflows.
+Discuss potential changes to existing CI with its maintainer first.
+
 === Additional Build Profiles
 
 Additional artifacts can be selected for inclusion with the build:
