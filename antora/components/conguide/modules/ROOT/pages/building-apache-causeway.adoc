@@ -4,14 +4,21 @@
 :Notice: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements. See the NOTICE file distributed with this work for additional information regarding copyright ownership. The ASF licenses this file to you under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at. http://www.apache.org/licenses/LICENSE-2.0 . Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR  CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 :page-partial:
 
-== TL;DR
+== Choose a local build
 
-From the root project root run:
+Run these commands at the root of a Git clone.
 
-[source,bash]
-----
-mvn clean install
-----
+[cols="1,2,2",options="header"]
+|===
+|Goal |Command |Inputs and results
+|Clean check |`./build.sh verify` |Committed sources, full tests, disposable Maven repository
+|Development snapshots |`./build.sh install` |Tracked edits, Java tests skipped, reusable `.build/maven-repository`
+|Native development |`mvn clean install` after the bootstrap below |Working directory and native Maven settings, including untracked files
+|===
+
+For either Docker command, add `--viewer` to select the webcomponents viewer.
+The marker in `.build` applies only to native builds.
+Use native Maven or IntelliJ when developing without Docker.
 
 == Git
 
@@ -128,87 +135,91 @@ For further reading, see:
 * http://www.kernel.org/pub/software/scm/git/docs/gitattributes.html[.gitattributes man page]
 * http://git-scm.com/docs/gitattributes[.gitattributes git-scm.com docs]
 
-== Installing Java
-
-Apache Causeway v2 is compatible with Java 11 and above, and releases are xref:comguide:ROOT:cutting-a-release.adoc[cut] using Java 11, leveraging the link:http://maven.apache.org/plugins/maven-toolchains-plugin/[Maven toolchains plugin]).
-
-Therefore install Java 11 JDK or newer.
-Note that the JRE is _not_ sufficient.
-
-[TIP]
-====
-If you intend to contribute back patches to Apache Causeway, note that while you can develop using Java 11 or above within your IDE, be sure not to use any APIs more recent than Java 11.
-====
-
-// no longer required, I believe.
-//
-//=== Configure Maven toolchains plugin
-//
-//If you are a committer that will be performing releases of Apache Causeway, then you _must_ configure the
-//link:http://maven.apache.org/plugins/maven-toolchains-plugin/[toolchains] plugin so that releases can be built using Java 11.
-//
-//This is done by placing the `toolchains.xml` file in `~/.m2` directory.
-//Use the following file as a template, adjusting paths for your platform:
-//
-//[source,xml]
-//----
-//<?xml version="1.0" encoding="UTF8"?>
-//<toolchains>
-//    <toolchain>
-//        <type>jdk</type>
-//        <provides>
-//            <version>1.8</version>            <!--.-->
-//            <vendor>openjdk</vendor>
-//        </provides>
-//        <configuration>
-//            <jdkHome>C:\Program Files\OpenJDK\openjdk-8u262-b10</jdkHome>    <!--.-->
-//        </configuration>
-//    </toolchain>
-//</toolchains>
-//----
-//<.> The Apache Causeway build is configured to search for the (`1.8, openjdk`) JDK toolchain.
-//<.> adjust as necessary
-//
-//The Apache Causeway parent `pom.xml` activates this plugin whenever the `apache-release` profile is enabled.
-
-== Installing Maven
-
-Install Maven 3.6.3 or later, downloadable http://maven.apache.org/download.html[here].
-
-Set `MAVEN_OPTS` environment variable:
-
-[source,bash]
-----
-export MAVEN_OPTS="-Xms512m -Xmx1024m"
-----
-
 == Building Apache Causeway
 
-To build the source code from the command line, simply go to the root directory and type:
+=== Native Maven and IntelliJ
+
+Use a JDK matching the Java 21 compiler release and Maven 3.9.13 for the reference build.
+Set `JAVA_HOME` and put `$JAVA_HOME/bin` first on `PATH`.
+Check the Java version printed by `mvn --version` if the compiler rejects release 21.
+For the viewer, install Node.js 26 and npm 11 and initialise its checkout as described below.
+
+Bootstrap each fresh Maven repository from the root.
+The supplemental model supplies project resources and the test JVM loads the Mockito agent before some modules have resolved Mockito themselves.
 
 [source,bash]
 ----
+mvn --version
+mvn -f supplemental-model/pom.xml install
+mockito=$(mvn -B -ntp -q -f core/internaltestsupport/pom.xml help:evaluate -Dexpression=mockito.version -DforceStdout)
+mvn -N dependency:get "-Dartifact=org.mockito:mockito-core:$mockito" -Dtransitive=false
 mvn clean install
 ----
 
-The first time you do this, you'll find it takes a while since Maven needs to download all of the Apache Causeway prerequisites.
+Repeat the bootstrap after upgrading the agent version or changing repositories.
+For edits to a single module, select it and its prerequisites, for example `mvn -pl commons -am verify`.
+Use `mvn -Pviewer-webcomponents clean install` for the combined build.
 
-Thereafter you can speed up the build by adding the `-o` (offline flag).
-To save more time still, we also recommend that you build in parallel.
-(Per this link:http://zeroturnaround.com/rebellabs/your-maven-build-is-slow-speed-it-up/[blog post]), you could also experiment with a number of JDK parameters that we've found also speed up Maven:
+In IntelliJ IDEA, open the root `pom.xml` as a Maven project.
+Select JDK 21 for the project, Maven importer and runner, and use the Maven installation and local repository used for the bootstrap.
+Reload Maven projects after changing the checkout or enabling the `viewer-webcomponents` profile in the Maven tool window.
+If the viewer module is missing, check the submodule and profile before reloading.
+For unresolved supplemental resources or agent errors, rerun the bootstrap in that same repository.
+
+=== Install development snapshots with Docker
+
+Use the Docker prerequisites below plus Python 3 on the host.
+Run as a regular user with a local Docker engine that can share the checkout directory.
+Both Docker commands use the same pinned image and bootstrap steps.
 
 [source,bash]
 ----
-export MAVEN_OPTS="-Xms512m -Xmx1024m -XX:+TieredCompilation -XX:TieredStopAtLevel=1"
-mvn clean install -o -T1C
+./build.sh install
+git submodule update --init -- viewers/webcomponents
+./build.sh install --viewer
 ----
 
-For the most part, though, you may want to rely on an IDE such as Eclipse to build the codebase for you.
-Both Eclipse and Idea (12.0+) support incremental background compilation.
+Initialise the viewer only when needed and save any viewer edits before updating it.
+Installation uses the current viewer branch and prints its actual commit.
+Both scopes build the current contents of paths in the Git index, including unstaged edits and staged additions.
+Deleted paths, untracked files, other submodules and the activation marker are excluded.
+Stage new sources with `git add` before building.
 
-When using Eclipse, a Maven profile is configured such that Eclipse compiles to `target-ide` directory rather than the usual `target` directory.
-You can therefore switch between Eclipse and Maven command line without one interfering with the other.
+Each install uses a fresh source copy and runs Maven with `-DskipTests install`.
+Frontend build steps bound to Maven phases may still run.
+Use `verify` after committing changes for the full verification suite.
+The launcher prints a temporary log path, source revisions and the repository path.
+If a Maven phase fails, check that phase in the log and retry after fixing the cause.
 
+Only the checkout's `.build/maven-repository` is mounted for installation.
+It holds downloaded dependencies and installed artifacts across runs.
+Use trusted sources and avoid concurrent writers.
+A core-only install leaves any previously installed viewer snapshots in place.
+Host Maven settings and the usual `~/.m2/repository` stay separate.
+
+To consume these snapshots, point a native Maven build at the same absolute path from the core root.
+The consumer must depend on the installed snapshot version.
+Import the matching `org.apache.causeway:causeway-bom` in dependency management to align transitive versions.
+Allow network access for additional dependencies and plugins the consumer needs.
+
+[source,bash]
+----
+repo="$(pwd -P)/.build/maven-repository"
+mvn -Dmaven.repo.local="$repo" -f ../my-app/pom.xml verify
+----
+
+In IntelliJ, override the consumer's Maven local repository with that directory and reload the project.
+If Docker reports a mount or permission error, check file sharing and ownership of the repository directory.
+For stale snapshots or interrupted downloads, stop writers and move the cache aside before reinstalling.
+This preserves the optional viewer marker.
+
+[source,bash]
+----
+backup=$(mktemp -d)
+echo "Old repository location: $backup/repository"
+mv .build/maven-repository "$backup/repository"
+./build.sh install
+----
 
 === Verify committed sources with Docker
 
@@ -234,7 +245,7 @@ Save local viewer edits before updating a mismatched checkout.
 The second verification selects the pinned viewer with the Maven profile.
 It fails if either the foundation or HTMX Node suite reports no passing tests or if a viewer Java test module has no executed tests in its Surefire reports.
 Neither command includes local edits, the ignored viewer marker or previously built files.
-Use native Maven to test working tree changes.
+Use the development install or native Maven to build working tree changes.
 
 Each invocation streams the committed sources into a disposable container with an empty Maven repository.
 It installs the supplemental model and the Mockito agent, validates reactor selection and runs clean verification.
@@ -286,18 +297,6 @@ where `module-xxx` and `module-yyy` correspond to profile names, as provided wit
 
 Note that this also includes the Restful Objects and GraphQL viewers.
 
-| module-incubator-all
-| All Incubation Modules
-
-| module-incubator-graphql
-| The GraphQL Viewer
-
-| module-incubator-javafx
-| The JavaFX Viewer (version 3+ only)
-
-| module-incubator-kroviz
-| The Kroviz Client (standalone viewer, version 3+ only)
-
 | module-regressiontests
 | Regression Tests (for the CI pipelines)
 
@@ -336,7 +335,7 @@ mvn -pl .,viewers/webcomponents validate
 ----
 
 The `-pl` argument limits these checks to the root and viewer aggregators.
-For a full build, first install the supplemental model with `mvn -f supplemental-model/pom.xml install`, then run `mvn -Pviewer-webcomponents clean install`.
+For a full build, follow the native bootstrap above and run `mvn -Pviewer-webcomponents clean install`.
 The viewer is experimental.
 See `viewers/webcomponents/README.adoc` for the supplemental model bootstrap, frontend prerequisites and browser checks.
 Both activation methods select the same profile, so combining them includes the viewer once.
@@ -447,6 +446,8 @@ Run these checks from the Causeway root with a fresh Maven repository.
     git -C "$component" rev-parse HEAD
     repo=$(mktemp -d)
     mvn -Dmaven.repo.local="$repo" -f supplemental-model/pom.xml install
+    mockito=$(mvn -B -ntp -q -Dmaven.repo.local="$repo" -f core/internaltestsupport/pom.xml help:evaluate -Dexpression=mockito.version -DforceStdout)
+    mvn -Dmaven.repo.local="$repo" -N dependency:get "-Dartifact=org.mockito:mockito-core:$mockito" -Dtransitive=false
     mvn -Dmaven.repo.local="$repo" -Pviewer-webcomponents clean verify
 )
 ----

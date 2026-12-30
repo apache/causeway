@@ -20,8 +20,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 die() { echo "$*" >&2; exit 1; }
-[[ $# -ge 1 && $1 == verify && ( $# == 1 || ( $# == 2 && $2 == --viewer ) ) ]] ||
-    die "Usage: ./build.sh verify [--viewer]"
+[[ $# -ge 1 && ( $1 == verify || $1 == install ) && ( $# == 1 || ( $# == 2 && $2 == --viewer ) ) ]] ||
+    die "Usage: ./build.sh {verify|install} [--viewer]"
+action=$1
 
 core=$(git rev-parse --verify HEAD)
 path=viewers/webcomponents
@@ -31,6 +32,9 @@ if [[ ${2:-} == --viewer ]]; then
     actual=missing
     if [[ -e "$path/.git" ]] && [[ -z $(git -C "$path" rev-parse --show-prefix) ]]; then
         actual=$(git -C "$path" rev-parse --verify HEAD 2>/dev/null || echo missing)
+    fi
+    if [[ $action == install && $actual != missing ]]; then
+        viewer=$actual
     fi
     [[ "$actual" == "$viewer" ]] ||
         die "Expected viewer $viewer, found $actual. Save local changes, then run git submodule update --init -- $path"
@@ -53,22 +57,43 @@ case "$platform" in
     *) die "Unsupported Docker platform: $platform" ;;
 esac
 
-log=$(mktemp "${TMPDIR:-/tmp}/causeway-verify.XXXXXXXX")
-echo "Verification log: $log"
+docker_args=(--rm -i --pull="$pull" --shm-size=1g --cpus=4)
+if [[ $action == install ]]; then
+    command -v python3 >/dev/null || die "Install Python 3 to stage working-tree files."
+    cache="$(pwd -P)/.build/maven-repository"
+    [[ ! -L .build && ! -L $cache ]] || die "Refusing a symlinked cache directory: $cache"
+    mkdir -p "$cache"
+    docker_args+=(--user "$(id -u):$(id -g)" --mount "type=bind,src=$cache,dst=/repository")
+fi
+
+log=$(mktemp "${TMPDIR:-/tmp}/causeway-$action.XXXXXXXX")
+echo "Build log: $log"
 sources() {
+    if [[ $action == install ]]; then
+        python3 scripts/local/stage-install.py "$viewer"
+        return
+    fi
     git archive --format=tar "$core" || return 1
     if [[ $viewer != none ]]; then
         git -C "$path" archive --format=tar --prefix="$path/" "$viewer"
     fi
 }
+# Parse exit with the pipeline so a mid-build edit cannot extend this script.
 {
     if [[ $pull == never ]]; then echo "Local image trial (no registry pull)"; fi
-    echo "Committed inputs only. Local edits and markers excluded."
+    if [[ $action == install ]]; then
+        echo "Working-tree contents of indexed files. Maven repository: $cache"
+    else
+        echo "Committed inputs only. Local edits and markers excluded."
+    fi
     echo "Core $core viewer $viewer image $image platform $platform"
-    sources | docker run --rm -i --pull="$pull" --shm-size=1g --cpus=4 "$image" bash -ec '
+    sources | docker run "${docker_args[@]}" "$image" bash -ec '
         test "$(id -u)" != 0
         cd "$(mktemp -d)"
         tar --ignore-zeros -xf -
-        exec bash scripts/ci/verify-container.sh "$1"
-    ' verify "$viewer"
-} 2>&1 | tee "$log"
+        if [[ $2 == install ]]; then
+            test -f .build/install-ready || { echo "Incomplete install inputs" >&2; exit 1; }
+        fi
+        exec bash scripts/ci/verify-container.sh "$1" "$2"
+    ' "$action" "$viewer" "$action"
+} 2>&1 | tee "$log"; exit $?

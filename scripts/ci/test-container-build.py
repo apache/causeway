@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import unittest
 
@@ -44,6 +45,8 @@ class Verification(unittest.TestCase):
         self.lock = self.core / "scripts/ci/build-image.lock"
         self.lock.parent.mkdir(parents=True)
         self.lock.write_text(PIN)
+        (self.core / "scripts/local").mkdir()
+        shutil.copy(ROOT / "scripts/local/stage-install.py", self.core / "scripts/local")
         self.viewer = self.core / "viewers/webcomponents"
         self.viewer.mkdir(parents=True)
         self.git("init", "-q", cwd=self.viewer)
@@ -58,6 +61,7 @@ class Verification(unittest.TestCase):
 if [[ $1 == info ]]; then echo linux/arm64; exit; fi
 echo "$@" > "$TMPDIR/args"
 cat > "$TMPDIR/inputs"
+if [[ ${EDIT_LAUNCHER:-} == yes ]]; then echo return >> build.sh; fi
 exit "${DOCKER_STATUS:-0}"
 """)
 
@@ -70,8 +74,8 @@ exit "${DOCKER_STATUS:-0}"
         return subprocess.check_output(["git", *args], text=True, cwd=cwd or self.core,
                                        env=self.env).strip()
 
-    def launch(self, *args, code=0, **env):
-        result = subprocess.run(["./build.sh", "verify", *args], cwd=self.core,
+    def launch(self, *args, action="verify", code=0, **env):
+        result = subprocess.run(["./build.sh", action, *args], cwd=self.core,
                                 env={**self.env, **env}, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(result.returncode, code, result.stdout)
@@ -104,6 +108,54 @@ exit "${DOCKER_STATUS:-0}"
         self.assertIn("found missing", self.launch("--viewer", code=1))
         self.assertFalse((self.base / "args").exists())
         self.launch()
+
+    def test_install_inputs_and_cache(self):
+        cache = self.core / ".build/maven-repository"
+        cache.mkdir(parents=True)
+        (cache / "snapshot").touch()
+        (cache.parent / "viewer-webcomponents").touch()
+        (self.core / "untracked").touch()
+        (self.core / "added file").write_text("index")
+        self.git("add", "added file")
+        (self.core / "added file").write_text("edited")
+        self.lock.unlink()
+        self.launch(action="install")
+        with tarfile.open(self.base / "inputs") as archive:
+            self.assertEqual(archive.extractfile("added file").read(), b"edited")
+            for name in ("untracked", ".build/viewer-webcomponents", ".build/maven-repository/snapshot",
+                         "viewers/webcomponents/fixture", "scripts/ci/build-image.lock"):
+                self.assertNotIn(name, archive.getnames())
+        args = (self.base / "args").read_text()
+        self.assertIn(f"src={cache.resolve()},dst=/repository", args)
+        self.assertIn(PIN, args)
+        self.launch()
+        self.assertNotIn("--mount", (self.base / "args").read_text())
+        self.assertNotIn(b"added file", (self.base / "inputs").read_bytes())
+
+    def test_install_viewer(self):
+        self.git("commit", "-qm", "development", "--allow-empty", cwd=self.viewer)
+        (self.viewer / "fixture").write_text("working copy")
+        head = self.git("rev-parse", "HEAD", cwd=self.viewer)
+        self.assertIn(head, self.launch("--viewer", action="install"))
+        with tarfile.open(self.base / "inputs") as archive:
+            self.assertEqual(archive.extractfile("viewers/webcomponents/fixture").read(), b"working copy")
+        self.viewer.rename(self.base / "away")
+        self.assertIn("found missing", self.launch("--viewer", action="install", code=1))
+
+    def test_install_rejects_unsafe_cache_and_inputs(self):
+        cache = self.core / ".build"
+        cache.symlink_to(self.base)
+        self.assertIn("symlinked cache", self.launch(action="install", code=1))
+        cache.unlink()
+        self.lock.parent.rename(self.base / "outside")
+        self.lock.parent.symlink_to(self.base / "outside")
+        self.assertIn("directory symlink", self.launch(action="install", code=1))
+        with tarfile.open(self.base / "inputs") as archive:
+            self.assertNotIn(".build/install-ready", archive.getnames())
+
+    def test_launcher_changes_while_docker_runs(self):
+        self.launch("--viewer", EDIT_LAUNCHER="yes")
+        self.assertTrue((self.core / "build.sh").read_text().endswith("return\n"))
 
     def test_missing_image(self):
         result = self.launch(code=125, DOCKER_STATUS="125")
