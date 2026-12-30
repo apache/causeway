@@ -76,7 +76,9 @@ Add the launcher and instructions in core with evidence from both clean runs.
 If a new image regresses, revert the pin to the previous tested digest.
 For the first adoption, contributors can continue running the native Maven commands.
 
-## Open Questions
+## Publication and platform decisions
 
-Which registry and namespace will host the image under the project's publishing arrangements?
-Can the chosen browser run natively on both Linux amd64 and arm64 with the selected tool versions?
+Use Docker Hub at `docker.io/apache/causeway-build-image`.
+The image repository records this destination in the `BUILD_IMAGE` Actions variable.
+Publish the reviewed Linux amd64 and arm64 images together and pin the combined digest in core after checking public access.
+Both native platforms passed the image smoke checks.

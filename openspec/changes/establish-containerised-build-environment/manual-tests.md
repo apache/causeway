@@ -39,7 +39,7 @@ DOCKER_CONFIG=$(mktemp -d) docker pull "$image"
 
 Repeat MT-2 and MT-3 on each supported platform with the published pin.
 The full index digest must match on both platforms.
-The public pull and native hosted checks are *unverified* until publication and CI.
+The public pull remains *unverified* until publication.
 
 Result:
 
@@ -130,4 +130,6 @@ A fresh invocation with no cache reuse succeeded.
 Five offline tests and the native optional module checks passed.
 Real Docker trials rejected a nonexistent image and a missing bootstrap project.
 A separate clone rejected an uninitialised viewer, a mismatched revision and a missing public pin.
-Publication, anonymous digest retrieval and full native amd64 verification remain *unverified*.
+[Hosted image CI](https://github.com/apache/causeway-build-image/actions/runs/52734183957) passed native Linux arm64 and amd64 image builds, Chromium checks and cache checks at `91e6ba0`.
+The Docker Hub destination is `docker.io/apache/causeway-build-image`.
+Publication, anonymous digest retrieval and full native amd64 Maven verification remain *unverified*.
