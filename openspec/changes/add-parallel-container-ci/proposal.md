@@ -1,15 +1,15 @@
 # Introduce parallel containerised CI
 
-[Coordinated release roadmap](../README.md) · Step 3e · Causeway
+[Coordinated release roadmap](../../planned-changes/coordinated-release/README.md) · Step 3e · Causeway
 
 ## Why
 
 A separate workflow lets maintainers compare the containerised build with existing CI before considering any migration.
-It also exercises the [local commands](../../../changes/archive/2026-12-30-consolidate-local-builds/proposal.md) on clean hosted runners.
+It also exercises the [local commands](../archive/2026-12-30-consolidate-local-builds/proposal.md) on clean hosted runners.
 
 ## What Changes
 
-- Add a standalone workflow such as `.github/workflows/ci-container-verify.yml` with manual dispatch and scheduled runs on the default branch.
+- Add a standalone workflow `.github/workflows/ci-container-verify.yml` with manual dispatch and scheduled runs on the default branch.
 - Run independent jobs for `./build.sh verify` and `./build.sh verify --viewer` at the same core revision using the pinned image.
   Initialise the pinned viewer only in the combined job.
 - Keep each Maven repository fresh and run without publication credentials.
@@ -19,6 +19,21 @@ It also exercises the [local commands](../../../changes/archive/2026-12-30-conso
 Leave existing workflows, their supporting scripts and required checks unchanged.
 Keep the new jobs off the PR merge path.
 Consult the committer responsible for existing CI before proposing changes to it.
+
+## Capabilities
+
+### New Capabilities
+
+- `parallel-container-ci` covers optional hosted verification, isolated scopes and comparative evidence.
+
+### Modified Capabilities
+
+None.
+
+## Impact
+
+Add one Actions workflow, focused checks and contributor instructions.
+Only manual dispatches and scheduled runs consume hosted runner time.
 
 ## Acceptance
 
