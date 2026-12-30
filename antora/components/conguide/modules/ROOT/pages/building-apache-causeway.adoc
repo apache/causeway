@@ -217,18 +217,10 @@ Allow network access to the image registry and public Maven and npm repositories
 The launcher limits the container to four CPUs and allocates a 1 GiB shared memory filesystem.
 Allow space for a fresh repository and a complete build in Docker's writable layer.
 
-During the initial rollout, build the toolchain locally from a reviewed checkout of link:https://github.com/apache/causeway-build-image[apache/causeway-build-image].
-Run the following from the core root, adjusting the image checkout path to match your workspace.
-
-[source,bash]
-----
-docker build -t causeway-build-image:local ../../causeway-build-image/main/src/main/docker
-export CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}')
-----
-
-The local override accepts only an immutable image ID and disables pulling.
-Once core records a public digest in `scripts/ci/build-image.lock`, unset `CAUSEWAY_LOCAL_IMAGE` to use it.
-Without either input the launcher stops before building.
+The launcher reads the public multi-platform image digest from the committed `scripts/ci/build-image.lock`.
+Version 1.1.0 uses the temporary Docker Hub repository `danhaywood/apache-causeway-build-image`.
+No registry credentials are required.
+Unset `CAUSEWAY_LOCAL_IMAGE` if you previously tested a local image.
 
 [source,bash]
 ----
@@ -249,6 +241,15 @@ The launcher prints the temporary log path, image identity, platform, source rev
 Retain the log for diagnosis before temporary files are cleared.
 Check dependency resolution errors before treating a failed phase as a test regression.
 A retry starts clean and requires no manual cache reset.
+
+To test an unpublished image, build a reviewed checkout of link:https://github.com/apache/causeway-build-image[apache/causeway-build-image] and pass its immutable local ID for one run.
+This override disables pulling.
+
+[source,bash]
+----
+docker build -t causeway-build-image:local ../../causeway-build-image/main/src/main/docker
+CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}') ./build.sh verify
+----
 
 For an image upgrade, verify the public multi-platform digest from the reviewed publication and record the full repository and `@sha256:` digest on one line in `scripts/ci/build-image.lock`.
 Commit that pin on a review branch, unset the local override and run both commands from a fresh clone.
