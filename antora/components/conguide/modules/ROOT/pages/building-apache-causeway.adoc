@@ -222,7 +222,7 @@ Run the following from the core root, adjusting the image checkout path to match
 
 [source,bash]
 ----
-docker build -t causeway-build-image:local ../../causeway-build-image/main
+docker build -t causeway-build-image:local ../../causeway-build-image/main/src/main/docker
 export CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}')
 ----
 

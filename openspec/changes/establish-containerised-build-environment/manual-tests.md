@@ -16,8 +16,8 @@ Remove temporary clones, test settings and logs after inspection.
 **When** running these commands in the image repository.
 
 ```bash
-docker build -t causeway-build-image:local .
-docker run --rm --network none -i causeway-build-image:local bash < smoke.sh
+docker build -t causeway-build-image:local src/main/docker
+docker run --rm --network none -i causeway-build-image:local bash < src/main/scripts/smoke.sh
 docker run --rm --network none --user root causeway-build-image:local test ! -e /root/.m2/repository/org/apache/causeway
 ```
 
