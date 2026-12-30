@@ -49,4 +49,10 @@ phase=selection
 count=$(grep -c ':causeway-viewer-webcomponents >' "$HOME/validation.log" || true)
 [[ "$count" == "${#scope[@]}" ]] || { echo "Unexpected viewer aggregator count: $count"; exit 1; }
 phase=verification
-mvn "${options[@]}" "${scope[@]}" clean verify
+if [[ $1 == none ]]; then
+    mvn "${options[@]}" clean verify
+else
+    mvn "${options[@]}" "${scope[@]}" clean verify | tee "$HOME/verify.log"
+    phase=viewer-tests
+    python3 scripts/ci/check-viewer-tests.py "$HOME/verify.log"
+fi

@@ -122,6 +122,46 @@ exit "${DOCKER_STATUS:-0}"
         self.assertIn("--pull=never", (self.base / "args").read_text())
         self.assertIn(image_id, (self.base / "args").read_text())
 
+    def test_viewer_test_evidence(self):
+        shutil.copy(ROOT / "scripts/ci/check-viewer-tests.py", self.lock.parent)
+        self.script("mvn", """
+case "$*" in
+    *help:evaluate*) echo 5.24.0 ;;
+    *validate*) echo '[INFO] --- < org.apache.causeway:causeway-viewer-webcomponents > ---' ;;
+    *"clean verify"*) cat results.log ;;
+esac
+""")
+        def verify(status):
+            result = subprocess.run(["bash", ROOT / "scripts/ci/verify-container.sh", "pin"],
+                                    cwd=self.core, env=self.env, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertEqual(result.returncode, status, result.stdout)
+            return result.stdout
+
+        log = self.core / "results.log"
+        foundation = "[INFO] --- antrun:3:run (test-web-components) @ foundation ---\n"
+        htmx = "[INFO] --- antrun:3:run (test-htmx-browser-bridge) @ htmx ---\n"
+        passed = "[INFO]      [exec] ℹ pass 2\n"
+        log.write_text(foundation + passed + htmx + passed)
+        self.assertIn("sample-html", verify(1))
+        for module in ("htmx", "security-secman", "htmx-security-secman", "vue-security-secman",
+                       "sample-petclinic-domain", "sample-htmx-petclinic", "sample-vue-petclinic",
+                       "sample-html"):
+            reports = self.viewer / module / "target/surefire-reports"
+            reports.mkdir(parents=True)
+            report = reports / "TEST-example.xml"
+            report.write_text('<testsuite tests="3" skipped="1"/>')
+        self.assertIn("Viewer tests confirmed", verify(0))
+        report = self.viewer / "sample-html/target/surefire-reports/TEST-example.xml"
+        report.write_text('<testsuite tests="3" skipped="3"/>')
+        self.assertIn("sample-html", verify(1))
+        report.write_text('<testsuite tests="1" skipped="0"/>')
+        for summary in (foundation + passed * 2, htmx + passed, foundation + passed + htmx +
+                        "[INFO]      [exec] ℹ pass 0\n[INFO] --- unrelated ---\n" + passed):
+            with self.subTest(summary=summary):
+                log.write_text(summary)
+                self.assertIn("failed during viewer-tests", verify(1))
+
     def test_failure_phases(self):
         self.script("mvn", """
 case "$*" in
