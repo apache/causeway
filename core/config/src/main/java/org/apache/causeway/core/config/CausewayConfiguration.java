@@ -3320,7 +3320,7 @@ public record CausewayConfiguration(
                 /**
                  * Whether the drop-down list of previously visited objects should be shown in the footer.
                  */
-                @DefaultValue("true")
+                @DefaultValue("false")
                 boolean showDropDownOnFooter) {
             }
 
