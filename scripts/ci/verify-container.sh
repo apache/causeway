@@ -24,8 +24,14 @@ trap 'rc=$?; if ((rc)); then echo "Verification failed during $phase (exit $rc)"
 HOME=$(mktemp -d)
 export HOME
 export MAVEN_OPTS="-Duser.home=$HOME"
-repo="$HOME/repository"
-mkdir "$repo"
+action=${2:-verify}
+if [[ $action == install ]]; then
+    repo=/repository
+    [[ -w $repo ]] || { echo "Cannot write the mounted Maven repository" >&2; exit 1; }
+else
+    repo="$HOME/repository"
+    mkdir "$repo"
+fi
 mvn --version
 node --version
 npm --version
@@ -48,6 +54,11 @@ mvn "${options[@]}" "${scope[@]}" validate | tee "$HOME/validation.log"
 phase=selection
 count=$(grep -c ':causeway-viewer-webcomponents >' "$HOME/validation.log" || true)
 [[ "$count" == "${#scope[@]}" ]] || { echo "Unexpected viewer aggregator count: $count"; exit 1; }
+if [[ $action == install ]]; then
+    phase=installation
+    mvn "${options[@]}" "${scope[@]}" -DskipTests install
+    exit 0
+fi
 phase=verification
 if [[ $1 == none ]]; then
     mvn "${options[@]}" clean verify

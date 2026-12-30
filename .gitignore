@@ -107,3 +107,4 @@ create-db-schema.sql
 
 # Local Maven profile selection
 /.build/viewer-webcomponents
+/.build/maven-repository/
