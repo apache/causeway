@@ -33,7 +33,7 @@ Inspect every surviving path and the paths touched throughout the filtered histo
 Keep the nonzero mapping rows and compare author names, emails and dates for each pair.
 Use a scratch clone if the filter's fresh-clone check rejects an existing checkout.
 Compare every selected tree object with its destination counterpart, including file modes, hidden files and supporting evidence.
-The [viewer history record](https://github.com/apache/causeway-viewer-webcomponents/blob/8fb29ae7b356d356aebe39686a16399754bf7199/migration/archive-history.md) includes the exact input files and verification commands.
+The [viewer history record](https://github.com/apache/causeway-viewer-webcomponents/blob/a010c5c2550c5018a230fcaad60e032a01ee351d/migration/archive-history.md) includes the exact input files and verification commands.
 
 ## Integrate and publish
 
