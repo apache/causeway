@@ -19,6 +19,26 @@ For help and support, join our https://causeway.apache.org/docs/2.0.0-M9/support
 toc::[]
 
 
+== Build the framework locally
+
+From the root of a Git clone, use Bash and a Linux Docker engine with access to public dependency repositories.
+For development installs, also install Python 3 on the host.
+
+[source,bash]
+----
+./build.sh verify
+./build.sh install
+----
+
+Use `verify` to test committed sources with an empty Maven repository.
+Use `install` to build current tracked edits with `-DskipTests` and keep snapshots in `.build/maven-repository`.
+Stage new files with `git add` to include them.
+For the optional viewer, initialise `viewers/webcomponents` with `git submodule update --init -- viewers/webcomponents` and append `--viewer` to either command.
+Verification requires the pinned viewer revision.
+
+For native builds without Docker, use JDK 21 and Maven 3.9.13.
+See the link:antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc[contributor build guide] for the initial Maven bootstrap, IntelliJ setup, downstream usage and cache recovery.
+
 == Core Features
 
 Apache Causeway automatically generates the UI from the domain classes.
