@@ -210,6 +210,51 @@ When using Eclipse, a Maven profile is configured such that Eclipse compiles to 
 You can therefore switch between Eclipse and Maven command line without one interfering with the other.
 
 
+=== Verify committed sources with Docker
+
+Use Git, Bash and a Linux Docker engine on arm64 or amd64.
+Allow network access to the image registry and public Maven and npm repositories.
+The launcher limits the container to four CPUs and allocates a 1 GiB shared memory filesystem.
+Allow space for a fresh repository and a complete build in Docker's writable layer.
+
+During the initial rollout, build the toolchain locally from a reviewed checkout of link:https://github.com/apache/causeway-build-image[apache/causeway-build-image].
+Run the following from the core root, adjusting the image checkout path to match your workspace.
+
+[source,bash]
+----
+docker build -t causeway-build-image:local ../../causeway-build-image/main
+export CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}')
+----
+
+The local override accepts only an immutable image ID and disables pulling.
+Once core records a public digest in `scripts/ci/build-image.lock`, unset `CAUSEWAY_LOCAL_IMAGE` to use it.
+Without either input the launcher stops before building.
+
+[source,bash]
+----
+./build.sh verify
+git submodule update --init -- viewers/webcomponents
+./build.sh verify --viewer
+----
+
+The first command needs no submodules.
+Save local viewer edits before updating a mismatched checkout.
+The second verification selects the pinned viewer with the Maven profile.
+Neither command includes local edits, the ignored viewer marker or previously built files.
+Use native Maven to test working tree changes.
+
+Each invocation streams the committed sources into a disposable container with an empty Maven repository.
+It installs the supplemental model and the Mockito agent, validates reactor selection and runs clean verification.
+The launcher prints the temporary log path, image identity, platform, source revisions, tool versions and Maven results.
+Retain the log for diagnosis before temporary files are cleared.
+Check dependency resolution errors before treating a failed phase as a test regression.
+A retry starts clean and requires no manual cache reset.
+
+For an image upgrade, verify the public multi-platform digest from the reviewed publication and record the full repository and `@sha256:` digest on one line in `scripts/ci/build-image.lock`.
+Commit that pin on a review branch, unset the local override and run both commands from a fresh clone.
+Compare the recorded revisions, reactor summaries and test results.
+Revert a faulty pin to the last verified digest or continue using native Maven.
+
 === Additional Build Profiles
 
 Additional artifacts can be selected for inclusion with the build:
