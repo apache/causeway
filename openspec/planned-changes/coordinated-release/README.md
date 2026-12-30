@@ -21,7 +21,7 @@ Update this index as work progresses.
 | 3 | [Separate dependency updates and CI](../../changes/archive/2026-12-22-separate-dependency-update-streams/proposal.md) | All six repositories | Archived |
 | 3b | [Migrate viewer OpenSpec history](../../changes/archive/2026-12-30-migrate-viewer-openspec-history/proposal.md) | Causeway and viewer-webcomponents | Archived |
 | 3c | [Establish a containerised build environment](../../changes/archive/2026-12-30-establish-containerised-build-environment/proposal.md) | Causeway and causeway-build-image | Archived |
-| 3d | [Consolidate local build procedures and documentation](consolidate-local-builds/proposal.md) | Causeway | Planned |
+| 3d | [Consolidate local build procedures and documentation](../../changes/consolidate-local-builds/proposal.md) | Causeway | Active |
 | 3e | [Introduce parallel containerised CI](add-parallel-container-ci/proposal.md) | Causeway | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Petclinic, viewer-webcomponents and Causeway | Planned |

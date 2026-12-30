@@ -5,7 +5,7 @@
 ## Why
 
 A separate workflow lets maintainers compare the containerised build with existing CI before considering any migration.
-It also exercises the [local commands](../consolidate-local-builds/proposal.md) on clean hosted runners.
+It also exercises the [local commands](../../../changes/consolidate-local-builds/proposal.md) on clean hosted runners.
 
 ## What Changes
 
