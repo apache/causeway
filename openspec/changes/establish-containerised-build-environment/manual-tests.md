@@ -21,7 +21,7 @@ docker run --rm --network none -i causeway-build-image:local bash < src/main/scr
 docker run --rm --network none --user root causeway-build-image:local test ! -e /root/.m2/repository/org/apache/causeway
 ```
 
-**Then** the smoke test reports the expected tools, renders a static page with headless Chromium as a non-root user and finds no Causeway cache.
+**Then** the non-root smoke test reports the expected tools, loads the headless browser libraries and finds a writable cache directory without a preloaded browser or Causeway artifacts.
 
 For pre-publication trials set the following in the core terminal.
 
@@ -104,6 +104,37 @@ Check that failures exit nonzero, retain the failing phase or preflight diagnost
 
 Result:
 
+## MT-4 — Viewer-managed Chromium
+
+[Isolated verification](specs/containerised-build-verification/spec.md#requirement-isolated-verification)
+
+**Given** a disposable Linux container running the candidate image as its default user, with a clean core checkout and its pinned viewer under `viewers/webcomponents`.
+Allow public Maven, npm and Playwright browser downloads.
+Use the same writable home for the whole test.
+
+**When** running the following inside the container from the core root.
+
+```bash
+set -e
+test ! -e "$HOME/.cache/ms-playwright"
+mvn -B -ntp -f supplemental-model/pom.xml install
+mockito=$(mvn -B -ntp -q -f core/internaltestsupport/pom.xml help:evaluate -Dexpression=mockito.version -DforceStdout)
+mvn -B -ntp -N dependency:get "-Dartifact=org.mockito:mockito-core:$mockito" -Dtransitive=false
+mvn -B -ntp -T 4 -DskipTests install
+cd viewers/webcomponents
+export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+./sample-htmx-petclinic/test.sh --install-browser -B -ntp
+./sample-vue-petclinic/test.sh --install-browser -B -ntp
+```
+
+**Then** the Java CLI from the viewer test classpath installs matching Chromium in the container cache.
+The environment variable suppresses automatic Firefox and WebKit downloads when the Java client starts.
+Confirm all four browser suites run, including the secured HTMX and Vue variants.
+No host browser, executable override or global Playwright installation is required.
+Discard the container after inspection.
+
+Result:
+
 ## Local verification record — 2026-12-30
 
 The image source was `apache/causeway-build-image` at `91e6ba0749f090c094da38a4619434268669521e`.
@@ -132,4 +163,15 @@ Real Docker trials rejected a nonexistent image and a missing bootstrap project.
 A separate clone rejected an uninitialised viewer, a mismatched revision and a missing public pin.
 [Hosted image CI](https://github.com/apache/causeway-build-image/actions/runs/52734183957) passed native Linux arm64 and amd64 image builds, Chromium checks and cache checks at `91e6ba0`.
 The Docker Hub destination is `docker.io/apache/causeway-build-image`.
-Publication, anonymous digest retrieval and full native amd64 Maven verification remain *unverified*.
+The [v1.0.0 publication](https://github.com/apache/causeway-build-image/actions/runs/52744039247) succeeded with the earlier Playwright base.
+The replacement still needs publication, anonymous digest retrieval and native amd64 verification.
+
+## Temurin replacement verification — 2026-12-30
+
+Build-image commit `f80404a` passed offline smoke tests and a Java Playwright Chromium launch on native ARM64 and emulated AMD64.
+On ARM64 the image size fell from 4.23 GB to 1.52 GB.
+An initial ARM64 run installed core at `3e36ad572e4` and then failed to find the removePet action in the HTMX disposable owner test.
+The final ARM64 container reused the Maven repository from that run and started with an empty browser cache and fresh sources.
+All 24 HTMX and 16 Vue tests passed with pinned viewer `c081e904a4f`, including both secured variants.
+The earlier failure did not recur and its cause remains unknown.
+The cache contained Chromium revision 1243, its headless shell and FFmpeg only.

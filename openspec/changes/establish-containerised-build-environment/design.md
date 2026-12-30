@@ -21,6 +21,10 @@ The normal native workflow remains available for uncommitted edits.
 Maintain the Dockerfile, base digest, tool versions, smoke tests, licences and update configuration in `apache/causeway-build-image`.
 Start with the recorded baseline and check browser compatibility against the pinned viewer during implementation.
 Include Git, Bash, Python and required Linux libraries alongside the JVM and frontend tools.
+Use Temurin 21 as the runtime base and let the viewer Maven profiles own the Playwright version.
+The image supplies headless Chromium libraries and fonts while the sample test scripts download the matching browser on demand.
+Image CI checks the libraries offline and viewer acceptance tests exercise the real browser.
+Neither ordinary verification scope invokes the optional browser profiles.
 Document the supported platform and exact versions for each published image.
 Image CI builds and tests changes without publication credentials on PRs.
 Use a reviewed versioned publication and record the immutable image reference in core.
@@ -81,4 +85,5 @@ For the first adoption, contributors can continue running the native Maven comma
 Use Docker Hub at `docker.io/apache/causeway-build-image`.
 The image repository records this destination in the `BUILD_IMAGE` Actions variable.
 Publish the reviewed Linux amd64 and arm64 images together and pin the combined digest in core after checking public access.
-Both native platforms passed the image smoke checks.
+The initial image passed native smoke checks on both platforms.
+Repeat these checks on the Temurin-based replacement before adopting its digest.

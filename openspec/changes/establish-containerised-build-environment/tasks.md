@@ -2,7 +2,7 @@
 
 - [x] 1.1 In `apache/causeway-build-image`, document image ownership, licences, supported platforms, registry and version policy.
 - [x] 1.2 Pin a Linux base and tool versions, install the JVM, frontend and browser prerequisites and run as a non-root user.
-- [x] 1.3 Add image CI checks for tool versions, headless browser launch and absence of preloaded Causeway artifacts, and configure Dependabot for image and workflow dependencies.
+- [x] 1.3 Add image CI checks for tool versions, headless browser libraries and absence of preloaded browsers or Causeway artifacts, and configure Dependabot for image and workflow dependencies.
 - [ ] 1.4 Provide a versioned publication workflow separated from PR checks and verify an anonymous pull of the reviewed image digest.
 
 ## 2. Integrate the image in core
