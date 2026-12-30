@@ -1,6 +1,6 @@
 # Independent repositories and coordinated releases
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its twelve changes.
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its fourteen changes.
 
 Causeway will coordinate one version, one signed source distribution and one ASF release vote across six Apache repositories.
 Core committers can merge changes while viewer-webcomponents is temporarily incompatible.
@@ -20,22 +20,31 @@ Update this index as work progresses.
 | 2b | [Extract viewer-webcomponents with history](../../changes/archive/2026-12-21-extract-webcomponents-viewer/proposal.md) | Causeway and viewer-webcomponents | Archived |
 | 3 | [Separate dependency updates and CI](../../changes/archive/2026-12-22-separate-dependency-update-streams/proposal.md) | All six repositories | Archived |
 | 3b | [Migrate viewer OpenSpec history](../../changes/archive/2026-12-30-migrate-viewer-openspec-history/proposal.md) | Causeway and viewer-webcomponents | Archived |
+| 3c | [Establish a containerised build environment](../../changes/establish-containerised-build-environment/proposal.md) | Causeway and causeway-build-image | Active |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Causeway, HelloWorld and SimpleApp | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Petclinic, viewer-webcomponents and Causeway | Planned |
 | 6 | [Integrate ReferenceApp](integrate-referenceapp/proposal.md) | ReferenceApp and Causeway | Planned |
 | 7 | [Extend SimpleApp and retire sample-html](extend-simpleapp-viewers/proposal.md) | SimpleApp, viewer-webcomponents and Causeway | Planned |
 | 8 | [Automate two-stage builds and integration CI](orchestrate-two-stage-verification/proposal.md) | Causeway | Planned |
+| 8b | [Prepare releases in the build container](prepare-containerised-releases/proposal.md) | Causeway and causeway-build-image | Planned |
 | 9 | [Coordinate releases and verify the source distribution](coordinate-framework-and-app-releases/proposal.md) | All six repositories | Planned |
 | 10 | [Evaluate GraphQL consumer contract testing](evaluate-graphql-consumer-contracts/proposal.md) | Causeway and viewer-webcomponents | Future investigation |
 
 Step 2a merged independently in [PR #3991](https://github.com/apache/causeway/pull/3991).
 Step 2b reproduced the baseline in the standalone viewer and with the pinned submodule.
+Step 3c proves clean core and combined viewer builds before step 4 adds independent starter builds.
+Step 8 extends the same entry point to the four apps and step 8b adds credential handling before the step 9 rehearsal.
 Extend the independent viewer CI as apps join.
 App migrations can proceed in parallel once their framework dependencies are available.
 Keep existing release procedures usable during migration and rehearse step 9 before the first combined release.
 Step 10 is optional.
 
 ## Repository boundaries
+
+The proposed `apache/causeway-build-image` repository supplies independently versioned tooling with its own CI and dependency updates.
+Core pins the image and owns build and release orchestration.
+The image stays outside the six source trees and requires no additional submodule.
+Native Maven builds remain supported.
 
 The Causeway repository records five direct Git submodule pins.
 Each child owns its development history, CI, dependency updates, specifications and application or viewer behaviour.
