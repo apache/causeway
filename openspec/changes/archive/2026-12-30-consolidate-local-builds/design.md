@@ -1,6 +1,6 @@
 ## Context
 
-[Step 3c](../archive/2026-12-30-establish-containerised-build-environment/design.md) verifies committed trees with a pinned image and fresh Maven repository.
+[Step 3c](../2026-12-30-establish-containerised-build-environment/design.md) verifies committed trees with a pinned image and fresh Maven repository.
 CAUSEWAY-3892 moved the previous root script to `retired/scripts/build.sh` unchanged in `a61a6dd707a`.
 It combined Maven goals with Git cleanup, pulls, offline flags, telemetry and interactive log handling.
 Only installation and clear goal selection belong in this change.

@@ -1,20 +1,20 @@
 # Consolidate local build procedures and documentation
 
-[Coordinated release roadmap](../../planned-changes/coordinated-release/README.md) · Step 3d · Causeway
+[Coordinated release roadmap](../../../planned-changes/coordinated-release/README.md) · Step 3d · Causeway
 
 ## Why
 
 Contributors need to know when to use a clean verification of committed sources and when to build local edits with reusable dependencies.
-Step 3c introduced a new [launcher](../../../build.sh) with a clean verification path.
+Step 3c introduced a new [launcher](../../../../build.sh) with a clean verification path.
 
 ## What Changes
 
-- Review the [retired launcher](../../../retired/scripts/build.sh) and the history of its retirement under CAUSEWAY-3892 before deciding which options remain useful.
+- Review the [retired launcher](../../../../retired/scripts/build.sh) and the history of its retirement under CAUSEWAY-3892 before deciding which options remain useful.
 - Consolidate local Maven bootstrapping, profile selection and diagnostics behind the step 3c launcher.
 - Keep `./build.sh verify` and `./build.sh verify --viewer` isolated from developer caches, markers and working tree changes.
 - Provide an explicit cached development path `./build.sh install` with optional `--viewer`.
   Specify which edits it builds, where artifacts and logs go, how downstream consumers use the installed artifacts and how to reset the cache.
-- Update the root README and [contributor guide](../../../antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc) with prerequisites, examples and troubleshooting for Docker, native Maven and IntelliJ users.
+- Update the root README and [contributor guide](../../../../antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc) with prerequisites, examples and troubleshooting for Docker, native Maven and IntelliJ users.
 
 Keep existing CI workflows and their supporting scripts unchanged.
 Leave site generation, application orchestration and release credentials outside this step.
