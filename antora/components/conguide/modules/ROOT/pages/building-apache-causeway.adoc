@@ -232,6 +232,7 @@ git submodule update --init -- viewers/webcomponents
 The first command needs no submodules.
 Save local viewer edits before updating a mismatched checkout.
 The second verification selects the pinned viewer with the Maven profile.
+It fails if either the foundation or HTMX Node suite reports no passing tests or if a viewer Java test module has no executed tests in its Surefire reports.
 Neither command includes local edits, the ignored viewer marker or previously built files.
 Use native Maven to test working tree changes.
 
@@ -243,11 +244,14 @@ Check dependency resolution errors before treating a failed phase as a test regr
 A retry starts clean and requires no manual cache reset.
 
 To test an unpublished image, build a reviewed checkout of link:https://github.com/apache/causeway-build-image[apache/causeway-build-image] and pass its immutable local ID for one run.
+Set `BUILD_IMAGE_DIR` to the root of that checkout.
+The example assumes sibling clones of `causeway` and `causeway-build-image`.
 This override disables pulling.
 
 [source,bash]
 ----
-docker build -t causeway-build-image:local ../../causeway-build-image/main/src/main/docker
+BUILD_IMAGE_DIR=../causeway-build-image
+docker build -t causeway-build-image:local "$BUILD_IMAGE_DIR/src/main/docker"
 CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}') ./build.sh verify
 ----
 
