@@ -61,6 +61,7 @@ class Verification(unittest.TestCase):
 if [[ $1 == info ]]; then echo linux/arm64; exit; fi
 echo "$@" > "$TMPDIR/args"
 cat > "$TMPDIR/inputs"
+if [[ ${EDIT_LAUNCHER:-} == yes ]]; then echo return >> build.sh; fi
 exit "${DOCKER_STATUS:-0}"
 """)
 
@@ -151,6 +152,10 @@ exit "${DOCKER_STATUS:-0}"
         self.assertIn("directory symlink", self.launch(action="install", code=1))
         with tarfile.open(self.base / "inputs") as archive:
             self.assertNotIn(".build/install-ready", archive.getnames())
+
+    def test_launcher_changes_while_docker_runs(self):
+        self.launch("--viewer", EDIT_LAUNCHER="yes")
+        self.assertTrue((self.core / "build.sh").read_text().endswith("return\n"))
 
     def test_missing_image(self):
         result = self.launch(code=125, DOCKER_STATUS="125")

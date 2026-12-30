@@ -78,6 +78,7 @@ sources() {
         git -C "$path" archive --format=tar --prefix="$path/" "$viewer"
     fi
 }
+# Parse exit with the pipeline so a mid-build edit cannot extend this script.
 {
     if [[ $pull == never ]]; then echo "Local image trial (no registry pull)"; fi
     if [[ $action == install ]]; then
@@ -95,4 +96,4 @@ sources() {
         fi
         exec bash scripts/ci/verify-container.sh "$1" "$2"
     ' "$action" "$viewer" "$action"
-} 2>&1 | tee "$log"
+} 2>&1 | tee "$log"; exit $?
