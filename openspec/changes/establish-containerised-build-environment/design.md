@@ -82,8 +82,9 @@ For the first adoption, contributors can continue running the native Maven comma
 
 ## Publication and platform decisions
 
-Use Docker Hub at `docker.io/apache/causeway-build-image`.
+The intended Docker Hub destination is `docker.io/apache/causeway-build-image`.
 The image repository records this destination in the `BUILD_IMAGE` Actions variable.
 Publish the reviewed Linux amd64 and arm64 images together and pin the combined digest in core after checking public access.
-The initial image passed native smoke checks on both platforms.
-Repeat these checks on the Temurin-based replacement before adopting its digest.
+The temporary `BUILD_IMAGE_OVERRIDE` secret directed version 1.1.0 to `docker.io/danhaywood/apache-causeway-build-image`.
+Both native smoke checks passed for that release.
+Switch to the Apache namespace through a new reviewed publication and a separate digest update in core.

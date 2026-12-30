@@ -34,12 +34,13 @@ After publication unset the override and confirm an anonymous pull from core.
 ```bash
 unset CAUSEWAY_LOCAL_IMAGE
 image=$(git show HEAD:scripts/ci/build-image.lock)
-DOCKER_CONFIG=$(mktemp -d) docker pull "$image"
+endpoint=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+DOCKER_HOST="$endpoint" DOCKER_CONFIG=$(mktemp -d) docker pull "$image"
 ```
 
 Repeat MT-2 and MT-3 on each supported platform with the published pin.
 The full index digest must match on both platforms.
-The public pull remains *unverified* until publication.
+Check the registry path and digest against the publication record.
 
 Result:
 
@@ -164,7 +165,7 @@ A separate clone rejected an uninitialised viewer, a mismatched revision and a m
 [Hosted image CI](https://github.com/apache/causeway-build-image/actions/runs/52734183957) passed native Linux arm64 and amd64 image builds, Chromium checks and cache checks at `91e6ba0`.
 The Docker Hub destination is `docker.io/apache/causeway-build-image`.
 The [v1.0.0 publication](https://github.com/apache/causeway-build-image/actions/runs/52744039247) succeeded with the earlier Playwright base.
-The replacement still needs publication, anonymous digest retrieval and native amd64 verification.
+See the subsequent verification record for the replacement.
 
 ## Temurin replacement verification — 2026-12-30
 
@@ -175,3 +176,21 @@ The final ARM64 container reused the Maven repository from that run and started 
 All 24 HTMX and 16 Vue tests passed with pinned viewer `c081e904a4f`, including both secured variants.
 The earlier failure did not recur and its cause remains unknown.
 The cache contained Chromium revision 1243, its headless shell and FFmpeg only.
+
+## Published 1.1.0 verification — 2026-12-30
+
+The [version verification](https://github.com/apache/causeway-build-image/actions/runs/52755501431) and [publication](https://github.com/apache/causeway-build-image/actions/runs/52755501379) passed at build-image revision `be78ac8` on native Linux amd64 and arm64.
+An empty Docker configuration resolved the public index and pulled the following committed reference anonymously.
+
+```text
+docker.io/danhaywood/apache-causeway-build-image@sha256:6dcf151f55389a8823a8de87b453ecd81371be04d07a0742a785f97100d38c3a
+```
+
+The offline ARM64 smoke test reported Temurin 21.0.13.1, Maven 3.9.13, Node 26.15.1 and npm 11.21.3.
+
+Two disposable ARM64 clones at `77225068b81` used the published digest with no local override.
+The core clone rejected a missing viewer before Maven and then passed all 165 modules with `./build.sh verify`.
+The combined clone at viewer `c081e904a4f` passed all 176 modules with `./build.sh verify --viewer`, including 398 foundation and 15 additional Node tests.
+Both clones stayed clean, used distinct Maven repositories and left the invalid host settings and sentinel intact.
+All five offline launcher tests and all twelve native Maven selection checks passed.
+Full native amd64 Maven verification remains *unverified*.
