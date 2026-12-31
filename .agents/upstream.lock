@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "source": "apache/causeway-agent-skills",
+  "commit": "55d9a3a451f65ca50c9bae48f88ee7e0e3ee1c59",
+  "files": [
+    {
+      "path": ".agents/LICENSE",
+      "mode": "100644",
+      "sha256": "9818d5c70be90d1256e35d4c3aea10164b1ba26842db269dd8237c5ba8b503da"
+    },
+    {
+      "path": ".agents/NOTICE",
+      "mode": "100644",
+      "sha256": "0a89096e7878b63c53e2282b264fd0f55d58b67d8af94d6d8fbc80ede85007ec"
+    },
+    {
+      "path": ".agents/licenses/OpenSpec-MIT.txt",
+      "mode": "100644",
+      "sha256": "df2a58221f6cc979c0e27309d3b422d6936e13db7664333579e97056a1eeb366"
+    },
+    {
+      "path": ".agents/skills/openspec-apply-change/SKILL.md",
+      "mode": "100644",
+      "sha256": "ede260b5c9a4b035608cd4b0bc2d7d8b75e9f4dd0302da1d078b5b18fdb52686"
+    },
+    {
+      "path": ".agents/skills/openspec-archive-change/SKILL.md",
+      "mode": "100644",
+      "sha256": "082cd3912d8ea83af6bb4e1c51c599002883d8c30f24918c569b671344f135d7"
+    },
+    {
+      "path": ".agents/skills/openspec-explore/SKILL.md",
+      "mode": "100644",
+      "sha256": "fb4952209f696f66f1afbb6fc58e3128356cb17f3351bfd1a1b2b287884c15c2"
+    },
+    {
+      "path": ".agents/skills/openspec-oneshot/SKILL.md",
+      "mode": "100644",
+      "sha256": "94fa6f98095dced6e6faad38233497df3acf5ad7e02ac5f7572118f374e9a56d"
+    },
+    {
+      "path": ".agents/skills/openspec-propose/SKILL.md",
+      "mode": "100644",
+      "sha256": "ed1d471ab00e65bacfb5d302753cc49b486dc288c04456568631402552e69327"
+    },
+    {
+      "path": ".agents/skills/openspec-review/SKILL.md",
+      "mode": "100644",
+      "sha256": "8e7bf52b60566e3d8c6c142c996e33e0783d15c970c7b3791cf4beb93394b337"
+    },
+    {
+      "path": ".agents/skills/openspec-review/agents/openai.yaml",
+      "mode": "100644",
+      "sha256": "8f7a72bbe1391213e22376a6a0548444e3c5041edf9387498e57d393a4f47c7a"
+    },
+    {
+      "path": ".agents/skills/openspec-sync-specs/SKILL.md",
+      "mode": "100644",
+      "sha256": "696ec65b23ceed04137dd06bf4c5de8a776e4910145ce60eb44548cc762d644d"
+    },
+    {
+      "path": ".agents/skills/openspec-update-change/SKILL.md",
+      "mode": "100644",
+      "sha256": "0d5e8ab006fb3bd8e3f30e44b9e3011ca1af1f5db7aae6c9c2d971e75f8cefaa"
+    },
+    {
+      "path": ".agents/skills/openspec/SKILL.md",
+      "mode": "100644",
+      "sha256": "80228f4e55560ece7b45c7c1b65d2da40b33c37ac12d62d82fd4e34d57840882"
+    },
+    {
+      "path": ".agents/skills/openspec/references/answers.md",
+      "mode": "100644",
+      "sha256": "e82f8426c2bcef87b80eac6c3ef6a8d67bf3c6308661176f0f7702cef154cfd6"
+    },
+    {
+      "path": ".agents/skills/openspec/references/where-things-stand.md",
+      "mode": "100644",
+      "sha256": "e649733717d2d8008aebeda95f0433b02f34fe1731e3e751521e50dfff14acd2"
+    },
+    {
+      "path": ".agents/standards/commit-messages.md",
+      "mode": "100644",
+      "sha256": "e2fa9b28037f5906bc638ea0b0a4f93cc0330d9827b368d08375aeca69a9e302"
+    },
+    {
+      "path": ".agents/standards/openspec-workflow.md",
+      "mode": "100644",
+      "sha256": "c7e8f49c4dce51d3ad559bbe6fec07c373e2e32989d69bbc772e0c7ae10e5c1f"
+    }
+  ],
+  "harness": null,
+  "links": []
+}
