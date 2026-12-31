@@ -33,3 +33,11 @@ Report commands run, failures and anything left unverified.
 - For OpenSpec changes, run `openspec validate "<name>" --type change --strict` before archive and validate affected main specs after sync.
   For documentation or agent instructions alone, check links, examples, skill references and formatting without a Java build.
 - Check the resulting diff with `git diff --check` and staged changes with `git diff --cached --check`.
+
+## Updating shared skills
+
+The [lock](.agents/upstream.lock) records the reviewed [shared skills](https://github.com/apache/causeway-agent-skills) revision.
+Propose shared changes upstream and keep project instructions here.
+From this repository root, set `tool` to the reviewed checkout's absolute `scripts/sync.sh` path and `revision` to its full commit ID.
+Preview with `"$tool" --revision "$revision"`, review the diff, then run `"$tool" --revision "$revision" --apply` and repeat the preview.
+Use the default layout without `--harness` and commit the managed files and lock together.
