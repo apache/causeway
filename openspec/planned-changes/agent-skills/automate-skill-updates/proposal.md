@@ -14,6 +14,7 @@ An upstream OpenSpec refresh should preserve Causeway customisations and avoid r
 - After central review, reuse the deterministic sync procedure to propose file and lock updates in participating repositories.
   Target each consumer's active development branch, which may differ from its GitHub default.
   Use the [application rollout targets](../roll-out-shared-skills/proposal.md#4b-applications) until maintainers change them.
+  For [causeway-site](../roll-out-shared-skills/proposal.md#4d-site-staging-and-production), prepare separate updates for `asf-staging` and `asf-site` and leave publication to the maintainers.
   Confirm available ASF permissions before choosing how PRs are created.
   Retain a documented manual path for repositories without automation.
 - Skip unchanged repositories and report local conflicts to their maintainers.
