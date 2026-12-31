@@ -1,0 +1,10 @@
+node test-web-components
+node test-htmx-browser-bridge
+java htmx
+java security-secman
+java htmx-security-secman
+java vue-security-secman
+java sample-petclinic-domain
+java sample-html
+java sample-htmx-petclinic
+java sample-vue-petclinic

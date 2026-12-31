@@ -168,7 +168,8 @@ For unresolved supplemental resources or agent errors, rerun the bootstrap in th
 
 === Install development snapshots with Docker
 
-Use the Docker prerequisites below plus Python 3 on the host.
+Use the Docker prerequisites below.
+The image supplies Python, Java, Maven and Node.
 Run as a regular user with a local Docker engine that can share the checkout directory.
 Both Docker commands use the same pinned image and bootstrap steps.
 
@@ -191,7 +192,9 @@ Use `verify` after committing changes for the full verification suite.
 The launcher prints a temporary log path, source revisions and the repository path.
 If a Maven phase fails, check that phase in the log and retry after fixing the cause.
 
-Only the checkout's `.build/maven-repository` is mounted for installation.
+The offline staging container reads the checkout through a read-only mount.
+Only use a trusted image.
+The Maven container receives the staged copy and mounts only the checkout's `.build/maven-repository` for installation.
 It holds downloaded dependencies and installed artifacts across runs.
 Use trusted sources and avoid concurrent writers.
 A core-only install leaves any previously installed viewer snapshots in place.
@@ -229,7 +232,7 @@ The launcher limits the container to four CPUs and allocates a 1 GiB shared memo
 Allow space for a fresh repository and a complete build in Docker's writable layer.
 
 The launcher reads the public multi-platform image digest from the committed `scripts/ci/build-image.lock`.
-Version 1.1.0 uses the temporary Docker Hub repository `danhaywood/apache-causeway-build-image`.
+Version 1.3.0 uses the temporary Docker Hub repository `danhaywood/apache-causeway-build-image`.
 No registry credentials are required.
 Unset `CAUSEWAY_LOCAL_IMAGE` if you previously tested a local image.
 
@@ -247,29 +250,42 @@ It fails if either the foundation or HTMX Node suite reports no passing tests or
 Neither command includes local edits, the ignored viewer marker or previously built files.
 Use the development install or native Maven to build working tree changes.
 
-Each invocation streams the committed sources into a disposable container with an empty Maven repository.
+Each invocation prepares a temporary source archive on the host and sends it to a disposable container with an empty Maven repository.
 It installs the supplemental model and the Mockito agent, validates reactor selection and runs clean verification.
 The launcher prints the temporary log path, image identity, platform, source revisions, tool versions and Maven results.
 Retain the log for diagnosis before temporary files are cleared.
 Check dependency resolution errors before treating a failed phase as a test regression.
 A retry starts clean and requires no manual cache reset.
 
-To test an unpublished image, build a reviewed checkout of link:https://github.com/apache/causeway-build-image[apache/causeway-build-image] and pass its immutable local ID for one run.
-Set `BUILD_IMAGE_DIR` to the root of that checkout.
-The example assumes sibling clones of `causeway` and `causeway-build-image`.
-This override disables pulling.
+=== Test and upgrade the build image
+
+Core owns the reactor and `scripts/ci/viewer-tests.list`.
+The image supplies the v1 staging, Maven and test evidence commands.
+The launcher checks compatibility before sending sources.
+Allow temporary disk space for the source archive.
+A missing or incompatible image stops the build.
+Check Docker access and the selected digest or local ID.
+
+To test a reviewed checkout of link:https://github.com/apache/causeway-build-image[apache/causeway-build-image], use its immutable local image ID.
+This disables pulling.
+The example assumes sibling clones and an initialised viewer at the pinned revision.
 
 [source,bash]
 ----
-BUILD_IMAGE_DIR=../causeway-build-image
-docker build -t causeway-build-image:local "$BUILD_IMAGE_DIR/src/main/docker"
-CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}') ./build.sh verify
+docker build -t causeway-build-image:local ../causeway-build-image/src/main/docker
+export CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}')
+docker run --rm --network none "$CAUSEWAY_LOCAL_IMAGE" causeway-build --interface
+./build.sh verify
+./build.sh verify --viewer
+./build.sh install
+./build.sh install --viewer
+unset CAUSEWAY_LOCAL_IMAGE
 ----
 
-For an image upgrade, verify the public multi-platform digest from the reviewed publication and record the full repository and `@sha256:` digest on one line in `scripts/ci/build-image.lock`.
-Commit that pin on a review branch, unset the local override and run both commands from a fresh clone.
-Compare the recorded revisions, reactor summaries and test results.
-Revert a faulty pin to the last verified digest or continue using native Maven.
+Expect interface `1`.
+For upgrades, confirm anonymous access on both platforms and commit the full repository and `@sha256:` digest on one line in `scripts/ci/build-image.lock` on a review branch.
+Repeat all four commands from clean inputs without the override and compare revisions, reactor summaries and test evidence.
+Keep related launcher changes with the lock so reverting the adoption commit restores the previous launcher, helpers and digest together.
 
 === Compare container verification with existing CI
 

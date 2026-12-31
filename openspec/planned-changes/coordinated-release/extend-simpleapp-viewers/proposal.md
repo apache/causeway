@@ -1,6 +1,6 @@
 # Extend SimpleApp and retire sample-html
 
-[Coordinated release roadmap](../README.md) · Step 7 · SimpleApp, viewer-webcomponents and Causeway
+[Coordinated release roadmap](../README.md) · Step 7 · Workspace, SimpleApp, viewer-webcomponents and Causeway
 
 ## Why
 
@@ -14,6 +14,7 @@ SimpleApp can demonstrate viewer choice and replace the vanilla sample if its lo
 - Cover concurrent GraphQL initialisation, asset serving, authorised grids and menus, introspection and deterministic interactions.
 - Reconcile explicit sample-html routes and requirements in graphql-web-component-context, generic-htmx-web-component-viewer and domain-web-components.
 - Remove the old module, scripts and references after replacement coverage passes.
+- Update image-owned test expectations with the migration and verify the workspace SimpleApp pin alongside the viewer pin selected by core.
 
 ## Acceptance
 

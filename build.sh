@@ -19,7 +19,7 @@
 
 set -euo pipefail
 cd "$(dirname "$0")"
-die() { echo "$*" >&2; exit 1; }
+die() { echo "$1" >&2; exit "${2:-1}"; }
 [[ $# -ge 1 && ( $1 == verify || $1 == install ) && ( $# == 1 || ( $# == 2 && $2 == --viewer ) ) ]] ||
     die "Usage: ./build.sh {verify|install} [--viewer]"
 action=$1
@@ -51,49 +51,57 @@ else
     [[ $image =~ ^[a-z0-9./:_-]+@sha256:[a-f0-9]{64}$ ]] || die "Invalid image digest: $image"
     pull=missing
 fi
-platform=$(docker info --format '{{.OSType}}/{{.Architecture}}') || die "Start a Linux Docker engine to verify $image"
+platform=$(docker info --format '{{.OSType}}/{{.Architecture}}') || die "Start a Linux Docker engine to verify $image" "$?"
 case "$platform" in
     linux/arm64|linux/aarch64|linux/amd64|linux/x86_64) ;;
     *) die "Unsupported Docker platform: $platform" ;;
 esac
 
-docker_args=(--rm -i --pull="$pull" --shm-size=1g --cpus=4)
-if [[ $action == install ]]; then
-    command -v python3 >/dev/null || die "Install Python 3 to stage working-tree files."
-    cache="$(pwd -P)/.build/maven-repository"
-    [[ ! -L .build && ! -L $cache ]] || die "Refusing a symlinked cache directory: $cache"
-    mkdir -p "$cache"
-    docker_args+=(--user "$(id -u):$(id -g)" --mount "type=bind,src=$cache,dst=/repository")
-fi
-
+scope=core
+[[ $viewer == none ]] || scope=viewer
 log=$(mktemp "${TMPDIR:-/tmp}/causeway-$action.XXXXXXXX")
 echo "Build log: $log"
-sources() {
-    if [[ $action == install ]]; then
-        python3 scripts/local/stage-install.py "$viewer"
-        return
-    fi
-    git archive --format=tar "$core" || return 1
-    if [[ $viewer != none ]]; then
-        git -C "$path" archive --format=tar --prefix="$path/" "$viewer"
+
+indexes() {
+    git ls-files --stage -z || return "$?"
+    printf '\0'
+    if [[ $scope == viewer ]]; then
+        git -C "$path" ls-files --stage -z || return "$?"
+        printf '\0'
     fi
 }
-# Parse exit with the pipeline so a mid-build edit cannot extend this script.
-{
+
+# Finish the transfer before allowing Maven to see any sources.
+run_build() {
+    local version cache owner
+    local args=(--rm -i --pull=never --shm-size=1g --cpus=4)
     if [[ $pull == never ]]; then echo "Local image trial (no registry pull)"; fi
+    echo "Core $core viewer $viewer image $image platform $platform"
+    version=$(docker run --rm --network none --pull="$pull" "$image" causeway-build --interface) &&
+        [[ $version == 1 ]] ||
+        die "Cannot use $image. Require causeway-build v1. Check Docker access and select a compatible digest or local image ID." "$?"
+
+    inputs=$(mktemp "${TMPDIR:-/tmp}/causeway-inputs.XXXXXXXX")
+    trap 'rm -f "$inputs"' EXIT
     if [[ $action == install ]]; then
+        cache="$(pwd -P)/.build/maven-repository"
+        [[ ! -L .build && ! -L $cache ]] || die "Refusing a symlinked cache directory: $cache"
+        mkdir -p "$cache"
+        owner="$(id -u):$(id -g)"
         echo "Working-tree contents of indexed files. Maven repository: $cache"
+        indexes | docker run --rm -i --pull=never --network none --user "$owner" \
+            --mount "type=bind,src=$(pwd -P),dst=/source,readonly" \
+            "$image" causeway-build v1 stage "$scope" > "$inputs" ||
+            die "Source staging failed. Check Git, Docker file sharing and the read-only source mount." "$?"
+        args+=(--user "$owner" --mount "type=bind,src=$cache,dst=/repository")
     else
         echo "Committed inputs only. Local edits and markers excluded."
-    fi
-    echo "Core $core viewer $viewer image $image platform $platform"
-    sources | docker run "${docker_args[@]}" "$image" bash -ec '
-        test "$(id -u)" != 0
-        cd "$(mktemp -d)"
-        tar --ignore-zeros -xf -
-        if [[ $2 == install ]]; then
-            test -f .build/install-ready || { echo "Incomplete install inputs" >&2; exit 1; }
+        git archive --format=tar "$core" > "$inputs" || die "Core archive failed" "$?"
+        if [[ $scope == viewer ]]; then
+            git -C "$path" archive --format=tar --prefix="$path/" "$viewer" >> "$inputs" ||
+                die "Viewer archive failed" "$?"
         fi
-        exec bash scripts/ci/verify-container.sh "$1" "$2"
-    ' "$action" "$viewer" "$action"
-} 2>&1 | tee "$log"; exit $?
+    fi
+    docker run "${args[@]}" "$image" causeway-build v1 "$action" "$scope" < "$inputs"
+}
+run_build 2>&1 | tee "$log"; exit $?

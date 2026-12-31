@@ -1,6 +1,6 @@
 # Prepare releases in the build container
 
-[Coordinated release roadmap](../README.md) · Step 8b · Causeway and causeway-build-image
+[Coordinated release roadmap](../README.md) · Step 8b · causeway-workspace and causeway-build-image
 
 ## Why
 
@@ -9,7 +9,9 @@ Release managers need a tested environment for signing and staging without makin
 ## What Changes
 
 - Extend the step 3c image with the release tools required by the step 9 procedure, including GPG and SVN.
-- Keep the release commands and configuration templates in core and reuse the two-stage verification from step 8.
+- Package release commands and templates in the image and reuse the two-stage verification from step 8.
+- Keep non-secret candidate configuration and the reviewed image digest in the workspace.
+- Separate preparation, signing, staging and publication with explicit approval before external writes.
 - Give release managers an explicit release mode with a fresh Maven repository and a dedicated runtime mount for only the credentials needed by each operation.
 - Use read-only inputs where possible and disposable writable state for tools that need it.
 - Keep credentials out of image layers, build arguments, source trees, caches, logs and candidate outputs.

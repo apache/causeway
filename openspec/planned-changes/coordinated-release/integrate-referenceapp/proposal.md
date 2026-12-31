@@ -1,6 +1,6 @@
 # Integrate ReferenceApp
 
-[Coordinated release roadmap](../README.md) · Step 6 · ReferenceApp and Causeway
+[Coordinated release roadmap](../README.md) · Step 6 · ReferenceApp and workspace
 
 ## Why
 
@@ -10,7 +10,7 @@ The reference application should expose framework capabilities across viewers an
 
 - Reconcile the latest upstream modules and version settings before migrating the local checkout.
 - Use explicit versions in place of the existing revision expression and verify framework BOM resolution.
-- Pin the JPA application under apps/referenceapp and retain its Wicket coverage.
+- Pin the JPA application at `repos/causeway-app-referenceapp` in the workspace and retain its Wicket coverage.
 - Provide side-by-side Wicket, HTMX and Vue views over shared data.
 - Move app-specific specifications and comparison scenarios into ReferenceApp and document viewer capability gaps.
 

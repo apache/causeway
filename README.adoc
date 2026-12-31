@@ -22,7 +22,7 @@ toc::[]
 == Build the framework locally
 
 From the root of a Git clone, use Bash and a Linux Docker engine with access to public dependency repositories.
-For development installs, also install Python 3 on the host.
+The pinned build image supplies Python, Java, Maven and Node for both commands.
 
 [source,bash]
 ----
