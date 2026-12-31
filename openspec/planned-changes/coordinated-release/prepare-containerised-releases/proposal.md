@@ -13,6 +13,10 @@ Release managers need a tested environment for signing and staging without makin
 - Keep non-secret candidate configuration and the reviewed image digest in the workspace.
 - Separate preparation, signing, staging and publication with explicit approval before external writes.
 - Give release managers an explicit release mode with a fresh Maven repository and a dedicated runtime mount for only the credentials needed by each operation.
+- Mount the selected Maven settings file read-only at runtime and pass its container path through Maven `-s`.
+  Support a minimal release file or explicitly selected `~/.m2/settings.xml` and any necessary decryption material separately.
+  Keep the host Maven cache separate and isolate signing material.
+  Record only non-sensitive outcomes in the [release checklist](../track-release-progress/proposal.md).
 - Use read-only inputs where possible and disposable writable state for tools that need it.
 - Keep credentials out of image layers, build arguments, source trees, caches, logs and candidate outputs.
 - Keep ordinary builds, PR jobs and candidate verification independent of signing and publication access.
