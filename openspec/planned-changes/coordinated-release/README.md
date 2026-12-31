@@ -23,7 +23,7 @@ Update this index as work progresses.
 | 3c | [Establish a containerised build environment](../../changes/archive/2026-12-30-establish-containerised-build-environment/proposal.md) | Causeway and causeway-build-image | Archived |
 | 3d | [Consolidate local build procedures and documentation](../../changes/archive/2026-12-30-consolidate-local-builds/proposal.md) | Causeway | Archived |
 | 3e | [Introduce parallel containerised CI](../../changes/archive/2026-12-31-add-parallel-container-ci/proposal.md) | Causeway | Archived |
-| 3f | [Move build logic into the image](../../changes/move-build-logic-into-image/proposal.md) | causeway-build-image and Causeway | Active |
+| 3f | [Move build logic into the image](../../changes/archive/2026-12-31-move-build-logic-into-image/proposal.md) | causeway-build-image and Causeway | Archived |
 | 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace and causeway-build-image | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Workspace, both starters and core documentation | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Workspace, Petclinic, viewer and core | Planned |

@@ -1,6 +1,6 @@
 # Move build logic into the image
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Roadmap step 3f](../../planned-changes/coordinated-release/README.md)
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) · [Roadmap step 3f](../../../planned-changes/coordinated-release/README.md)
 
 ## Why
 
@@ -33,5 +33,5 @@ This proposal in core coordinates both repositories.
 The image project owns executable procedures, packaging and image-level tests.
 Core owns its thin shim, image lock, regression tests and contributor guidance.
 No existing Actions workflows in core, release credentials, application checkouts or viewer pins change.
-[Step 3g](../../planned-changes/coordinated-release/establish-release-workspace/proposal.md) introduces the dedicated workspace.
+[Step 3g](../../../planned-changes/coordinated-release/establish-release-workspace/proposal.md) introduces the dedicated workspace.
 Application orchestration, site generation and release automation follow in later changes.

@@ -2,7 +2,7 @@
 
 Use disposable core and build-image clones with Bash, Git, Docker, a non-root user and network access for dependencies.
 Run the launcher from core, including once in a linked worktree with spaces in its path.
-Use the [contributor guide](../../../antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc) for the local ID override.
+Use the [contributor guide](../../../../antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc) for the local ID override.
 Use the adopted `./build.sh` launcher for all four commands.
 Unset `CAUSEWAY_LOCAL_IMAGE` and discard the test checkouts and their caches after testing.
 
@@ -127,7 +127,7 @@ The offline workflow harness and native module selection checks passed.
 ## Published image evidence
 
 The [publication run](https://github.com/apache/causeway-build-image/actions/runs/52942182153) tested and published both platforms from `d45ecd7` under `v1.3.0`.
-Anonymous pulls of the [committed digest](../../../scripts/ci/build-image.lock) and offline interface probes passed for linux/amd64 and linux/arm64.
+Anonymous pulls of the [committed digest](../../../../scripts/ci/build-image.lock) and offline interface probes passed for linux/amd64 and linux/arm64.
 Four separate clean arm64 clones at `10feba24198` used the committed digest without an override.
 Core and combined verification passed in 9m 03s and 9m 44s respectively.
 Combined verification confirmed two Node suites and eight Java modules.

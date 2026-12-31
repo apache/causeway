@@ -1,8 +1,8 @@
 ## Context
 
-[Step 3c](../archive/2026-12-30-establish-containerised-build-environment/design.md) kept commands in core to avoid an image release for every reactor edit.
-[Step 3d](../archive/2026-12-30-consolidate-local-builds/design.md) added development installation.
-[Step 3e](../archive/2026-12-31-add-parallel-container-ci/design.md) uses the same verification interface in Actions.
+[Step 3c](../2026-12-30-establish-containerised-build-environment/design.md) kept commands in core to avoid an image release for every reactor edit.
+[Step 3d](../2026-12-30-consolidate-local-builds/design.md) added development installation.
+[Step 3e](../2026-12-31-add-parallel-container-ci/design.md) uses the same verification interface in Actions.
 The upcoming release workspace makes shared procedures worth versioning independently.
 Keep project structure, dependency versions and reactor definitions in the source repositories.
 

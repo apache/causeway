@@ -10,7 +10,7 @@ A workspace tag should identify the reviewed inputs without requiring a new imag
 ## What Changes
 
 - Create `apache/causeway-workspace` as a Git superproject with a thin root launcher, `build-image.lock`, `.gitmodules`, release metadata and setup instructions.
-  Use the [3f image interface](../../../changes/move-build-logic-into-image/proposal.md) for orchestration.
+  Use the [3f image interface](../../../changes/archive/2026-12-31-move-build-logic-into-image/proposal.md) for orchestration.
 - Support cloning into a fresh directory per release and running `./build.sh init` to initialise recorded revisions recursively on the host.
   Start with `repos/causeway`, its nested viewer and `repos/causeway-antora`.
   Add the four application submodules in steps 4–6.
