@@ -6,19 +6,18 @@
 
 == Choose a local build
 
-Run these commands at the root of a Git clone.
+For everyday work, run Maven at the root of the core clone after the bootstrap below.
+No Docker engine or release workspace is required.
 
 [cols="1,2,2",options="header"]
 |===
-|Goal |Command |Inputs and results
-|Clean check |`./build.sh verify` |Committed sources, full tests, disposable Maven repository
-|Development snapshots |`./build.sh install` |Tracked edits, Java tests skipped, reusable `.build/maven-repository`
-|Native development |`mvn clean install` after the bootstrap below |Working directory and native Maven settings, including untracked files
+|Goal |Command |Result
+|Test edits |`mvn clean verify` |Tests the working tree, including new source files
+|Install snapshots |`mvn clean install` |Makes artifacts available in the local Maven repository
+|Include the viewer |`mvn -Pviewer-webcomponents clean install` |Builds core and the initialised viewer checkout
 |===
 
-For either Docker command, add `--viewer` to select the webcomponents viewer.
-The marker in `.build` applies only to native builds.
-Use native Maven or IntelliJ when developing without Docker.
+For a clean check of a published commit, use the release workspace as described below.
 
 == Git
 
@@ -166,163 +165,43 @@ Reload Maven projects after changing the checkout or enabling the `viewer-webcom
 If the viewer module is missing, check the submodule and profile before reloading.
 For unresolved supplemental resources or agent errors, rerun the bootstrap in that same repository.
 
-=== Install development snapshots with Docker
+=== Use snapshots in another project
 
-Use the Docker prerequisites below.
-The image supplies Python, Java, Maven and Node.
-Run as a regular user with a local Docker engine that can share the checkout directory.
-Both Docker commands use the same pinned image and bootstrap steps.
+After installing the framework, select the matching snapshot version in the consuming project's POM.
+For example, for this development line use `4.0.0-SNAPSHOT`.
+Run `mvn verify` in that project with the same Maven settings and local repository.
+If you override `-Dmaven.repo.local`, use the same absolute path for bootstrap, installation and consumption.
+If a dependency is missing, check that its module was selected and that you ran `install`.
+Developers moving from the former container installation should reinstall with native Maven because the old checkout cache is separate.
 
-[source,bash]
-----
-./build.sh install
-git submodule update --init -- viewers/webcomponents
-./build.sh install --viewer
-----
+=== Verify a committed core revision
 
-Initialise the viewer only when needed and save any viewer edits before updating it.
-Installation uses the current viewer branch and prints its actual commit.
-Both scopes build the current contents of paths in the Git index, including unstaged edits and staged additions.
-Deleted paths, untracked files, other submodules and the activation marker are excluded.
-Stage new sources with `git add` before building.
-
-Each install uses a fresh source copy and runs Maven with `-DskipTests install`.
-Frontend build steps bound to Maven phases may still run.
-Use `verify` after committing changes for the full verification suite.
-The launcher prints a temporary log path, source revisions and the repository path.
-If a Maven phase fails, check that phase in the log and retry after fixing the cause.
-
-The offline staging container reads the checkout through a read-only mount.
-Only use a trusted image.
-The Maven container receives the staged copy and mounts only the checkout's `.build/maven-repository` for installation.
-It holds downloaded dependencies and installed artifacts across runs.
-Use trusted sources and avoid concurrent writers.
-A core-only install leaves any previously installed viewer snapshots in place.
-Host Maven settings and the usual `~/.m2/repository` stay separate.
-
-To consume these snapshots, point a native Maven build at the same absolute path from the core root.
-The consumer must depend on the installed snapshot version.
-Import the matching `org.apache.causeway:causeway-bom` in dependency management to align transitive versions.
-Allow network access for additional dependencies and plugins the consumer needs.
+Release managers use link:https://github.com/apache/causeway-workspace[apache/causeway-workspace] with Bash, Git and a Linux Docker engine on arm64 or amd64.
+To verify a commit available on Apache GitHub, start at the core clone root and choose an unused sibling directory.
 
 [source,bash]
 ----
-repo="$(pwd -P)/.build/maven-repository"
-mvn -Dmaven.repo.local="$repo" -f ../my-app/pom.xml verify
+CORE_SHA=$(git rev-parse HEAD)
+git clone https://github.com/apache/causeway-workspace.git ../causeway-verification
+cd ../causeway-verification
+./build.sh verify --core "$CORE_SHA"
+./build.sh verify --viewer --core "$CORE_SHA"
 ----
 
-In IntelliJ, override the consumer's Maven local repository with that directory and reload the project.
-If Docker reports a mount or permission error, check file sharing and ownership of the repository directory.
-For stale snapshots or interrupted downloads, stop writers and move the cache aside before reinstalling.
-This preserves the optional viewer marker.
+These commands run in the workspace clone.
+They fetch the exact core commit and, for the combined run, the viewer selected by its gitlink.
+Local edits and the profile marker are excluded.
+The workspace commit selects the image digest and each verification uses a fresh Maven repository.
+For an unpublished commit, test locally with native Maven.
 
-[source,bash]
-----
-backup=$(mktemp -d)
-echo "Old repository location: $backup/repository"
-mv .build/maven-repository "$backup/repository"
-./build.sh install
-----
+=== Compare with hosted verification
 
-=== Verify committed sources with Docker
-
-Use Git, Bash and a Linux Docker engine on arm64 or amd64.
-Allow network access to the image registry and public Maven and npm repositories.
-The launcher limits the container to four CPUs and allocates a 1 GiB shared memory filesystem.
-Allow space for a fresh repository and a complete build in Docker's writable layer.
-
-The launcher reads the public multi-platform image digest from the committed `scripts/ci/build-image.lock`.
-Version 1.3.0 uses the temporary Docker Hub repository `danhaywood/apache-causeway-build-image`.
-No registry credentials are required.
-Unset `CAUSEWAY_LOCAL_IMAGE` if you previously tested a local image.
-
-[source,bash]
-----
-./build.sh verify
-git submodule update --init -- viewers/webcomponents
-./build.sh verify --viewer
-----
-
-The first command needs no submodules.
-Save local viewer edits before updating a mismatched checkout.
-The second verification selects the pinned viewer with the Maven profile.
-It fails if either the foundation or HTMX Node suite reports no passing tests or if a viewer Java test module has no executed tests in its Surefire reports.
-Neither command includes local edits, the ignored viewer marker or previously built files.
-Use the development install or native Maven to build working tree changes.
-
-Each invocation prepares a temporary source archive on the host and sends it to a disposable container with an empty Maven repository.
-It installs the supplemental model and the Mockito agent, validates reactor selection and runs clean verification.
-The launcher prints the temporary log path, image identity, platform, source revisions, tool versions and Maven results.
-Retain the log for diagnosis before temporary files are cleared.
-Check dependency resolution errors before treating a failed phase as a test regression.
-A retry starts clean and requires no manual cache reset.
-
-=== Test and upgrade the build image
-
-Core owns the reactor and `scripts/ci/viewer-tests.list`.
-The image supplies the v1 staging, Maven and test evidence commands.
-The launcher checks compatibility before sending sources.
-Allow temporary disk space for the source archive.
-A missing or incompatible image stops the build.
-Check Docker access and the selected digest or local ID.
-
-To test a reviewed checkout of link:https://github.com/apache/causeway-build-image[apache/causeway-build-image], use its immutable local image ID.
-This disables pulling.
-The example assumes sibling clones and an initialised viewer at the pinned revision.
-
-[source,bash]
-----
-docker build -t causeway-build-image:local ../causeway-build-image/src/main/docker
-export CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}')
-docker run --rm --network none "$CAUSEWAY_LOCAL_IMAGE" causeway-build --interface
-./build.sh verify
-./build.sh verify --viewer
-./build.sh install
-./build.sh install --viewer
-unset CAUSEWAY_LOCAL_IMAGE
-----
-
-Expect interface `1`.
-For upgrades, confirm anonymous access on both platforms and commit the full repository and `@sha256:` digest on one line in `scripts/ci/build-image.lock` on a review branch.
-Repeat all four commands from clean inputs without the override and compare revisions, reactor summaries and test evidence.
-Keep related launcher changes with the lock so reverting the adoption commit restores the previous launcher, helpers and digest together.
-
-=== Compare container verification with existing CI
-
-After the workflow reaches the default branch, open link:https://github.com/apache/causeway/actions/workflows/ci-container-verify.yml[Container verification] in GitHub Actions.
-Choose *Run workflow* on the default branch or inspect the weekly Tuesday run scheduled for 04:23 UTC.
-Dispatches for other refs skip verification.
-This comparison has no push or pull request trigger and does not change required checks.
-
-Each scope runs independently on a fresh Linux runner.
-Only the viewer job initialises the pinned submodule.
-If that fails, the core job can still finish.
-Read the job summary for the revision, timing and outcome.
-Download the corresponding `container-core-<attempt>` or `container-viewer-<attempt>` artifact within seven days for the full log.
-If checkout fails before verification starts, use the checkout step log.
-
-To reproduce, use a disposable clone and set `sha` to the full core SHA from the job summary.
-
-[source,bash]
-----
-git switch --detach "${sha:?Set sha to the workflow commit}"
-unset CAUSEWAY_LOCAL_IMAGE
-./build.sh verify
-git submodule update --init -- viewers/webcomponents
-./build.sh verify --viewer
-----
-
-Compare each local log with the matching hosted scope.
-Check the image digest, viewer SHA, platform, tools, reactor, test outcomes and failing phase before comparing elapsed times.
-Allow for runner speed, network and architecture differences.
-
-Match the same SHA in the link:https://github.com/apache/causeway/actions/workflows/ci-v4-verify.yml[existing main build].
-If no matching run exists, record that gap.
-The main Java job uses Zulu 27, Maven 4.0.0-rc-7, a reusable Maven cache and parallel `install` with `-Dmodule-all`.
-That includes Antora and regression tests.
-The container jobs use the committed image, disposable repositories and `clean verify` with the default reactor or `-Pviewer-webcomponents`.
-Expect different module totals and test coverage across these workflows.
-Discuss potential changes to existing CI with its maintainer first.
+Open link:https://github.com/apache/causeway-workspace/actions/workflows/verify.yml[Workspace verification] for manual and scheduled runs on workspace main.
+Each run compares core alone and with its viewer for both the workspace pins and current core main.
+For an exact replay, check out the reported workspace revision in the workspace clone and set `CORE_SHA` to the full core revision from the job summary.
+Run the corresponding workspace command above.
+Compare the image digest, tool versions, selected modules, timing and viewer test evidence in the job summary and log artifact.
+The primary core workflow uses its own JDK and module selection and remains independent.
 
 === Additional Build Profiles
 

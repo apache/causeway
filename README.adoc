@@ -21,23 +21,23 @@ toc::[]
 
 == Build the framework locally
 
-From the root of a Git clone, use Bash and a Linux Docker engine with access to public dependency repositories.
-The pinned build image supplies Python, Java, Maven and Node for both commands.
+Use JDK 21 and Maven 3.9.13 in the root of your clone.
+Bootstrap a fresh local repository and test your working sources.
 
 [source,bash]
 ----
-./build.sh verify
-./build.sh install
+mvn --version
+mvn -f supplemental-model/pom.xml install
+mockito=$(mvn -B -ntp -q -f core/internaltestsupport/pom.xml help:evaluate -Dexpression=mockito.version -DforceStdout)
+mvn -N dependency:get "-Dartifact=org.mockito:mockito-core:$mockito" -Dtransitive=false
+mvn clean verify
 ----
 
-Use `verify` to test committed sources with an empty Maven repository.
-Use `install` to build current tracked edits with `-DskipTests` and keep snapshots in `.build/maven-repository`.
-Stage new files with `git add` to include them.
-For the optional viewer, initialise `viewers/webcomponents` with `git submodule update --init -- viewers/webcomponents` and append `--viewer` to either command.
-Verification requires the pinned viewer revision.
+Run `mvn clean install` to make snapshots available to other local projects.
+For the optional viewer, initialise `viewers/webcomponents` with `git submodule update --init -- viewers/webcomponents` and add `-Pviewer-webcomponents` to the Maven build.
+See the link:antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc[contributor build guide] for viewer prerequisites, IntelliJ setup and downstream usage.
 
-For native builds without Docker, use JDK 21 and Maven 3.9.13.
-See the link:antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc[contributor build guide] for the initial Maven bootstrap, IntelliJ setup, downstream usage and cache recovery.
+For isolated verification of committed sources, use link:https://github.com/apache/causeway-workspace[Apache Causeway Workspace].
 
 == Core Features
 

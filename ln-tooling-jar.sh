@@ -6,7 +6,7 @@
 # prereqs:
 #
 # - build causeway itself
-#   # build.sh -tOdI
+#   # mvn clean install after the contributor guide bootstrap
 #
 # - build causewaystuff
 #   # pushd ../../../apache-causeway-committers/causewaystuff
