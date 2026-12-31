@@ -1,6 +1,6 @@
 # Standardise application branches and release names
 
-[Coordinated release roadmap](../README.md) · Follow-up to [agent skills step 4b](../../agent-skills/roll-out-shared-skills/proposal.md#4b-applications)
+[Coordinated release roadmap](../README.md) · Follow-up to [agent skills step 4b](../../../completed-roadmaps/agent-skills/roll-out-shared-skills/proposal.md#4b-applications)
 
 ## Why
 

@@ -1,13 +1,13 @@
 # Shared Causeway agent skills
 
-[All roadmaps](../README.md)
+[Active roadmaps](../../planned-changes/README.md) · CAUSEWAY-4088 · Complete
 
 A contributor should be able to clone a Causeway repository and use its reviewed OpenSpec skills in Codex or Pi immediately.
 Each repository commits ordinary files alongside its sources.
 Using the shared skills requires no submodule, symlink, global skill installation or synchronisation command after cloning.
 Contributors still need the tools used by the selected workflow, including the OpenSpec CLI.
 
-## Planned changes
+## Completed rollout
 
 | Step | Proposal | Owners | Status |
 |---|---|---|---|
@@ -18,7 +18,9 @@ Contributors still need the tools used by the selected workflow, including the O
 | 4b | [Applications](roll-out-shared-skills/proposal.md#4b-applications) | Application maintainers | Archived and merged |
 | 4c | [Antora](roll-out-shared-skills/proposal.md#4c-antora) | Documentation maintainers | Archived and merged |
 | 4d | [Site staging and production](roll-out-shared-skills/proposal.md#4d-site-staging-and-production) | Site maintainers | Archived and merged |
-| 5 | [Automate update PRs and upstream reconciliation](automate-skill-updates/proposal.md) | causeway-agent-skills and participating maintainers | Planned |
+
+Future upstream reconciliation and consumer updates belong to [apache/causeway-agent-skills](https://github.com/apache/causeway-agent-skills).
+Its maintenance roadmap lives under `openspec/planned-changes/`.
 
 ## Ownership and updates
 
@@ -34,6 +36,3 @@ Make shared fixes once in the source repository.
 Initially a maintainer runs the sync script against a consumer checkout and opens a PR containing the file changes and lock update.
 Each consumer chooses when to adopt a revision and can revert the PR independently.
 Keep harness-specific prompts and extensions local unless a later proposal explicitly includes them.
-
-This work can proceed independently of the [release workspace](../coordinated-release/establish-release-workspace/proposal.md) and the [agent sandbox investigation](../coordinated-release/explore-agent-sandbox/proposal.md).
-A sandbox can use the same vendored files as a host checkout.

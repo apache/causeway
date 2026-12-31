@@ -1,30 +1,17 @@
 # Roll out to other Causeway repositories
 
-[Agent skills roadmap](../README.md) · Step 4 · Participating maintainers
+[Completed agent skills rollout](../README.md) · Step 4 · Participating maintainers
 
-## Why
-
-Repositories have different build procedures and may adopt the common workflow at different times.
-
-## What changes
-
-- Invite HelloWorld, SimpleApp, Petclinic, ReferenceApp, build-image, workspace and Antora maintainers to adopt the pilot revision or a later reviewed revision.
-- Record participation, local exceptions and the adoption PR for each repository.
-  Exclude generated content from the rollout.
-  Step 4d covers the maintained tooling on the two site publishing branches.
-- Tailor each consumer's `AGENTS.md` to its own tools and checks.
-  Preserve the normal clone and build experience for contributors who do not use agents.
-
-## Acceptance
-
-For each participating repository, verify skill discovery from a clean checkout, local validation guidance and a repeat sync with no changes.
-Demonstrate that one repository can defer an update while another adopts it.
+The participating repositories adopted ordinary copies of the shared skills, standards and source lock.
+Each repository keeps its own verification instructions in `AGENTS.md`.
+The adoption checks covered local skill discovery in fresh checkouts and repeat application without changes.
+The build-image and workspace rehearsal also demonstrated independent deferral.
+Generated site content was excluded.
 
 ## 4a Build image and release workspace
 
 Both repositories use the [pilot revision](https://github.com/apache/causeway-agent-skills/commit/55d9a3a451f65ca50c9bae48f88ee7e0e3ee1c59) without harness links.
 Each keeps its own `adopt-build-and-workspace-skills` spec change and verification evidence.
-Track adoption separately from local archive completion.
 
 | Repository | Local verification guidance | Adoption PR |
 |---|---|---|
@@ -33,12 +20,11 @@ Track adoption separately from local archive completion.
 
 ## 4b Applications
 
-Target each application's active development branch for the 4.0.0-M3 release cycle.
-Skip v2, v3 and existing release branches.
+The rollout targeted the development branches for the 4.0.0-M3 release cycle and skipped legacy and release branches.
 
 All four applications use the [pilot revision](https://github.com/apache/causeway-agent-skills/commit/55d9a3a451f65ca50c9bae48f88ee7e0e3ee1c59) without harness links.
 Each records its verification and review in the local `adopt-application-skills` archive.
-Use `CAUSEWAY-4088-adopt-application-skills` as the source branch for each PR.
+Each PR used `CAUSEWAY-4088-adopt-application-skills` as its source branch.
 
 | Application | Git base | Local verification guidance | Adoption PR |
 |---|---|---|---|
@@ -47,7 +33,7 @@ Use `CAUSEWAY-4088-adopt-application-skills` as the source branch for each PR.
 | Petclinic | `origin/main` | Java 11, six-module reactor before migration to v4 | Merged |
 | ReferenceApp | `origin/master` | Java 25 compiler per the POM despite the README listing Java 21 | Merged |
 
-After 4b, follow the [application branch and release naming plan](../../coordinated-release/standardise-application-branches/proposal.md).
+After 4b, follow the [application branch and release naming plan](../../../planned-changes/coordinated-release/standardise-application-branches/proposal.md).
 Keep the targets above until each repository switches over, then update its skill automation target.
 
 ## 4c Antora
