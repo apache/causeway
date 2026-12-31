@@ -1,6 +1,7 @@
 ## Context
 
-Wicket records an intercepted destination before transparent sign-in completes.
+The v4 SessionAuthenticator can prime a session on the first request, bypassing the sign-in page entirely.
+When interception occurs, Wicket records an intercepted destination before transparent sign-in completes.
 The v4 constructor currently discards that opportunity by restarting at home.
 
 ## Goals / Non-Goals
