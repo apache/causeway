@@ -1,6 +1,6 @@
 ## Why
 
-[Agent skills step 1](../../planned-changes/agent-skills/README.md) gives Causeway maintainers a single place to review shared workflow changes.
+[Agent skills step 1](../../../planned-changes/agent-skills/README.md) gives Causeway maintainers a single place to review shared workflow changes.
 The current skills and standards live only in core.
 
 ## What Changes
