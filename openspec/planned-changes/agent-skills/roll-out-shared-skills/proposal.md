@@ -41,15 +41,19 @@ Use `CAUSEWAY-4088-adopt-application-skills` as the source branch for each PR.
 
 | Application | Git base | Local verification guidance | Adoption PR |
 |---|---|---|---|
-| HelloWorld | `origin/v4-jpa-SNAPSHOT` | Java 21, single-module Wicket application | Pending |
-| SimpleApp | `origin/v4-jpa-SNAPSHOT` | Java 21, domain and web application tests | Pending |
-| Petclinic | `origin/main` | Java 11, six-module reactor before migration to v4 | Pending |
-| ReferenceApp | `origin/master` | Java 25 compiler per the POM despite the README listing Java 21 | Pending |
+| HelloWorld | `origin/v4-jpa-SNAPSHOT` | Java 21, single-module Wicket application | Merged |
+| SimpleApp | `origin/v4-jpa-SNAPSHOT` | Java 21, domain and web application tests | Merged |
+| Petclinic | `origin/main` | Java 11, six-module reactor before migration to v4 | Merged |
+| ReferenceApp | `origin/master` | Java 25 compiler per the POM despite the README listing Java 21 | Merged |
 
 After 4b, follow the [application branch and release naming plan](../../coordinated-release/standardise-application-branches/proposal.md).
 Keep the targets above until each repository switches over, then update its skill automation target.
 
 ## 4c Antora
 
-Assess the Antora source repository and document its local site checks.
-Exclude generated publishing branches and record the adoption PR here.
+The [Antora UI repository](https://github.com/apache/causeway-antora) uses the same pilot revision as the applications.
+The local `adopt-antora-skills` archive records discovery and repeat application checks.
+Its guidance distinguishes Gulp preview and packaging from Antora documentation rendering.
+The tracked UI bundle and generated publishing branches remain unchanged.
+
+The adoption PR from `CAUSEWAY-4088-adopt-antora-skills` to `master` is pending.
