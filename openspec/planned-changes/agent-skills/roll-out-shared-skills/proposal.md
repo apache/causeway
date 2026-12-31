@@ -27,22 +27,24 @@ Track adoption separately from local archive completion.
 
 | Repository | Local verification guidance | Adoption PR |
 |---|---|---|
-| [causeway-build-image](https://github.com/apache/causeway-build-image) | Docker build and offline smoke checks for image changes | Pending |
-| [causeway-workspace](https://github.com/apache/causeway-workspace) | Documentation checks while the workspace has only a placeholder README | Pending |
+| [causeway-build-image](https://github.com/apache/causeway-build-image) | Docker build and offline smoke checks for image changes | Merged into `main` |
+| [causeway-workspace](https://github.com/apache/causeway-workspace) | Documentation checks while the workspace has only a placeholder README | Merged into `main` |
 
 ## 4b Applications
 
 Target each application's active development branch for the 4.0.0-M3 release cycle.
 Skip v2, v3 and existing release branches.
 
-| Application | Git base | Reason |
-|---|---|---|
-| HelloWorld | `origin/v4-jpa-SNAPSHOT` | Active v4 development |
-| SimpleApp | `origin/v4-jpa-SNAPSHOT` | Active v4 development |
-| Petclinic | `origin/main` | Install skills before migrating the application to v4 |
-| ReferenceApp | `origin/master` | Active v4 development |
+All four applications use the [pilot revision](https://github.com/apache/causeway-agent-skills/commit/55d9a3a451f65ca50c9bae48f88ee7e0e3ee1c59) without harness links.
+Each records its verification and review in the local `adopt-application-skills` archive.
+Use `CAUSEWAY-4088-adopt-application-skills` as the source branch for each PR.
 
-Record each participating repository's revision, local checks, exceptions and PR here.
+| Application | Git base | Local verification guidance | Adoption PR |
+|---|---|---|---|
+| HelloWorld | `origin/v4-jpa-SNAPSHOT` | Java 21, single-module Wicket application | Pending |
+| SimpleApp | `origin/v4-jpa-SNAPSHOT` | Java 21, domain and web application tests | Pending |
+| Petclinic | `origin/main` | Java 11, six-module reactor before migration to v4 | Pending |
+| ReferenceApp | `origin/master` | Java 25 compiler per the POM despite the README listing Java 21 | Pending |
 
 After 4b, follow the [application branch and release naming plan](../../coordinated-release/standardise-application-branches/proposal.md).
 Keep the targets above until each repository switches over, then update its skill automation target.
