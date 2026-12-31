@@ -31,6 +31,7 @@ Result:
 
 **Then** the harness passes and a mutable tag is rejected.
 Missing or incompatible images fail before staging with the image identity and required version.
+The probe failure returns 125 and the staging failure returns 42 without starting Maven.
 A launcher edited during execution preserves the original success or failure status and leaves a diagnostic log.
 
 Result:
