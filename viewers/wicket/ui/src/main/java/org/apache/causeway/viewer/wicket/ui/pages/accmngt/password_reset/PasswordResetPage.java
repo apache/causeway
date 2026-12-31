@@ -18,16 +18,16 @@
  */
 package org.apache.causeway.viewer.wicket.ui.pages.accmngt.password_reset;
 
-import org.apache.wicket.RestartResponseAtInterceptPageException;
+import org.apache.wicket.RestartResponseException;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.util.string.StringValue;
 import org.apache.wicket.util.string.Strings;
 
 import org.apache.causeway.applib.services.userreg.UserRegistrationService;
 import org.apache.causeway.viewer.commons.model.error.ExceptionModel;
+import org.apache.causeway.viewer.wicket.model.models.PageType;
 import org.apache.causeway.viewer.wicket.ui.pages.accmngt.AccountConfirmationMap;
 import org.apache.causeway.viewer.wicket.ui.pages.accmngt.AccountManagementPageAbstract;
-import org.apache.causeway.viewer.wicket.ui.pages.login.WicketSignInPage;
 
 import de.agilecoders.wicket.core.markup.html.bootstrap.common.NotificationPanel;
 
@@ -47,8 +47,10 @@ public class PasswordResetPage extends AccountManagementPageAbstract {
     private PasswordResetPage(final PageParameters parameters, final ExceptionModel exceptionModel) {
         super(parameters, exceptionModel);
 
-        if(getCommonViewerSettings().signin().suppressPasswordReset())
-			throw new RestartResponseAtInterceptPageException(WicketSignInPage.class);
+        if(getCommonViewerSettings().signin().suppressPasswordReset()) {
+            // Signing in cannot enable this page, so do not save it for replay.
+            throw new RestartResponseException(getPageClassRegistry().getPageClass(PageType.SIGN_IN));
+        }
     }
 
     @Override

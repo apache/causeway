@@ -18,13 +18,11 @@
  */
 package org.apache.causeway.viewer.wicket.ui.pages.accmngt.signup;
 
-import jakarta.inject.Inject;
-
+import org.apache.wicket.RestartResponseException;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 
 import org.apache.causeway.viewer.commons.model.error.ExceptionModel;
 import org.apache.causeway.viewer.wicket.model.models.PageType;
-import org.apache.causeway.viewer.wicket.ui.pages.PageNavigationService;
 import org.apache.causeway.viewer.wicket.ui.pages.accmngt.AccountManagementPageAbstract;
 
 /**
@@ -34,8 +32,6 @@ public class RegistrationFormPage extends AccountManagementPageAbstract {
 
     private static final long serialVersionUID = 1L;
 
-    @Inject private PageNavigationService pageNavigationService;
-
     public RegistrationFormPage(final PageParameters parameters) {
         this(parameters, getAndClearExceptionModelIfAny());
     }
@@ -44,7 +40,8 @@ public class RegistrationFormPage extends AccountManagementPageAbstract {
         super(parameters, exceptionModel);
 
         if(getCommonViewerSettings().signin().suppressSignUp()) {
-            pageNavigationService.interceptAndRestartAt(PageType.SIGN_IN);
+            // Signing in cannot enable this page, so do not save it for replay.
+            throw new RestartResponseException(getPageClassRegistry().getPageClass(PageType.SIGN_IN));
         }
     }
 
