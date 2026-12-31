@@ -12,7 +12,7 @@ Contributors still need the tools used by the selected workflow, including the O
 | Step | Proposal | Owners | Status |
 |---|---|---|---|
 | 1 | [Establish the shared source](../../changes/archive/2026-12-31-establish-shared-skills/proposal.md) | causeway-agent-skills | Archived |
-| 2 | [Synchronise vendored files and record revisions](synchronise-vendored-skills/proposal.md) | causeway-agent-skills | Planned |
+| 2 | [Synchronise vendored files and record revisions](../../changes/synchronise-vendored-skills/proposal.md) | causeway-agent-skills | Active |
 | 3 | [Pilot adoption in core and viewer](adopt-in-core-and-viewer/proposal.md) | causeway and causeway-viewer-webcomponents | Planned |
 | 4 | [Roll out to other repositories](roll-out-shared-skills/proposal.md) | Participating repository maintainers | Planned |
 | 5 | [Automate update PRs and upstream reconciliation](automate-skill-updates/proposal.md) | causeway-agent-skills and participating maintainers | Planned |
