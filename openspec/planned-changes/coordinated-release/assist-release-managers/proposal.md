@@ -11,6 +11,7 @@ A release manager needs help selecting the next action and supplying its argumen
 - Add `$causeway-release` under `.agents/skills/causeway-release/` in the workspace only.
   Keep the skill independent of shared skill updates.
 - Read the [authoritative checklist](../track-release-progress/proposal.md) and persisted state through the same commands used by humans.
+  Consume `status --json`, `next --json` and `explain --json` and defer [execution and approval checks](../execute-release-checks/proposal.md) to the CLI.
   Explain prerequisites, prompt only for missing information and show the resolved operation before execution.
 - Guide manual actions, draft communications and record confirmed outcomes with evidence.
   Never infer a vote result or mark an unverified automated action complete.

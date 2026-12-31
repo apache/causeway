@@ -13,7 +13,7 @@ Reduce repetitive external work while preserving the checklist, approvals and ma
 - Introduce explicitly approved operations for creating the next release ticket, marking a version released and closing selected issues.
   Preview exact targets and verify current external state before retrying.
 - Use operation-specific credentials from [8b](../prepare-containerised-releases/proposal.md).
-  Record non-sensitive identifiers and outcomes through [3i](../track-release-progress/proposal.md).
+  Record non-sensitive identifiers and outcomes through the [3i-a checklist](../track-release-progress/proposal.md) using [3i-b approval and recovery rules](../execute-release-checks/proposal.md).
   Extend to other services only as separately reviewed steps.
 
 ## Acceptance

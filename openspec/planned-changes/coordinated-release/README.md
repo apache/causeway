@@ -26,7 +26,8 @@ Update this index as work progresses.
 | 3f | [Move build logic into the image](../../changes/archive/2026-12-31-move-build-logic-into-image/proposal.md) | causeway-build-image and Causeway | Archived |
 | 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace | Archived |
 | 3h | [Move container verification to the workspace and retire the core launcher](../../changes/archive/2026-12-31-retire-core-build-launcher/proposal.md) | Causeway, workspace and build image | Archived |
-| 3i | [Track the authoritative release checklist](track-release-progress/proposal.md) | Workspace, build image and Committers’ Guide | Planned |
+| 3i-a | [Track the full release checklist and candidate history](track-release-progress/proposal.md) | Workspace and Committers’ Guide | Planned |
+| 3i-b | [Run release checks and track evidence and approvals](execute-release-checks/proposal.md) | Workspace and build image | Planned |
 | 3j | [Assist release managers with a local skill](assist-release-managers/proposal.md) | Workspace | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Workspace, both starters and core documentation | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Workspace, Petclinic, viewer and core | Planned |
@@ -51,9 +52,12 @@ Consult the committer responsible for CI before considering any migration.
 Step 3f moves the existing procedures into the versioned image and retains a thin core launcher.
 Step 3g establishes host Git operations, an IntelliJ project and an image lock before any application pins are added.
 Step 3h retired the experimental 3e workflow and core launcher after [workspace verification](https://github.com/apache/causeway-workspace/actions/runs/53005841943) passed both scopes for pinned inputs and core main.
-Step 3i makes the versioned checklist authoritative for release steps, dependencies and progress.
+Step 3i-a defines the complete procedure in YAML and introduces a host Python release CLI behind `./build.sh release`.
+It records manual progress and candidate history in local Git commits on the workspace release branch.
+The release manager pushes explicitly.
 The Committers’ Guide explains the steps and remains usable during the transition.
-Step 3j adds an optional workspace-only skill over the same commands.
+Step 3i-b connects existing checks, tracks evidence, invalidates stale results and enforces approval and recovery rules.
+Step 3j adds an optional workspace-only skill that uses the same commands and their JSON output.
 Steps 4–7 migrate applications and samples while preserving independent builds.
 Step 8 extends workspace CI to the standalone applications and 8b adds release credentials.
 Keep current release procedures usable until step 9 has been rehearsed.
@@ -71,8 +75,8 @@ The [framework plans](../web-component-viewer/) and [archive transfer procedure]
 Release managers clone `apache/causeway-workspace` into a fresh host directory for each release.
 Its main branch provides starting revisions for deliberate release assembly.
 A Git tag on the workspace records the candidate's recursive gitlinks, release metadata and build image digest.
-The workspace owns composition and integration CI.
-`apache/causeway-build-image` owns the independently versioned procedures and toolchain.
+The workspace owns composition, integration CI, the authoritative release checklist and its orchestration.
+`apache/causeway-build-image` owns the toolchain and versioned commands that execute individual build operations.
 Updating source pins alone requires no new image.
 
 | Host path in the release workspace | Role |
