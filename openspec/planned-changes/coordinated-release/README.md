@@ -24,7 +24,7 @@ Update this index as work progresses.
 | 3d | [Consolidate local build procedures and documentation](../../changes/archive/2026-12-30-consolidate-local-builds/proposal.md) | Causeway | Archived |
 | 3e | [Introduce parallel containerised CI](../../changes/archive/2026-12-31-add-parallel-container-ci/proposal.md) | Causeway | Archived |
 | 3f | [Move build logic into the image](../../changes/archive/2026-12-31-move-build-logic-into-image/proposal.md) | causeway-build-image and Causeway | Archived |
-| 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace | Proposed |
+| 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace | Archived |
 | 3h | [Move container verification to the workspace and retire the core launcher](retire-core-build-launcher/proposal.md) | Causeway, workspace and build image | Planned |
 | 3i | [Track the authoritative release checklist](track-release-progress/proposal.md) | Workspace, build image and Committers’ Guide | Planned |
 | 3j | [Assist release managers with a local skill](assist-release-managers/proposal.md) | Workspace | Planned |
