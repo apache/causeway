@@ -19,7 +19,7 @@
 
 set -euo pipefail
 cd "$(dirname "$0")"
-die() { echo "$*" >&2; exit 1; }
+die() { echo "$1" >&2; exit "${2:-1}"; }
 [[ $# -ge 1 && ( $1 == verify || $1 == install ) && ( $# == 1 || ( $# == 2 && $2 == --viewer ) ) ]] ||
     die "Usage: ./build.sh {verify|install} [--viewer]"
 action=$1
@@ -51,7 +51,7 @@ else
     [[ $image =~ ^[a-z0-9./:_-]+@sha256:[a-f0-9]{64}$ ]] || die "Invalid image digest: $image"
     pull=missing
 fi
-platform=$(docker info --format '{{.OSType}}/{{.Architecture}}') || die "Start a Linux Docker engine to verify $image"
+platform=$(docker info --format '{{.OSType}}/{{.Architecture}}') || die "Start a Linux Docker engine to verify $image" "$?"
 case "$platform" in
     linux/arm64|linux/aarch64|linux/amd64|linux/x86_64) ;;
     *) die "Unsupported Docker platform: $platform" ;;
@@ -63,10 +63,10 @@ log=$(mktemp "${TMPDIR:-/tmp}/causeway-$action.XXXXXXXX")
 echo "Build log: $log"
 
 indexes() {
-    git ls-files --stage -z || return 1
+    git ls-files --stage -z || return "$?"
     printf '\0'
     if [[ $scope == viewer ]]; then
-        git -C "$path" ls-files --stage -z || return 1
+        git -C "$path" ls-files --stage -z || return "$?"
         printf '\0'
     fi
 }
@@ -79,7 +79,7 @@ run_build() {
     echo "Core $core viewer $viewer image $image platform $platform"
     version=$(docker run --rm --network none --pull="$pull" "$image" causeway-build --interface) &&
         [[ $version == 1 ]] ||
-        die "Cannot use $image. Require causeway-build v1. Check Docker access and select a compatible digest or local image ID."
+        die "Cannot use $image. Require causeway-build v1. Check Docker access and select a compatible digest or local image ID." "$?"
 
     inputs=$(mktemp "${TMPDIR:-/tmp}/causeway-inputs.XXXXXXXX")
     trap 'rm -f "$inputs"' EXIT
@@ -92,14 +92,14 @@ run_build() {
         indexes | docker run --rm -i --pull=never --network none --user "$owner" \
             --mount "type=bind,src=$(pwd -P),dst=/source,readonly" \
             "$image" causeway-build v1 stage "$scope" > "$inputs" ||
-            die "Source staging failed. Check Git, Docker file sharing and the read-only source mount."
+            die "Source staging failed. Check Git, Docker file sharing and the read-only source mount." "$?"
         args+=(--user "$owner" --mount "type=bind,src=$cache,dst=/repository")
     else
         echo "Committed inputs only. Local edits and markers excluded."
-        git archive --format=tar "$core" > "$inputs" || die "Core archive failed"
+        git archive --format=tar "$core" > "$inputs" || die "Core archive failed" "$?"
         if [[ $scope == viewer ]]; then
             git -C "$path" archive --format=tar --prefix="$path/" "$viewer" >> "$inputs" ||
-                die "Viewer archive failed"
+                die "Viewer archive failed" "$?"
         fi
     fi
     docker run "${args[@]}" "$image" causeway-build v1 "$action" "$scope" < "$inputs"

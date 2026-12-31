@@ -72,7 +72,7 @@ check 0 verify --viewer
 grep -Fq "$pin causeway-build v1 verify viewer" "$trial/calls"
 grep -aq committed "$trial/archive"
 if grep -aq dirty "$trial/archive" || grep -q -- --mount "$trial/calls"; then exit 1; fi
-PROBE=125 check 1 verify
+PROBE=125 check 125 verify
 grep -Fq "$pin" "$trial/output"
 reject_build
 VERSION=2 check 1 install
@@ -88,7 +88,7 @@ check 0 install --viewer
 grep -q -- '--network none .*dst=/source,readonly .*v1 stage viewer' "$trial/calls"
 grep -q 'dst=/repository .*v1 install viewer' "$trial/calls"
 grep -aq file "$trial/index"
-STAGE=42 check 1 install
+STAGE=42 check 42 install
 reject_build
 mv .build cache
 ln -s cache .build
