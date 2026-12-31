@@ -271,6 +271,39 @@ Commit that pin on a review branch, unset the local override and run both comman
 Compare the recorded revisions, reactor summaries and test results.
 Revert a faulty pin to the last verified digest or continue using native Maven.
 
+=== Trial the versioned image commands
+
+The separate `./build-image.sh` launcher requires a reviewed v1 image.
+The current published lock still serves `./build.sh`.
+Use Bash, Git, Docker with Linux amd64 or arm64 containers and the network access described above.
+Python, Java, Maven and Node run inside the image.
+Allow temporary disk space for a source archive.
+Use a disposable checkout for trials and save any viewer edits before updating the submodule.
+
+[source,bash]
+----
+docker build -t causeway-build-image:local ../causeway-build-image/src/main/docker
+export CAUSEWAY_LOCAL_IMAGE=$(docker image inspect causeway-build-image:local --format '{{.Id}}')
+docker run --rm --network none "$CAUSEWAY_LOCAL_IMAGE" causeway-build --interface
+git submodule update --init -- viewers/webcomponents
+./build-image.sh verify
+./build-image.sh verify --viewer
+./build-image.sh install
+./build-image.sh install --viewer
+unset CAUSEWAY_LOCAL_IMAGE
+----
+
+Expect interface `1` before running the builds.
+Verification uses committed archives and a fresh repository.
+Combined verification checks each Node execution and Java module listed in the committed `scripts/ci/viewer-tests.list`.
+Installation gives the offline staging command read-only access to the checkout and copies indexed working files.
+The Maven container receives the copy and the writable `.build/maven-repository` cache.
+Use a non-root account and a trusted image.
+
+Before adopting v1, confirm anonymous pulls by digest on both platforms and repeat all four commands using the proposed committed lock without the override.
+Switch the launcher and lock together after successful trials.
+For rollback, revert the entire adoption commit to restore the previous launcher, helper scripts and matching digest.
+
 === Compare container verification with existing CI
 
 After the workflow reaches the default branch, open link:https://github.com/apache/causeway/actions/workflows/ci-container-verify.yml[Container verification] in GitHub Actions.
