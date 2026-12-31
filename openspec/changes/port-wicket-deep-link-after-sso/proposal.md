@@ -6,6 +6,7 @@ The v4 sign-in page still sends an already authenticated session straight home.
 ## What Changes
 
 - Resume the intercepted request after transparent authentication, including after session expiry.
+- Avoid redirect loops on suppressed account pages.
 - Preserve the home fallback, exception guard, destination clearing preference and interactive login.
 
 ## Capabilities

@@ -20,3 +20,6 @@ This avoids maintaining a second redirect URL or recreating the authentication f
 
 Revisiting a failing destination could loop, so exercise the exception guard alongside the clearing flag and both normal routes in WicketTester.
 Stub pages exercise real Wicket redirects but external authentication still needs a browser check.
+
+A suppressed account page cannot become accessible after authentication.
+Use an ordinary restart to the registered sign-in page so Wicket never saves that route for replay.

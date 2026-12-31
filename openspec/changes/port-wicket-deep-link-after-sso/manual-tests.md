@@ -62,3 +62,13 @@ Result:
 **Then** the viewer displays the requested entity.
 
 Result:
+
+## MT-6 — Suppressed account pages cannot become return destinations
+
+**Given** a signed-in user with no pending destination and both `causeway.viewer.common.signin.suppress-sign-up` and `causeway.viewer.common.signin.suppress-password-reset` set to true.
+
+**When** visiting `/signup` and `/password/reset` relative to the Wicket mount in separate sessions.
+
+**Then** each route leads to home via sign-in without a redirect back to the suppressed page.
+
+Result:

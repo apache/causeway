@@ -43,3 +43,11 @@ Interactive (username/password) sign-in SHALL continue to the original destinati
 #### Scenario: Form sign-in after intercept
 - **WHEN** a user who is not signed in requests a protected page, is shown the sign-in form, and signs in successfully
 - **THEN** the user SHALL be redirected to the originally requested page
+
+### Requirement: Suppressed account pages cannot become return destinations
+
+The viewer SHALL route disabled account features to sign-in without recording a return to the disabled page.
+
+#### Scenario: Signed-in user visits a disabled feature
+- **WHEN** a signed-in user opens a suppressed sign-up or password reset page with no prior destination
+- **THEN** the viewer SHALL reach home without revisiting the disabled page
