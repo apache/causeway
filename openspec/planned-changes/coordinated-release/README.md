@@ -24,8 +24,10 @@ Update this index as work progresses.
 | 3d | [Consolidate local build procedures and documentation](../../changes/archive/2026-12-30-consolidate-local-builds/proposal.md) | Causeway | Archived |
 | 3e | [Introduce parallel containerised CI](../../changes/archive/2026-12-31-add-parallel-container-ci/proposal.md) | Causeway | Archived |
 | 3f | [Move build logic into the image](../../changes/archive/2026-12-31-move-build-logic-into-image/proposal.md) | causeway-build-image and Causeway | Archived |
-| 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace and causeway-build-image | Planned |
+| 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace | Proposed |
 | 3h | [Move container verification to the workspace and retire the core launcher](retire-core-build-launcher/proposal.md) | Causeway, workspace and build image | Planned |
+| 3i | [Track the authoritative release checklist](track-release-progress/proposal.md) | Workspace, build image and Committers’ Guide | Planned |
+| 3j | [Assist release managers with a local skill](assist-release-managers/proposal.md) | Workspace | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Workspace, both starters and core documentation | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Workspace, Petclinic, viewer and core | Planned |
 | 6 | [Integrate ReferenceApp](integrate-referenceapp/proposal.md) | Workspace and ReferenceApp | Planned |
@@ -36,6 +38,7 @@ Update this index as work progresses.
 | 8 | [Automate two-stage builds and integration CI](orchestrate-two-stage-verification/proposal.md) | Workspace and build image | Planned |
 | 8b | [Prepare releases in the build container](prepare-containerised-releases/proposal.md) | Workspace and build image | Planned |
 | 9 | [Coordinate releases, site and source verification](coordinate-framework-and-app-releases/proposal.md) | Workspace, build image, six source repositories and site | Planned |
+| 9b | [Integrate Jira and external services](integrate-release-services/proposal.md) | Workspace and build image | Planned |
 | 10 | [Evaluate GraphQL consumer contract testing](evaluate-graphql-consumer-contracts/proposal.md) | Causeway and viewer-webcomponents | Future investigation |
 | Parallel | [Investigate an optional sandbox for coding agents](explore-agent-sandbox/proposal.md) | Causeway and build image | Future investigation |
 
@@ -46,11 +49,15 @@ Step 3d documents and consolidates local builds, then step 3e exercises the same
 Both steps leave existing CI and its supporting scripts unchanged.
 Consult the committer responsible for CI before considering any migration.
 Step 3f moves the existing procedures into the versioned image and retains a thin core launcher.
-Step 3g introduces the workspace before any application pins are added.
+Step 3g establishes host Git operations, an IntelliJ project and an image lock before any application pins are added.
 Step 3h proves workspace CI for core and viewer before retiring the experimental 3e workflow and core launcher.
+Step 3i makes the versioned checklist authoritative for release steps, dependencies and progress.
+The Committers’ Guide explains the steps and remains usable during the transition.
+Step 3j adds an optional workspace-only skill over the same commands.
 Steps 4–7 migrate applications and samples while preserving independent builds.
 Step 8 extends workspace CI to the standalone applications and 8b adds release credentials.
 Keep current release procedures usable until step 9 has been rehearsed.
+Step 9b automates selected external interactions after the manual and assisted paths are proven.
 Step 10 is optional.
 
 ## Repository boundaries
@@ -82,8 +89,13 @@ Updating source pins alone requires no new image.
 
 The workspace, image, Antora UI and publishing destinations are outside the six software source trees.
 Keep checkouts on the host and run builds in disposable containers.
-Use `init` for pinned inputs, `status` to inspect them and `update` to select candidate inputs explicitly.
+Use `./build.sh init` for pinned inputs and both publishing clones by default.
+Use `./build.sh init --no-publishing` for source-only work.
+Inspect local state with `./build.sh status`, preview development revisions with `./build.sh update` and select them with `./build.sh update --apply`.
+Keep the viewer revision under core’s control and review changed gitlinks before committing them.
 Between releases, compatibility checks may exercise newer branches without committing pin changes.
+Conduct releases on workspace release branches and commit non-sensitive progress and evidence references at meaningful checkpoints.
+Keep candidate tags immutable and record subsequent vote and publication events in later commits.
 Preserve release records before discarding the workspace.
 
 Each app owns its viewer integrations, fixtures and end-to-end examples.

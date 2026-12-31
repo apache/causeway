@@ -8,6 +8,7 @@ Release managers need a repeatable way to release the framework, viewer and four
 
 ## What Changes
 
+- Automate the [checklist](../track-release-progress/proposal.md) progressively and retain manual fallbacks.
 - Extend the release guide and verification script with a resumable preparation procedure recording starting revisions, candidate commits and pins.
 - Update explicit project, parent, BOM and dependency versions in each repository and verify effective versions.
 - Commit the viewer first, then update the viewer gitlink and versions in core and prepare the four application commits.
@@ -17,7 +18,8 @@ Release managers need a repeatable way to release the framework, viewer and four
 - Stage framework and viewer artifacts and verify apps against staged artifacts separately from the source build.
 - Keep app deployment disabled unless separately agreed.
 - After approval and artifact availability, tag the corresponding commits, advance stable app branches and reset development versions and pins.
-- Generate the site with the pinned Antora UI bundle and record any additional source revisions used by the playbook.
+- Generate the site with the pinned `repos/causeway-antora/build/ui-bundle.zip` in place of mutable branch URLs.
+  Resolve and record historical documentation revisions used by the playbook.
 - Preview in the separate `asf-staging` checkout and publish to `asf-site` only after approval, preserving `content/schema` and `content/versions`.
 - Record both site revisions before and after publication and retain recovery evidence outside the disposable workspace.
 - Document retry and abandoned candidate handling without moving candidate or approved tags.
