@@ -1,7 +1,7 @@
 ## Context
 
-Core at `1c73844eb9c` has nine local skills and two standards from the [initial import](../archive/2026-12-31-establish-shared-skills/design.md).
-The [sync design](../archive/2026-12-31-synchronise-vendored-skills/design.md) separates maintained files from consumer instructions.
+Core at `1c73844eb9c` has nine local skills and two standards from the [initial import](../2026-12-31-establish-shared-skills/design.md).
+The [sync design](../2026-12-31-synchronise-vendored-skills/design.md) separates maintained files from consumer instructions.
 Core's viewer gitlink currently selects `c081e904a4f`, which predates viewer adoption.
 
 ## Goals / Non-Goals
