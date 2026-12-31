@@ -1,11 +1,18 @@
-# Planned changes
+# Roadmaps
 
-This directory records cross-change plans and investigation notes, including completed reconciliation reports.
-Plans are not implemented capabilities or active OpenSpec changes.
-Promote a feature into `openspec/changes/` when its scope is ready; update its status here as it progresses.
+Each directory groups related work under one roadmap or epic.
+Start with its README to find the proposed changes, their owners and their status.
+When a proposal is ready, promote it into `openspec/changes/` in the owning repository and update the roadmap link.
 
-- [Independent repositories and coordinated releases](coordinated-release/README.md)
-- [Web-component viewer plans](web-component-viewer/)
-- [General span duration filtering — completed CAUSEWAY-4080 investigation](../changes/archive/2026-11-06-general-span-duration-filtering/evaluation.adoc)
+| Roadmap | Scope |
+|---|---|
+| [Agent skills](agent-skills/README.md) | Share OpenSpec skills and standards across independent Causeway repositories. |
+| [Independent repositories and coordinated releases](coordinated-release/README.md) | Assemble, test and release the framework, viewer and applications together. |
+| [Web-component viewer](web-component-viewer/README.md) | Track framework work supporting the viewer and find viewer-owned plans. |
 
-The first completed and archived change is [reconcile-main-observation-foundation](../changes/archive/2026-09-27-reconcile-main-observation-foundation/proposal.md). Its implementation target is **main**. These artifacts were initially authored on maintenance and transferred to this main worktree for further planning and implementation.
+## Historical notes
+
+- [General span duration filtering](../changes/archive/2026-11-06-general-span-duration-filtering/evaluation.adoc) records the completed CAUSEWAY-4080 investigation.
+- [Reconcile main observation foundation](../changes/archive/2026-09-27-reconcile-main-observation-foundation/proposal.md) was the first completed and archived change.
+  The implementation targets **main**.
+  The planning artifacts originated on maintenance and moved to this worktree for implementation.
