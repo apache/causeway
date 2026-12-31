@@ -18,6 +18,8 @@
  */
 package org.apache.causeway.viewer.wicket.ui.pages.login;
 
+import static org.mockito.Mockito.*;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,13 @@ import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.util.resource.IResourceStream;
 import org.apache.wicket.util.resource.StringResourceStream;
 import org.apache.wicket.util.tester.WicketTester;
+
+import org.apache.causeway.core.metamodel.context.MetaModelContext;
+import org.apache.causeway.viewer.commons.applib.services.branding.BrandingUiService;
+import org.apache.causeway.viewer.wicket.model.models.PageType;
+import org.apache.causeway.viewer.wicket.ui.pages.PageClassRegistry;
+import org.apache.causeway.viewer.wicket.ui.pages.accmngt.password_reset.PasswordResetPage;
+import org.apache.causeway.viewer.wicket.ui.pages.accmngt.signup.RegistrationFormPage;
 
 /**
  * Uses stub pages to model the request sequence of an externally authenticated user (CAUSEWAY-4078):
@@ -89,6 +98,34 @@ class WicketSignInPageOriginalDestinationTest {
         tester.startPage(ProtectedPage.class);
 
         tester.assertRenderedPage(StubHomePage.class);
+    }
+
+    @Test
+    void suppressedSignupDoesNotLoop() {
+        assertSuppressedPageGoesHome(RegistrationFormPage.class);
+    }
+
+    @Test
+    void suppressedPasswordResetDoesNotLoop() {
+        assertSuppressedPageGoesHome(PasswordResetPage.class);
+    }
+
+    private void assertSuppressedPageGoesHome(final Class<? extends WebPage> page) {
+        signedIn = true;
+        var context = mock(MetaModelContext.class, RETURNS_DEEP_STUBS);
+        var settings = context.getConfiguration().viewer().common().signin();
+        when(settings.suppressSignUp()).thenReturn(true);
+        when(settings.suppressPasswordReset()).thenReturn(true);
+        var registry = mock(PageClassRegistry.class);
+        doReturn(StubSignInPage.class).when(registry).getPageClass(PageType.SIGN_IN);
+        when(context.lookupServiceElseFail(PageClassRegistry.class)).thenReturn(registry);
+        var branding = mock(BrandingUiService.class, RETURNS_DEEP_STUBS);
+        when(context.lookupServiceElseFail(BrandingUiService.class)).thenReturn(branding);
+        try (var current = mockStatic(MetaModelContext.class)) {
+            current.when(MetaModelContext::instanceElseFail).thenReturn(context);
+            tester.startPage(page);
+            tester.assertRenderedPage(StubHomePage.class);
+        }
     }
 
     // -- STUB PAGES
