@@ -3,7 +3,7 @@
 Use disposable core and build-image clones with Bash, Git, Docker, a non-root user and network access for dependencies.
 Run the launcher from core, including once in a linked worktree with spaces in its path.
 Use the [contributor guide](../../../antora/components/conguide/modules/ROOT/pages/building-apache-causeway.adoc) for the local ID override.
-Use `./build-image.sh` for the trial and `./build.sh` after adoption.
+Use the adopted `./build.sh` launcher for all four commands.
 Unset `CAUSEWAY_LOCAL_IMAGE` and discard the test checkouts and their caches after testing.
 
 ## MT-1 — Versioned image commands
@@ -25,9 +25,9 @@ Result:
 
 ## MT-2 — Versioned image commands and observable build outcomes
 
-**Given** the core trial launcher and the offline Docker double in `scripts/local/test-build-image.sh`.
+**Given** the core launcher and the offline Docker double in `scripts/local/test-build-image.sh`.
 
-**When** running `bash scripts/local/test-build-image.sh` and trying `CAUSEWAY_LOCAL_IMAGE=latest ./build-image.sh verify`.
+**When** running `bash scripts/local/test-build-image.sh` and trying `CAUSEWAY_LOCAL_IMAGE=latest ./build.sh verify`.
 
 **Then** the harness passes and a mutable tag is rejected.
 Missing or incompatible images fail before staging with the image identity and required version.
@@ -39,7 +39,7 @@ Result:
 
 **Given** a disposable worktree with the committed viewer initialised and the local image ID exported.
 
-**When** putting invalid XML in both working POMs, touching `.build/viewer-webcomponents` and placing a corrupt snapshot under `.build/maven-repository`, run `./build-image.sh verify` and `./build-image.sh verify --viewer`.
+**When** putting invalid XML in both working POMs, touching `.build/viewer-webcomponents` and placing a corrupt snapshot under `.build/maven-repository`, run `./build.sh verify` and `./build.sh verify --viewer`.
 Use a PATH containing Bash, Git, Docker and standard shell utilities without Java, Maven, Node or Python.
 
 **Then** both builds use the committed POMs, leave the invalid files intact and ignore the marker and cache.
@@ -52,7 +52,7 @@ Result:
 
 **Given** a standalone clone with valid POMs and an unstaged XML comment appended to `commons/src/main/resources/org/apache/causeway/commons/io/prettyprint.xslt`.
 
-**When** running `./build-image.sh install`, then creating a viewer branch and staging `htmx/src/main/resources/local-trial.txt` with text `index`, overwrite that file with `working` and run `./build-image.sh install --viewer`.
+**When** running `./build.sh install`, then creating a viewer branch and staging `htmx/src/main/resources/local-trial.txt` with text `index`, overwrite that file with `working` and run `./build.sh install --viewer`.
 Keep the restricted PATH from MT-3 and record the inode and modification time of a cached Maven plugin JAR between builds.
 
 **Then** the Commons JAR contains the comment, the HTMX JAR contains `working` and the log shows the development viewer revision.
@@ -92,7 +92,7 @@ The workflow failure harness and native selection checks pass.
 
 Result:
 
-## MT-7 — Versioned image commands after publication (*unverified*)
+## MT-7 — Versioned image commands after publication
 
 **Given** a reviewed multi-platform digest and a clean candidate checkout with the proposed lock committed.
 
@@ -119,7 +119,17 @@ A disposable clone and linked worktree used the launcher and expectations from `
 The initial cache check looked for the old install plugin version.
 Checking the actual 3.2.0 JAR confirmed the same inode and change time across installs.
 Maven 3.9.13 initially rejected third-party metadata from Maven 3.10.2 offline.
-The native consumer compiled with network access and compiled again offline after removing the previous output.
+The native consumer compiled with network access and compiled again offline after moving the previous output aside.
 The existing 3e summary parsed both verification logs locally.
 The offline workflow harness and native module selection checks passed.
-Native amd64 CI, publication, anonymous pulls and adoption remain *unverified*.
+
+## Published image evidence
+
+The [publication run](https://github.com/apache/causeway-build-image/actions/runs/52942182153) tested and published both platforms from `d45ecd7` under `v1.3.0`.
+Anonymous pulls of the [committed digest](../../../scripts/ci/build-image.lock) and offline interface probes passed for linux/amd64 and linux/arm64.
+Four separate clean arm64 clones at `10feba24198` used the committed digest without an override.
+Core and combined verification passed in 9m 03s and 9m 44s respectively.
+Combined verification confirmed two Node suites and eight Java modules.
+Core and combined installation passed with independent empty caches in 3m 09s and 4m 04s respectively.
+Reverting the adoption commit in a disposable worktree reproduced the previous tracked tree exactly.
+The launcher harness, workflow failure harness and native reactor selection checks passed.

@@ -15,7 +15,7 @@
 
 ## 3. Adopt the reviewed image
 
-- [ ] 3.1 Verify anonymous access to the published multi-platform digest and repeat the four trials from clean inputs.
-- [ ] 3.2 Switch the root launcher and lock together, remove duplicate executable procedures and retain host contract tests.
+- [x] 3.1 Verify anonymous access to the published multi-platform digest and repeat the four trials from clean inputs.
+- [x] 3.2 Switch the root launcher and lock together, remove duplicate executable procedures and retain host contract tests.
 - [x] 3.3 Check the unchanged 3e summary and failure harness against the new logs and confirm native Maven selection still works.
 - [x] 3.4 Document the command contract, prerequisites, local trials, compatible digest updates and paired rollback in both repositories.
