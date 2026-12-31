@@ -25,7 +25,7 @@ Update this index as work progresses.
 | 3e | [Introduce parallel containerised CI](../../changes/archive/2026-12-31-add-parallel-container-ci/proposal.md) | Causeway | Archived |
 | 3f | [Move build logic into the image](../../changes/archive/2026-12-31-move-build-logic-into-image/proposal.md) | causeway-build-image and Causeway | Archived |
 | 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace | Archived |
-| 3h | [Move container verification to the workspace and retire the core launcher](retire-core-build-launcher/proposal.md) | Causeway, workspace and build image | Planned |
+| 3h | [Move container verification to the workspace and retire the core launcher](../../changes/archive/2026-12-31-retire-core-build-launcher/proposal.md) | Causeway, workspace and build image | Archived |
 | 3i | [Track the authoritative release checklist](track-release-progress/proposal.md) | Workspace, build image and Committers’ Guide | Planned |
 | 3j | [Assist release managers with a local skill](assist-release-managers/proposal.md) | Workspace | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Workspace, both starters and core documentation | Planned |
@@ -50,7 +50,7 @@ Both steps leave existing CI and its supporting scripts unchanged.
 Consult the committer responsible for CI before considering any migration.
 Step 3f moves the existing procedures into the versioned image and retains a thin core launcher.
 Step 3g establishes host Git operations, an IntelliJ project and an image lock before any application pins are added.
-Step 3h proves workspace CI for core and viewer before retiring the experimental 3e workflow and core launcher.
+Step 3h retired the experimental 3e workflow and core launcher after [workspace verification](https://github.com/apache/causeway-workspace/actions/runs/53005841943) passed both scopes for pinned inputs and core main.
 Step 3i makes the versioned checklist authoritative for release steps, dependencies and progress.
 The Committers’ Guide explains the steps and remains usable during the transition.
 Step 3j adds an optional workspace-only skill over the same commands.
