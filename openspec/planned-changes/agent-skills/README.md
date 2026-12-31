@@ -16,10 +16,8 @@ Contributors still need the tools used by the selected workflow, including the O
 | 3 | [Pilot adoption in core and viewer](../../changes/archive/2026-12-31-adopt-in-core-and-viewer/proposal.md) | causeway and causeway-viewer-webcomponents | Archived |
 | 4a | [Build image and release workspace](roll-out-shared-skills/proposal.md#4a-build-image-and-release-workspace) | Build-image and workspace maintainers | Archived and merged |
 | 4b | [Applications](roll-out-shared-skills/proposal.md#4b-applications) | Application maintainers | Archived and merged |
-| 4c | [Antora](roll-out-shared-skills/proposal.md#4c-antora) | Documentation maintainers | Archived locally, PR pending |
-| 4c follow-up | Rename the default branch of `apache/causeway-antora` from `master` to `main` and update references to the source branch. | Documentation maintainers | Planned |
-| 4d | [Site staging and production](roll-out-shared-skills/proposal.md#4d-site-staging-and-production) | Site maintainers | Archived locally, PRs pending |
-| 4d follow-up | [Reconcile site branches with master](roll-out-shared-skills/proposal.md#reconcile-site-branches-with-master) | Site maintainers | Planned |
+| 4c | [Antora](roll-out-shared-skills/proposal.md#4c-antora) | Documentation maintainers | Archived and merged |
+| 4d | [Site staging and production](roll-out-shared-skills/proposal.md#4d-site-staging-and-production) | Site maintainers | Archived and merged |
 | 5 | [Automate update PRs and upstream reconciliation](automate-skill-updates/proposal.md) | causeway-agent-skills and participating maintainers | Planned |
 
 ## Ownership and updates
