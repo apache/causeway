@@ -4,6 +4,7 @@
 
 ## Why
 
+Extend the [core and viewer checks from step 3h](../retire-core-build-launcher/proposal.md) to the four standalone applications.
 Independent consumers reveal packaging and dependency errors that a shared Maven reactor can hide.
 
 ## What Changes

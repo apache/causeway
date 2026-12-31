@@ -1,6 +1,6 @@
 # Independent repositories and coordinated releases
 
-[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap and its eighteen changes.
+[CAUSEWAY-4087](https://issues.apache.org/jira/browse/CAUSEWAY-4087) tracks this roadmap.
 
 Causeway will coordinate one version, one signed source distribution and one ASF release vote across six Apache repositories.
 Core committers can merge changes while viewer-webcomponents is temporarily incompatible.
@@ -25,6 +25,7 @@ Update this index as work progresses.
 | 3e | [Introduce parallel containerised CI](../../changes/archive/2026-12-31-add-parallel-container-ci/proposal.md) | Causeway | Archived |
 | 3f | [Move build logic into the image](../../changes/archive/2026-12-31-move-build-logic-into-image/proposal.md) | causeway-build-image and Causeway | Archived |
 | 3g | [Establish the release workspace](establish-release-workspace/proposal.md) | causeway-workspace and causeway-build-image | Planned |
+| 3h | [Move container verification to the workspace and retire the core launcher](retire-core-build-launcher/proposal.md) | Causeway, workspace and build image | Planned |
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Workspace, both starters and core documentation | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Workspace, Petclinic, viewer and core | Planned |
 | 6 | [Integrate ReferenceApp](integrate-referenceapp/proposal.md) | Workspace and ReferenceApp | Planned |
@@ -33,6 +34,7 @@ Update this index as work progresses.
 | 8b | [Prepare releases in the build container](prepare-containerised-releases/proposal.md) | Workspace and build image | Planned |
 | 9 | [Coordinate releases, site and source verification](coordinate-framework-and-app-releases/proposal.md) | Workspace, build image, six source repositories and site | Planned |
 | 10 | [Evaluate GraphQL consumer contract testing](evaluate-graphql-consumer-contracts/proposal.md) | Causeway and viewer-webcomponents | Future investigation |
+| Parallel | [Investigate an optional sandbox for coding agents](explore-agent-sandbox/proposal.md) | Causeway and build image | Future investigation |
 
 Step 2a merged independently in [PR #3991](https://github.com/apache/causeway/pull/3991).
 Step 2b reproduced the baseline in the standalone viewer and with the pinned submodule.
@@ -42,14 +44,16 @@ Both steps leave existing CI and its supporting scripts unchanged.
 Consult the committer responsible for CI before considering any migration.
 Step 3f moves the existing procedures into the versioned image and retains a thin core launcher.
 Step 3g introduces the workspace before any application pins are added.
+Step 3h proves workspace CI for core and viewer before retiring the experimental 3e workflow and core launcher.
 Steps 4–7 migrate applications and samples while preserving independent builds.
-Step 8 adds integration checks to the workspace and 8b adds release credentials.
+Step 8 extends workspace CI to the standalone applications and 8b adds release credentials.
 Keep current release procedures usable until step 9 has been rehearsed.
 Step 10 is optional.
 
 ## Repository boundaries
 
-Daily development continues in ordinary clones or worktrees.
+Daily development uses host Git checkouts, IntelliJ and native Maven without requiring Docker or the release workspace.
+The optional agent sandbox investigation can proceed in parallel with any release step.
 Core owns the optional `viewers/webcomponents` gitlink and the GraphQL contract.
 Each child owns its history, CI, dependency updates and specifications.
 The [framework plans](../web-component-viewer/) and [archive transfer procedure](../../archive-transfer.md) cover cross-repository changes.
