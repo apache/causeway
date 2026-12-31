@@ -130,8 +130,6 @@ class NumericDigitConstraintsTest {
                 .isInstanceOf(TextEntryParseException.class).hasMessageContaining("digits can be entered in total");
     }
 
-    // CAUSEWAY-4036: characterise current parsing. ValueSemantics documents
-    // exemptions for Float and Double that the shared parser does not apply.
     @ParameterizedTest
     @MethodSource("decimals")
     void fractionalInputLimit(NumericValueSemanticsAbstract<?> semantics) {

@@ -68,19 +68,15 @@ public @interface ValueSemantics {
     // -- DIGIT CONSTRAINTS
 
     /**
-     * If associated with {@link BigDecimal}, {@link BigInteger},
-     * or any Java integer type (long, int, short, byte),
-     * the maximum number of total digits accepted for input (editing).
+     * The maximum number of integer and fractional digits combined that the parser
+     * accepts for any built-in numeric type.
      *
-     * <p> But input is not constrained for double/float, since those
-     * types have fixed intrinsic precision and their bit representation does not
-     * directly correspond to decimal digits. Further more, double/float may support
-     * scientific notation for input (as well as display), where the notion of 'total digits' is
-     * no longer viable.
+     * <p> For {@code float} and {@code double}, the parser counts digits in the
+     * parsed decimal value before converting it to binary floating point.
      *
      * <p> When {@link Column#precision()} {@code >0} is used,
-     * while {@link ValueSemantics#maxTotalDigits()} is not used (<=0),
-     * then {@link Column#precision()} is undersood as an alias for this annotation attribute.
+     * while {@link ValueSemantics#maxTotalDigits()} is not used ({@code <= 0}),
+     * then {@link Column#precision()} is understood as an alias for this annotation attribute.
      *
      * <p> default = {@code 0} understood as unlimited
      *
@@ -100,11 +96,11 @@ public @interface ValueSemantics {
      * Those types may support scientific notation for input (as well as display), where the notion of 'integer digits'
      * is still viable.
      *
-     * <p> {@link Digits#integer()} can be used as a replacement. If both are used, the stronger constraint applies.
+     * <p> {@link jakarta.validation.constraints.Digits#integer() Digits#integer()} can be used as a replacement. If both are used, the stronger constraint applies.
      *
      * <p> default = {@code 0} understood as unlimited
      *
-     * @see Digits#integer()
+     * @see jakarta.validation.constraints.Digits#integer()
      */
     int maxIntegerDigits()
         default 0;
@@ -125,26 +121,22 @@ public @interface ValueSemantics {
         default 1;
 
     /**
-     * If associated with any non-integer {@link Number} type,
-     * the maximum number of fractional decimal digits displayed.
+     * For {@link BigDecimal}, {@code float} and {@code double}, the maximum
+     * number of fractional digits allowed in both display and input.
      *
-     * <p> If associated with a {@link BigDecimal} specifically,
-     * also governs the maximum number of fractional digits accepted for input (editing).
+     * <p> The parser rejects input that exceeds this limit before converting
+     * the parsed decimal value to the target type.
      *
-     * <p> But input is not constrained for double/float, since those
-     * types have fixed intrinsic precision and their bit representation does not
-     * directly correspond to decimal digits.
-     *
-     * <p> {@link Digits#fraction()} can be used as a replacement. If both are used, the stronger constraint applies.
+     * <p> {@link jakarta.validation.constraints.Digits#fraction() Digits#fraction()} can be used as a replacement. If both are used, the stronger constraint applies.
      *
      * <p> When {@link Column#scale()} {@code >0} is used on a {@link BigDecimal},
-     * while {@link ValueSemantics#maxFractionalDigits()} is not used (<0),
-     * then {@link Column#scale()} is undersood as an alias for this annotation attribute.
+     * while {@link ValueSemantics#maxFractionalDigits()} is not used ({@code < 0}),
+     * then {@link Column#scale()} is understood as an alias for this annotation attribute.
      *
      * <p> default = {@code -1} understood as unlimited
      *
      * @apiNote SQL's DECIMAL(precision, scale) has max-precision=65 and max-scale=30
-     * @see Digits#fraction()
+     * @see jakarta.validation.constraints.Digits#fraction()
      * @see Column#scale()
      */
     int maxFractionalDigits()
