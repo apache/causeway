@@ -18,3 +18,24 @@ Repositories have different build procedures and may adopt the common workflow a
 
 For each participating repository, verify skill discovery from a clean checkout, local validation guidance and a repeat sync with no changes.
 Demonstrate that one repository can defer an update while another adopts it.
+
+## 4a Build image and release workspace
+
+Both repositories use the [pilot revision](https://github.com/apache/causeway-agent-skills/commit/55d9a3a451f65ca50c9bae48f88ee7e0e3ee1c59) without harness links.
+Each keeps its own `adopt-build-and-workspace-skills` spec change and verification evidence.
+Track adoption separately from local archive completion.
+
+| Repository | Local verification guidance | Adoption PR |
+|---|---|---|
+| [causeway-build-image](https://github.com/apache/causeway-build-image) | Docker build and offline smoke checks for image changes | Pending |
+| [causeway-workspace](https://github.com/apache/causeway-workspace) | Documentation checks while the workspace has only a placeholder README | Pending |
+
+## 4b Applications
+
+Assess HelloWorld, SimpleApp, Petclinic and ReferenceApp separately.
+Record each participating repository's revision, local checks, exceptions and PR here.
+
+## 4c Antora
+
+Assess the Antora source repository and document its local site checks.
+Exclude generated publishing branches and record the adoption PR here.
