@@ -32,8 +32,20 @@ Track adoption separately from local archive completion.
 
 ## 4b Applications
 
-Assess HelloWorld, SimpleApp, Petclinic and ReferenceApp separately.
+Target each application's active development branch for the 4.0.0-M3 release cycle.
+Skip v2, v3 and existing release branches.
+
+| Application | Git base | Reason |
+|---|---|---|
+| HelloWorld | `origin/v4-jpa-SNAPSHOT` | Active v4 development |
+| SimpleApp | `origin/v4-jpa-SNAPSHOT` | Active v4 development |
+| Petclinic | `origin/main` | Install skills before migrating the application to v4 |
+| ReferenceApp | `origin/master` | Active v4 development |
+
 Record each participating repository's revision, local checks, exceptions and PR here.
+
+After 4b, follow the [application branch and release naming plan](../../coordinated-release/standardise-application-branches/proposal.md).
+Keep the targets above until each repository switches over, then update its skill automation target.
 
 ## 4c Antora
 
