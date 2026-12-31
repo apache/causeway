@@ -31,3 +31,19 @@ I did not repeat the Docker builds.
 
 Hosted acceptance remains open in `openspec/changes/add-parallel-container-ci/tasks.md:10`.
 After the workflow reaches the default branch, record one manual and one scheduled run, check the artifacts and ordinary PR behavior, and compare the corresponding revisions as described in MT-2 and MT-3 before archive.
+
+## Independent archive review — 2026-12-31
+
+Baseline `fb38c940224` through `7324a7a43c5`.
+Since the original review at `dc3697dc5a3`, only the review, manual evidence and task disposition changed.
+No regressions, pre-existing defects or new implementation gaps were found.
+
+I checked the manual dispatch evidence in [manual-tests.md](manual-tests.md) lines 74–96 against the viewer gitlink and image lock at `d4ffb17367b`.
+Both pins matched.
+The record covers both hosted scopes, downloaded artifacts, matching local runs and the existing main build at that revision.
+I reran strict OpenSpec validation, Git whitespace checks and the offline workflow harness successfully.
+I did not repeat the hosted run or Docker comparisons.
+
+The maintainer explicitly approved archiving with task 2.2 unchecked in [tasks.md](tasks.md) lines 10–16.
+The scheduled event, its artifact retrieval and its same-revision comparison remain unverified.
+This supersedes the earlier recommendation to wait for both events before archive.
