@@ -1,6 +1,6 @@
 ## Why
 
-[Step 3 of the agent skills roadmap](../../../planned-changes/agent-skills/README.md) tests whether ordinary clones of core and the viewer can use the same reviewed OpenSpec workflow without global installation.
+[Step 3 of the agent skills roadmap](../../../completed-roadmaps/agent-skills/README.md) tests whether ordinary clones of core and the viewer can use the same reviewed OpenSpec workflow without global installation.
 Core already ships the skills, so the pilot must demonstrate that adopting the lock preserves current behaviour.
 
 ## What Changes

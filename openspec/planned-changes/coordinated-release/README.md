@@ -29,6 +29,9 @@ Update this index as work progresses.
 | 4 | [Integrate HelloWorld and SimpleApp](integrate-standalone-starter-apps/proposal.md) | Workspace, both starters and core documentation | Planned |
 | 5 | [Modernise Petclinic v4 and move viewer samples](modernise-petclinic-v4/proposal.md) | Workspace, Petclinic, viewer and core | Planned |
 | 6 | [Integrate ReferenceApp](integrate-referenceapp/proposal.md) | Workspace and ReferenceApp | Planned |
+| Follow-up | [Standardise application branches and release names](standardise-application-branches/proposal.md) | All four application maintainers | Planned |
+| Follow-up | [Rename the Antora default branch to main](rename-antora-default-branch/proposal.md) | Documentation maintainers | Planned |
+| Follow-up | [Reconcile site branches with master](reconcile-site-branches/proposal.md) | Site maintainers | Planned |
 | 7 | [Extend SimpleApp and retire sample-html](extend-simpleapp-viewers/proposal.md) | Workspace, SimpleApp, viewer, core and build image | Planned |
 | 8 | [Automate two-stage builds and integration CI](orchestrate-two-stage-verification/proposal.md) | Workspace and build image | Planned |
 | 8b | [Prepare releases in the build container](prepare-containerised-releases/proposal.md) | Workspace and build image | Planned |
