@@ -2,7 +2,7 @@
 
 Core already has copies of the shared files and harness links outside `.agents/`.
 Other consumers may have only local skills or no `.agents/` directory at all.
-The [initial import](../archive/2026-12-31-establish-shared-skills/design.md) preserved nested resources and harness metadata.
+The [initial import](../2026-12-31-establish-shared-skills/design.md) preserved nested resources and harness metadata.
 A directory replacement would lose local additions and copying a working tree would make results depend on the maintainer's edits.
 
 ## Goals / Non-Goals

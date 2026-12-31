@@ -1,7 +1,7 @@
 ## Why
 
-[Step 1](../archive/2026-12-31-establish-shared-skills/proposal.md) established a shared source for nine OpenSpec skills and two standards.
-[Step 2 of the agent skills roadmap](../../planned-changes/agent-skills/README.md) lets maintainers adopt a reviewed revision without losing repository-specific work or requiring contributors to run an installer.
+[Step 1](../2026-12-31-establish-shared-skills/proposal.md) established a shared source for nine OpenSpec skills and two standards.
+[Step 2 of the agent skills roadmap](../../../planned-changes/agent-skills/README.md) lets maintainers adopt a reviewed revision without losing repository-specific work or requiring contributors to run an installer.
 
 ## What Changes
 
