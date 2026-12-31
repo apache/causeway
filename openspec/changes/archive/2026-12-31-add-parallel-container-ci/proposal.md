@@ -1,11 +1,11 @@
 # Introduce parallel containerised CI
 
-[Coordinated release roadmap](../../planned-changes/coordinated-release/README.md) · Step 3e · Causeway
+[Coordinated release roadmap](../../../planned-changes/coordinated-release/README.md) · Step 3e · Causeway
 
 ## Why
 
 A separate workflow lets maintainers compare the containerised build with existing CI before considering any migration.
-It also exercises the [local commands](../archive/2026-12-30-consolidate-local-builds/proposal.md) on clean hosted runners.
+It also exercises the [local commands](../2026-12-30-consolidate-local-builds/proposal.md) on clean hosted runners.
 
 ## What Changes
 
