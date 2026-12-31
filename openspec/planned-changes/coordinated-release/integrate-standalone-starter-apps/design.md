@@ -17,9 +17,11 @@ Leave Petclinic, ReferenceApp, extra SimpleApp viewers, source distribution asse
 Keep the public default on a usable release while the apps prepare v4 and v4-SNAPSHOT.
 Record the source and replacement refs alongside the verified framework SHA.
 Select reviewed, publicly retrievable v4-SNAPSHOT commits for development pins.
-Register apps/helloworld and apps/simpleapp with https://github.com/apache/causeway-app-helloworld.git and https://github.com/apache/causeway-app-simpleapp.git respectively.
+In `apache/causeway-workspace`, register `repos/causeway-app-helloworld` and `repos/causeway-app-simpleapp` with https://github.com/apache/causeway-app-helloworld.git and https://github.com/apache/causeway-app-simpleapp.git respectively.
 Use ordinary mode 160000 entries so a checkout reproduces the tested pair even when upstream branches move.
 Each path can be initialised independently without fetching the viewer or the other starter.
+The viewer remains a nested submodule of `repos/causeway`.
+Neither starter is a submodule of core.
 
 ### Build in two stages
 

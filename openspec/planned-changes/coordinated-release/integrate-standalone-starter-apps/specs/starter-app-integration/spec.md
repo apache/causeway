@@ -2,18 +2,18 @@
 
 ### Requirement: Independent starter pins
 
-Causeway SHALL record reviewed, publicly retrievable JPA development commits as direct HTTPS submodules at apps/helloworld and apps/simpleapp.
+The release workspace SHALL record reviewed, publicly retrievable JPA development commits as direct HTTPS submodules at `repos/causeway-app-helloworld` and `repos/causeway-app-simpleapp`.
 
 #### Scenario: Initialise a single starter
 
 - **WHEN** a contributor initialises either starter in a fresh non-recursive clone
-- **THEN** its HEAD matches the corresponding Causeway gitlink
+- **THEN** its HEAD matches the corresponding workspace gitlink
 - **AND** the other starter and viewer remain uninitialised
 
 #### Scenario: Development branches advance
 
 - **WHEN** either app publishes a newer commit on v4-SNAPSHOT
-- **THEN** a checkout of the same Causeway revision still selects its original pin
+- **THEN** a checkout of the same workspace revision still selects its original pin
 
 ### Requirement: Separate consumer builds
 
