@@ -36,12 +36,12 @@ case "$*" in
     *"v1 stage"*) cat > "$TMPDIR/index"; echo partial; exit "${STAGE:-0}" ;;
 esac
 cat > "$TMPDIR/archive"
-if [[ ${EDIT:-} == yes ]]; then echo 'exit 99' >> build-image.sh; fi
+if [[ ${EDIT:-} == yes ]]; then echo 'exit 99' >> build.sh; fi
 exit "${STATUS:-0}"
 DOCKER
 chmod +x "$trial/docker"
 mkdir "$trial/core tree"
-cp build-image.sh "$trial/core tree/"
+cp build.sh "$trial/core tree/"
 cd "$trial/core tree"
 git init -q
 mkdir -p scripts/ci viewers/webcomponents
@@ -52,7 +52,7 @@ git -C "$viewer" init -q
 echo committed > "$viewer/file"
 git -C "$viewer" add file
 git -C "$viewer" commit -qm viewer
-git add build-image.sh scripts
+git add build.sh scripts
 git update-index --add --cacheinfo 160000 "$(git -C "$viewer" rev-parse HEAD)" "$viewer"
 git commit -qm core
 echo dirty > "$viewer/file"
@@ -62,7 +62,7 @@ check() {
     local expected=$1 status=0
     shift
     : > "$trial/calls"
-    ./build-image.sh "$@" > "$trial/output" 2>&1 || status=$?
+    ./build.sh "$@" > "$trial/output" 2>&1 || status=$?
     [[ $status == "$expected" ]] || { cat "$trial/output"; exit 1; }
 }
 reject_build() {
@@ -90,11 +90,18 @@ grep -q 'dst=/repository .*v1 install viewer' "$trial/calls"
 grep -aq file "$trial/index"
 STAGE=42 check 1 install
 reject_build
+mv .build cache
+ln -s cache .build
+check 1 install
+grep -q 'symlinked cache' "$trial/output"
+unlink .build
+mv cache .build
+reject_build
 mv "$viewer" "$trial/away"
 check 1 install --viewer
 check 1 verify --viewer
 test ! -s "$trial/calls"
 STATUS=42 EDIT=yes check 42 verify
-grep -q 'exit 99' build-image.sh
+grep -q 'exit 99' build.sh
 EDIT=yes check 0 verify
-echo "Trial launcher checks passed"
+echo "Launcher checks passed"
