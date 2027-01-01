@@ -39,6 +39,54 @@ See the link:antora/components/conguide/modules/ROOT/pages/building-apache-cause
 
 For isolated verification of committed sources, use link:https://github.com/apache/causeway-workspace[Apache Causeway Workspace].
 
+=== Inspect and update submodules
+
+Run from the Core checkout with Bash and recent Git.
+
+[source,bash]
+----
+./submodules.sh status           # Offline, using cached upstream tips
+./submodules.sh status --fetch   # Refresh remote-tracking branches
+./submodules.sh update           # Preview fast-forward updates
+----
+
+*Behind* compares each committed pin with its configured upstream branch (default `main`).
+*Age* measures time since the pinned commit.
+`Expected` is the pin in Core's last commit and `Actual` is the submodule's checked-out commit.
+After applying an update, `Actual` moves and the state becomes `staged`.
+If the checkout differs from the staged pin, the report shows the staged value separately.
+Initialise any missing submodules with `git submodule update --init` before previewing.
+
+The indented *Core baseline* row reads `.github/framework-revision` from the expected and actual viewer commits.
+Its *Behind* count compares the expected baseline with Core's own `origin/main`.
+Use `status --fetch` to refresh both repositories.
+If the upstream viewer proposes a different baseline, the report shows it separately.
+Viewer PR builds test against this baseline.
+The viewer compatibility workflow manages it separately.
+
+After reviewing the preview, apply the update, inspect the staged changes and run the tests.
+
+[source,bash]
+----
+./submodules.sh update --apply
+git diff --cached --submodule=log
+mvn -Pviewer-webcomponents clean verify
+----
+
+Apply fetches again and stops if the selection changed.
+Only clean, detached submodules can advance.
+Apply stages only the changed pins after all checkouts succeed and preserves unrelated staged changes.
+Apply leaves the commit to you.
+If the tests pass, use the command printed by the script to commit just the updated pins.
+For a viewer-only update, run the following command.
+
+[source,bash]
+----
+git commit --only -- viewers/webcomponents
+----
+
+Until that commit, `Behind` still refers to the original pin.
+
 == Core Features
 
 Apache Causeway automatically generates the UI from the domain classes.
