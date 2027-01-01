@@ -37,7 +37,7 @@ Allows to select xref:refguide:applib:index/value/semantics/ValueSemanticsProvid
 <.> xref:#maxTotalDigits[maxTotalDigits]
 +
 --
-If associated with _BigDecimal_ , _BigInteger_ , or any Java integer type (long, int, short, byte), the maximum number of total digits accepted for input (editing).
+The maximum number of integer and fractional digits combined that the parser accepts for any built-in numeric type.
 --
 <.> xref:#maxIntegerDigits[maxIntegerDigits]
 +
@@ -52,7 +52,7 @@ If associated with any Java number type _BigDecimal_ , _BigInteger_ , long, int,
 <.> xref:#maxFractionalDigits[maxFractionalDigits]
 +
 --
-If associated with any non-integer _Number_ type, the maximum number of fractional decimal digits displayed.
+For _BigDecimal_ , _float_ and _double_ , the maximum number of fractional digits allowed in both display and input.
 --
 <.> xref:#minFractionalDigits[minFractionalDigits]
 +
@@ -100,11 +100,11 @@ Allows to select xref:refguide:applib:index/value/semantics/ValueSemanticsProvid
 [#maxTotalDigits]
 === maxTotalDigits
 
-If associated with _BigDecimal_ , _BigInteger_ , or any Java integer type (long, int, short, byte), the maximum number of total digits accepted for input (editing).
+The maximum number of integer and fractional digits combined that the parser accepts for any built-in numeric type.
 
-But input is not constrained for double/float, since those types have fixed intrinsic precision and their bit representation does not directly correspond to decimal digits. Further more, double/float may support scientific notation for input (as well as display), where the notion of 'total digits' is no longer viable.
+For _float_ and _double_ , the parser counts digits in the parsed decimal value before converting it to binary floating point.
 
-When _Column#precision()_ _>0_ is used, while _ValueSemantics#maxTotalDigits()_ is not used (<=0), then _Column#precision()_ is undersood as an alias for this annotation attribute.
+When _Column#precision()_ _>0_ is used, while _ValueSemantics#maxTotalDigits()_ is not used (_<= 0_), then _Column#precision()_ is understood as an alias for this annotation attribute.
 
 default = _0_ understood as unlimited
 
@@ -131,15 +131,13 @@ default = _1_
 [#maxFractionalDigits]
 === maxFractionalDigits
 
-If associated with any non-integer _Number_ type, the maximum number of fractional decimal digits displayed.
+For _BigDecimal_ , _float_ and _double_ , the maximum number of fractional digits allowed in both display and input.
 
-If associated with a _BigDecimal_ specifically, also governs the maximum number of fractional digits accepted for input (editing).
-
-But input is not constrained for double/float, since those types have fixed intrinsic precision and their bit representation does not directly correspond to decimal digits.
+The parser rejects input that exceeds this limit before converting the parsed decimal value to the target type.
 
 _Digits#fraction()_ can be used as a replacement. If both are used, the stronger constraint applies.
 
-When _Column#scale()_ _>0_ is used on a _BigDecimal_ , while _ValueSemantics#maxFractionalDigits()_ is not used (<0), then _Column#scale()_ is undersood as an alias for this annotation attribute.
+When _Column#scale()_ _>0_ is used on a _BigDecimal_ , while _ValueSemantics#maxFractionalDigits()_ is not used (_< 0_), then _Column#scale()_ is understood as an alias for this annotation attribute.
 
 default = _-1_ understood as unlimited
 

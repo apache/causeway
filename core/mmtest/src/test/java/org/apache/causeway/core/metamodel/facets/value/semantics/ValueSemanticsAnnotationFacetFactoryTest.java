@@ -85,6 +85,24 @@ extends FacetFactoryTestAbstract {
         });
     }
 
+    @Test
+    void floatingPointPropertiesReceiveBothLimits() {
+        class Order {
+            @ValueSemantics(maxTotalDigits = 3, maxFractionalDigits = 2)
+            public Float getPrice() { return null; }
+
+            @ValueSemantics(maxTotalDigits = 3, maxFractionalDigits = 2)
+            public Double getCost() { return null; }
+        }
+        for (var property : java.util.List.of("price", "cost")) {
+            propertyScenario(Order.class, property, (processMethodContext, facetHolder, facetedMethod) -> {
+                newFacetFactory().process(processMethodContext);
+                assertMaxTotalDigitsExplicit(facetedMethod, 3);
+                assertMaxFractionalDigits(facetedMethod, 2);
+            });
+        }
+    }
+
     // -- MIN INTEGER DIGITS
 
     @Test
