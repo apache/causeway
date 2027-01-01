@@ -185,7 +185,10 @@ public class MicrometerTracingAgentFixture {
                         if (exchange.getRequestURI().getQuery() != null) throw new IllegalStateException("fixture failure");
                         return null;
                     });
-                } catch (IllegalStateException expected) { status = 500; }
+                } catch (IllegalStateException failure) {
+                    if ("fail".equals(exchange.getRequestURI().getQuery())) status = 500;
+                    else { failure.printStackTrace(); status = 599; }
+                }
                 catch (org.apache.causeway.applib.exceptions.unrecoverable.ReflectiveActionException expected) {
                     // The action dispatcher retains its existing reflective exception contract.
                     if (applicationSpans != null && expected.getCause() instanceof IllegalStateException cause
