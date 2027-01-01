@@ -33,5 +33,5 @@ This proposal in core coordinates both repositories.
 The image project owns executable procedures, packaging and image-level tests.
 Core owns its thin shim, image lock, regression tests and contributor guidance.
 No existing Actions workflows in core, release credentials, application checkouts or viewer pins change.
-[Step 3g](../../../planned-changes/coordinated-release/establish-release-workspace/proposal.md) introduces the dedicated workspace.
+[Step 3g](https://github.com/apache/causeway-workspace/blob/main/openspec/changes/archive/2026-12-31-establish-release-workspace/proposal.md) introduces the dedicated workspace.
 Application orchestration, site generation and release automation follow in later changes.

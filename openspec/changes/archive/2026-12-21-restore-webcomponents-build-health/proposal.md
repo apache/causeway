@@ -12,7 +12,7 @@ A passing build in the existing repository lets maintainers distinguish compatib
 - Reproduce both failures from a clean checkout and fix them in the existing viewer tree.
 - Verify current GraphQL behaviour, frontend assets, embedded samples and viewer browser acceptance.
 - Document repeatable checks and capture their results against an identifiable source revision.
-- Merge the fixes independently before [step 2b](../../../planned-changes/coordinated-release/extract-webcomponents-viewer/proposal.md) begins.
+- Merge the fixes independently before [step 2b](../2026-12-21-extract-webcomponents-viewer/proposal.md) begins.
 
 ## Capabilities
 

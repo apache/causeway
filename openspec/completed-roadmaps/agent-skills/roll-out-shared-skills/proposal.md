@@ -33,7 +33,7 @@ Each PR used `CAUSEWAY-4088-adopt-application-skills` as its source branch.
 | Petclinic | `origin/main` | Java 11, six-module reactor before migration to v4 | Merged |
 | ReferenceApp | `origin/master` | Java 25 compiler per the POM despite the README listing Java 21 | Merged |
 
-After 4b, follow the [application branch and release naming plan](../../../planned-changes/coordinated-release/standardise-application-branches/proposal.md).
+After 4b, follow the [application branch and release naming plan](https://github.com/apache/causeway-workspace/blob/main/openspec/planned-changes/coordinated-release/standardise-application-branches/proposal.md).
 Keep the targets above until each repository switches over, then update its skill automation target.
 
 ## 4c Antora
