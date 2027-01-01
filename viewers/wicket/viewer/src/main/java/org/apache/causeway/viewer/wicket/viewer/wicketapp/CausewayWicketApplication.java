@@ -43,9 +43,7 @@ import org.apache.wicket.request.resource.CssResourceReference;
 import org.apache.wicket.settings.RequestCycleSettings;
 import org.apache.wicket.spring.injection.annot.SpringComponentInjector;
 
-import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.support.WebApplicationContextUtils;
 
 import org.apache.causeway.applib.services.inject.ServiceInjector;
 import org.apache.causeway.applib.services.metrics.MetricsService;
@@ -174,9 +172,7 @@ implements
         super.init();
 
         // initialize Spring Dependency Injection for wicket
-        ApplicationContext context = WebApplicationContextUtils.getRequiredWebApplicationContext(getServletContext());
-        var springInjector = new SpringComponentInjector(this, context, false); //workaround https://github.com/raphw/byte-buddy/issues/1915#issuecomment-4901692009
-        //var springInjector = new SpringComponentInjector(this); //origin
+        var springInjector = new SpringComponentInjector(this);
         getComponentInstantiationListeners().add(springInjector);
 
         // self managed dependency injection
