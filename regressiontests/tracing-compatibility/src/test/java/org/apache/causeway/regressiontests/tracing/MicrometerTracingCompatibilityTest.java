@@ -21,8 +21,11 @@ package org.apache.causeway.regressiontests.tracing;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -30,9 +33,12 @@ import java.util.zip.GZIPInputStream;
 
 import com.sun.net.httpserver.HttpServer;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -46,13 +52,10 @@ import io.opentelemetry.proto.common.v1.KeyValue;
 import io.opentelemetry.proto.trace.v1.Span;
 import io.opentelemetry.proto.trace.v1.Status;
 
-/**
- * Fragile test infrastructure, incompatible with Java 28-ea.
- * JDK-28 EA breaks OTEL Quartz instrumentation (NoSuchFieldError)
- *
- * <p>Occasionally running into timeouts after 2 min failing the entire build.
- */
+/** The JDK 28 EA agent cannot yet instrument Quartz. */
+@Execution(ExecutionMode.SAME_THREAD)
 class MicrometerTracingCompatibilityTest {
+    private static final Map<String, Worker> workers = new HashMap<>();
     private final String testName;
     private int fixtureNumber;
 
@@ -654,6 +657,47 @@ class MicrometerTracingCompatibilityTest {
     private void launchFixture(final Class<?> fixture, final String mode, final Collector collector, final String... properties) throws Exception {
         final int firstSpan = collector.spans.size();
         boolean agent = mode.equals("agent") || mode.equals("inactive");
+        var arguments = new ArrayList<String>();
+        arguments.add("--spring.profiles.active=" + (mode.equals("inactive") ? "agent" : agent ? "observation,agent" : "observation"));
+        arguments.add("--management.tracing.sampling.probability=1.0");
+        arguments.add("--management.otlp.metrics.export.url=" + collector.metricsEndpoint());
+        arguments.add("--management.opentelemetry.tracing.export.otlp.endpoint=" + collector.endpoint());
+        if (!agent) {
+            arguments.add("--management.tracing.export.enabled=" + mode.equals("boot"));
+        }
+        if (mode.equals("none")) {
+            arguments.add("--spring.autoconfigure.exclude=" + String.join(",",
+                    "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetrySdkAutoConfiguration",
+                    "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration",
+                    "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingAutoConfiguration",
+                    "org.springframework.boot.micrometer.tracing.autoconfigure.MicrometerTracingAutoConfiguration",
+                    "org.springframework.boot.webmvc.autoconfigure.WebMvcObservationAutoConfiguration"));
+        }
+        if (!agent) {
+            arguments.add("--management.opentelemetry.map-environment-variables=false");
+        }
+        arguments.addAll(List.of(properties));
+        var scenario = "%s #%d %s (mode=%s)".formatted(testName, ++fixtureNumber, fixture.getSimpleName(), mode);
+        long started = System.nanoTime();
+        System.out.println("[tracing] starting " + scenario);
+        try {
+            if (Boolean.getBoolean("causeway.tracing.isolated")
+                    || !System.getProperty("causeway.tracing.evaluation.capture-dir", "").isBlank()) {
+                runIsolated(fixture, mode, agent, collector, arguments);
+                var captured = List.copyOf(collector.spans);
+                SpanDurationCapture.write(fixture, mode, captured.subList(firstSpan, captured.size()));
+            } else {
+                runBatched(fixture, mode, agent, collector, arguments);
+            }
+        } catch (Exception | AssertionError ex) {
+            throw new AssertionError(scenario + ": " + ex.getMessage(), ex);
+        } finally {
+            System.out.printf("[tracing] finished %s in %d ms%n", scenario,
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+        }
+    }
+
+    private static ProcessBuilder processBuilder(final boolean agent, final String endpoint) throws Exception {
         var command = new ArrayList<String>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         if (agent) {
@@ -662,68 +706,108 @@ class MicrometerTracingCompatibilityTest {
         command.add("-javaagent:" + Path.of(org.mockito.Mockito.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
         command.add("-cp");
         command.add(System.getProperty("surefire.test.class.path", System.getProperty("java.class.path")));
-        command.add(fixture.getName());
-        command.add("--spring.profiles.active=" + (mode.equals("inactive") ? "agent" : agent ? "observation,agent" : "observation"));
-        command.add("--management.tracing.sampling.probability=1.0");
-        command.add("--management.otlp.metrics.export.url=" + collector.metricsEndpoint());
-        command.add("--management.opentelemetry.tracing.export.otlp.endpoint=" + collector.endpoint());
-        if (!agent) {
-            command.add("--management.tracing.export.enabled=" + mode.equals("boot"));
-        }
-        if (mode.equals("none")) {
-            command.add("--spring.autoconfigure.exclude=" + String.join(",",
-                    "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetrySdkAutoConfiguration",
-                    "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.OpenTelemetryTracingAutoConfiguration",
-                    "org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp.OtlpTracingAutoConfiguration",
-                    "org.springframework.boot.micrometer.tracing.autoconfigure.MicrometerTracingAutoConfiguration",
-                    "org.springframework.boot.webmvc.autoconfigure.WebMvcObservationAutoConfiguration"));
-        }
-        if (!agent) {
-            command.add("--management.opentelemetry.map-environment-variables=false");
-        }
-        command.addAll(List.of(properties));
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().keySet().removeIf(key -> key.startsWith("OTEL_"));
         builder.environment().put("OTEL_SERVICE_NAME", "causeway-foundation-test");
         builder.environment().put("OTEL_TRACES_EXPORTER", "otlp");
         builder.environment().put("OTEL_METRICS_EXPORTER", "none");
         builder.environment().put("OTEL_LOGS_EXPORTER", "none");
-        builder.environment().put("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", collector.endpoint());
+        builder.environment().put("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", endpoint);
         builder.environment().put("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf");
         builder.environment().put("OTEL_TRACES_SAMPLER", "always_on");
         builder.environment().put("OTEL_BSP_SCHEDULE_DELAY", "100");
-        var output = Path.of("target", "fixture-" + fixture.getSimpleName() + "-" + mode + ".log");
-        System.out.printf("[tracing] %s #%d starting %s (mode=%s)%n",
-                testName, ++fixtureNumber, fixture.getSimpleName(), mode);
-        var process = builder.start();
-        var drainer = new Thread(() -> {
-            try (var stream = process.getInputStream()) { Files.copy(stream, output, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
-            catch (Exception ex) { throw new RuntimeException(ex); }
-        });
-        drainer.setDaemon(true);
-        drainer.start();
+        return builder;
+    }
+
+    private static void runIsolated(final Class<?> fixture, final String mode, final boolean agent,
+            final Collector collector, final List<String> arguments) throws Exception {
+        var builder = processBuilder(agent, collector.endpoint());
+        builder.command().add(fixture.getName());
+        builder.command().addAll(arguments);
+        var output = Files.createTempFile(Path.of("target"), "fixture-" + mode + "-", ".log");
+        var process = builder.redirectOutput(output.toFile()).start();
         try {
-            assertTrue(process.waitFor(120, TimeUnit.SECONDS), "Fixture timed out; see " + output);
-            drainer.join(5000);
-            var log = Files.readString(output) + "cmd:\n\t" + builder.command().stream().collect(Collectors.joining("\n\t"));
+            assertTrue(process.waitFor(180, TimeUnit.SECONDS), "Fixture timed out, see " + output);
+            var log = Files.readString(output);
             assertEquals(0, process.exitValue(), log);
             assertTrue(log.contains("CAUSEWAY_TRACING_FIXTURE_OK"), log);
-            var captured = List.copyOf(collector.spans);
-            SpanDurationCapture.write(fixture, mode, captured.subList(firstSpan, captured.size()));
-        } finally { process.destroyForcibly(); process.waitFor(10, TimeUnit.SECONDS); }
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+                process.waitFor(10, TimeUnit.SECONDS);
+            }
+        }
     }
+
+    private record Worker(FixtureProcess process, Collector exporter, AgentSpanWindow window) {
+        static Worker start(final String mode, final boolean agent) throws Exception {
+            var window = new AgentSpanWindow();
+            var exporter = new Collector(window);
+            try {
+                var builder = processBuilder(agent, exporter.endpoint());
+                builder.command().add(TracingWorker.class.getName());
+                builder.command().add(Boolean.toString(agent));
+                return new Worker(new FixtureProcess(builder, mode), exporter, window);
+            } catch (Exception ex) {
+                exporter.close();
+                throw ex;
+            }
+        }
+    }
+
+    private static void runBatched(final Class<?> fixture, final String mode, final boolean agent,
+            final Collector collector, final List<String> arguments) throws Exception {
+        var worker = workers.get(mode);
+        try {
+            if (worker == null) {
+                worker = Worker.start(mode, agent);
+                workers.put(mode, worker);
+                worker.process.awaitStartup();
+            }
+            var id = worker.process.run(fixture, arguments);
+            if (agent) collector.spans.addAll(worker.window.collect(id, Duration.ofSeconds(30)));
+        } catch (Exception | AssertionError ex) {
+            if (worker == null) throw ex;
+            workers.remove(mode);
+            try (var exporter = worker.exporter) {
+                worker.process.abort();
+                throw new AssertionError(ex.getMessage() + "\n" + worker.process.diagnostics(), ex);
+            }
+        }
+    }
+
+    @AfterAll
+    static void closeWorkers() {
+        try {
+            org.junit.jupiter.api.Assertions.assertAll(workers.values().stream().map(worker -> () -> {
+                try (var exporter = worker.exporter; var process = worker.process) {
+                    // Close the process before its export endpoint.
+                }
+            }));
+        } finally {
+            workers.clear();
+        }
+    }
+
     private String names(final List<Span> spans) { return spans.stream().map(s -> s.getName() + ":" + s.getKind()).toList().toString(); }
     private static class Collector implements AutoCloseable {
         final List<Span> spans = new CopyOnWriteArrayList<>();
         final List<String> metricNames = new CopyOnWriteArrayList<>();
         final HttpServer server;
         Collector() throws Exception {
+            this(null);
+        }
+        Collector(final AgentSpanWindow window) throws Exception {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/v1/traces", exchange -> {
                 try (var body = "gzip".equals(exchange.getRequestHeaders().getFirst("Content-Encoding"))
                         ? new GZIPInputStream(exchange.getRequestBody()) : exchange.getRequestBody()) {
                     var request = ExportTraceServiceRequest.parseFrom(body);
-                    request.getResourceSpansList().forEach(resource -> resource.getScopeSpansList().forEach(scope -> spans.addAll(scope.getSpansList())));
+                    var batch = request.getResourceSpansList().stream()
+                            .flatMap(resource -> resource.getScopeSpansList().stream())
+                            .flatMap(scope -> scope.getSpansList().stream()).toList();
+                    if (window == null) spans.addAll(batch);
+                    else window.accept(batch);
                     exchange.sendResponseHeaders(200, 0);
                 } finally { exchange.close(); }
             });
