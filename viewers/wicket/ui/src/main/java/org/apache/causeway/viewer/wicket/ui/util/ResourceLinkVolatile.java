@@ -29,10 +29,10 @@ import org.apache.wicket.request.resource.IResource;
 import org.apache.wicket.request.resource.IResource.Attributes;
 
 /**
- * Each ResourceLinkVolatile instance generates a unique URL, which
- * effectively eliminates any caching during the request response cycle.
- * <p>
- * This is the desired behavior for Blob/Clob 'download' buttons.
+ * Adds an {@code antiCache} parameter where the URL mapper supports it.
+ * Wicket can omit parameters from page-instance URLs, so download resources
+ * must also disable caching in the response.
+ * @see Wkt#byteArrayResourceNoCache(String, byte[], String)
  *
  * @since 2.0
  * @implNote this is almost a copy of Wicket's {@link ResourceLink}.
