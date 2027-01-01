@@ -28,6 +28,7 @@ verify_tracing_fixtures -Dtest=MicrometerTracingCompatibilityTest,AgentSpanWindo
 **Then** expect 56 scenario completions with elapsed times and four worker PIDs covering boot, agent, inactive and none.
 The 21 standard JUnit methods pass with only duration evaluation skipped.
 All three boundary tests pass, including the duplicate spans grouped after their end marker, late telemetry and a missing marker.
+The late-span test supplies a complete batch and checks the late-span diagnostic independently of the timeout assertion in `f82a2a04096`.
 This checks the switch to worker reuse in `67605770877` while preserving the existing JDBC, HTTP, Quartz and application assertions.
 
 Result:
