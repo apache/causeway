@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -134,6 +135,25 @@ class ObjectAdapterUpdateHelper_Test {
         //verify(property).set(any(), any(), any());
         verify(property).set((Capability)any(), any());
         assertTrue(allOk);
+    }
+
+    @Test
+    void validation_veto_should_fail_the_update_and_report_the_reason() {
+        // given
+        final var property = property(/*visible*/ true, /*usable*/ true);
+        when(property.isAssociationValid(ownerAdapter, valueAdapter, InteractionInitiatedBy.USER))
+                .thenReturn(veto("Value out of range"));
+        when(ownerSpec.streamProperties(MixedIn.EXCLUDED)).thenReturn(Stream.of(property));
+        final var helper = new ObjectAdapterUpdateHelper(resourceContext, ownerAdapter);
+        final var members = membersMap();
+
+        // when
+        final boolean allOk = helper.copyOverProperties(members);
+
+        // then
+        verify(property, never()).set(any(Capability.class), any());
+        assertEquals("Value out of range", members.getRepresentation(PROP_ID).getString("invalidReason"));
+        assertFalse(allOk);
     }
 
     // -- HELPER
