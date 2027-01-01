@@ -177,10 +177,22 @@
         <module>cmdexecauditsess</module>
         <module>publishing-jpa</module>
         <module>rest-jpa</module>
-<!--        <module>tracing-compatibility</module> unstable tests-->
         <module>value</module>
         <module>viewers-common</module>
         <module>viewers-jpa</module>
     </modules>
+
+    <profiles>
+        <!-- CAUSEWAY-4077: OpenTelemetry Quartz instrumentation fails on JDK 28 EA. -->
+        <profile>
+            <id>tracing-compatibility</id>
+            <activation>
+                <jdk>(,28)</jdk>
+            </activation>
+            <modules>
+                <module>tracing-compatibility</module>
+            </modules>
+        </profile>
+    </profiles>
 
 </project>

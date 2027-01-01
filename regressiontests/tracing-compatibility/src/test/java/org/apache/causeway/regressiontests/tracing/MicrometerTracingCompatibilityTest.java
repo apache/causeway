@@ -31,6 +31,7 @@ import java.util.zip.GZIPInputStream;
 import com.sun.net.httpserver.HttpServer;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,6 +53,13 @@ import io.opentelemetry.proto.trace.v1.Status;
  * <p>Occasionally running into timeouts after 2 min failing the entire build.
  */
 class MicrometerTracingCompatibilityTest {
+    private final String testName;
+    private int fixtureNumber;
+
+    MicrometerTracingCompatibilityTest(final TestInfo testInfo) {
+        testName = testInfo.getDisplayName();
+    }
+
     @Test void agentJoinsFrameworkAndJdbcWithoutDuplicateSpans() throws Exception {
         try (var collector = new Collector()) {
             launch("agent", collector);
@@ -685,6 +693,8 @@ class MicrometerTracingCompatibilityTest {
         builder.environment().put("OTEL_TRACES_SAMPLER", "always_on");
         builder.environment().put("OTEL_BSP_SCHEDULE_DELAY", "100");
         var output = Path.of("target", "fixture-" + fixture.getSimpleName() + "-" + mode + ".log");
+        System.out.printf("[tracing] %s #%d starting %s (mode=%s)%n",
+                testName, ++fixtureNumber, fixture.getSimpleName(), mode);
         var process = builder.start();
         var drainer = new Thread(() -> {
             try (var stream = process.getInputStream()) { Files.copy(stream, output, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }

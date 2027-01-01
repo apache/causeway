@@ -19,7 +19,6 @@
 package org.apache.causeway.persistence.commons.integration.changetracking;
 
 import java.sql.DriverManager;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -58,16 +57,14 @@ public final class EntityChangeEvaluationTracingFixture {
             publish.run();
             return null;
         }).when(publisher).publishChangedProperties();
-        var tracker = new EntityChangeTrackerDefault(publisher, mock(EntityChangesPublisher.class),
-                () -> mock(InteractionLayerTracker.class), evaluator, integration, null, null, null);
         var deadlocks = mock(DeadlockRecognizer.class);
         doAnswer(call -> { throw call.getArgument(0, RuntimeException.class); })
                 .when(deadlocks).rethrowIfDeadlock(any(RuntimeException.class));
-        set(tracker, "deadlockRecognizer", deadlocks);
         var config = mock(CausewayConfiguration.class, RETURNS_DEEP_STUBS);
         when(config.applib().service().metricsService().level()).thenReturn(
                 CausewayConfiguration.Applib.Service.MetricsService.Level.COUNTERS_ONLY);
-        set(tracker, "causewayConfiguration", config);
+        var tracker = new EntityChangeTrackerDefault(publisher, mock(EntityChangesPublisher.class),
+                () -> mock(InteractionLayerTracker.class), evaluator, integration, null, config, deadlocks);
         var failure = new IllegalStateException("evaluation fixture failure");
         if (!empty) {
             for (String id : new String[] { "sentinel-first", "sentinel-second" }) {
@@ -96,7 +93,6 @@ public final class EntityChangeEvaluationTracingFixture {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private static void add(final EntityChangeTrackerDefault tracker, final String id, final Runnable accessor) {
         var spec = specification(Object.class);
         when(spec.isEntity()).thenReturn(true);
@@ -116,12 +112,8 @@ public final class EntityChangeEvaluationTracingFixture {
             return value;
         });
         var record = PropertyChangeRecord.ofCurrent(PropertyChangeRecordId.of(entity, property), "sentinel-before");
-        try {
-            var field = EntityChangeTrackerDefault.class.getDeclaredField("enlistedPropertyChangeRecordsById");
-            field.setAccessible(true);
-            var records = (Map<PropertyChangeRecordId, PropertyChangeRecord>) field.get(tracker);
-            records.put(record.getId(), record);
-        } catch (ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
+        tracker.internalStateViewForTesting().enlistedPropertyChangeRecordsById()
+                .put(record.getId(), record);
     }
 
     private static Capability mockCapability(final ManagedObject entity) {
@@ -133,14 +125,6 @@ public final class EntityChangeEvaluationTracingFixture {
         var spec = mock(ObjectSpecification.class, RETURNS_DEEP_STUBS);
         when(spec.getSpecificationLoader().specForType(type)).thenReturn(Optional.of(spec));
         return spec;
-    }
-
-    private static void set(final EntityChangeTrackerDefault tracker, final String name, final Object value) {
-        try {
-            var field = EntityChangeTrackerDefault.class.getDeclaredField(name);
-            field.setAccessible(true);
-            field.set(tracker, value);
-        } catch (ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
     }
 
     private static void executeSql() {
