@@ -46,13 +46,18 @@ class AgentSpanWindowTest {
     void rejectsLateSpans() {
         window.accept(List.of(span("b/start", 2)));
         window.accept(List.of(span("late", 1)));
-        assertThrows(AssertionError.class, () -> window.collect("b", Duration.ofSeconds(1)));
+        window.accept(List.of(span("b/end", 3)));
+
+        var failure = assertThrows(AssertionError.class, () -> window.collect("b", Duration.ofSeconds(1)));
+        assertEquals("Late span from an earlier scenario: late", failure.getMessage());
     }
 
     @Test
     void missingEndMarkerCannotPassAnAbsenceCheck() {
         window.accept(List.of(span("a/start", 1)));
-        assertThrows(AssertionError.class, () -> window.collect("a", Duration.ofMillis(10)));
+
+        var failure = assertThrows(AssertionError.class, () -> window.collect("a", Duration.ofMillis(10)));
+        assertEquals("Timed out waiting for agent export a end", failure.getMessage());
     }
 
     private static Span span(final String name, final long start) {
