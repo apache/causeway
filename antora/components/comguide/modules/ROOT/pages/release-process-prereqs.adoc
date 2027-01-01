@@ -9,6 +9,16 @@ This appendix describes the prerequisites for the xref:comguide:ROOT:cutting-a-r
 
 == Software
 
+For the workspace path follow the link:https://github.com/apache/causeway-workspace/blob/main/README.adoc[release workspace setup].
+Install Bash, Git, Python with venv and pip, and a Linux Docker engine on the host.
+Run `./setup-release.sh`, `./build.sh init --no-publishing` and `./build.sh doctor` from the workspace root.
+Use the exact image digest reported by the doctor.
+The image supplies Maven, Java, Groovy, Pandoc, Node, Antora, Kroki and serve for the automated checks.
+Keep release credentials off these containers.
+You still need to review findings, prepare signing and deployment separately, and check documentation changes before publication.
+
+For the manual path install the tools below on the host.
+
 Instructions here are for Linux.
 
 * jdk 21
