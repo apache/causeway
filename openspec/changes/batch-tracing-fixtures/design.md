@@ -13,7 +13,9 @@ Defer context reuse, simulated instrumentation and JDK 28 compatibility.
 Run scenarios serially in a lazily started worker per mode for the test class.
 The four modes separate agent installation and Spring profiles while bounding concurrent memory use.
 Invoke the original fixture entry points with fresh arguments, contexts and server lifecycles.
-The Quartz fixture runs once per mode and the H2 fixtures execute read-only queries.
+The Quartz fixture runs once per mode.
+The audit fixture reuses its in-memory H2 table within a worker and inserts rows without reading them or enforcing uniqueness.
+OTLP groups spans by instrumentation scope, so the collector consumes the whole batch containing the end marker.
 
 Use private process streams for commands and acknowledgements.
 Use fresh endpoints for Boot exports and metrics.
