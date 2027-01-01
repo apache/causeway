@@ -18,6 +18,7 @@
  */
 package org.apache.causeway.viewer.wicket.viewer.integration;
 
+import java.time.Clock;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -135,9 +136,23 @@ public class AuthenticatedWebSessionForCauseway extends AuthenticatedWebSession 
         return Optional.ofNullable(cachedSessionId);
     }
 
+    private final PageIdSequence pageIdSequence;
+
     public AuthenticatedWebSessionForCauseway(final Request request) {
+        this(request, PageIdSequence.startingAt(Clock.systemUTC()));
+    }
+
+    AuthenticatedWebSessionForCauseway(final Request request, final PageIdSequence pageIdSequence) {
         super(request);
+        this.pageIdSequence = pageIdSequence;
         sessionGuid = UUID.randomUUID();
+    }
+
+    /** Reduce reuse of page-instance download URLs across browser sessions. */
+    @Override
+    public int nextPageId() {
+        dirty(false);
+        return pageIdSequence.next();
     }
 
     @Override

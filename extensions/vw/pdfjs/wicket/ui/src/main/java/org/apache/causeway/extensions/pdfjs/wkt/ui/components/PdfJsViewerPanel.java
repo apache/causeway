@@ -208,7 +208,7 @@ implements IRequestListener {
         var currentHeightSelect = createToolbarComponent("currentHeight", pdfJsPanel);
         var printButton = createToolbarComponent("print", pdfJsPanel);
 
-        var downloadResourceLink = Wkt.downloadLinkNoCache(ID_DOWNLOAD, asBlobResource(blob));
+        var downloadResourceLink = Wkt.downloadLinkNoCache(ID_DOWNLOAD, downloadResource(blob));
 
         regularFrame.addOrReplace(
                 pdfJsPanel, prevPageButton, nextPageButton, currentPageLabel, totalPagesLabel,
@@ -235,7 +235,7 @@ implements IRequestListener {
             return createShallowCompactFrame();
         }
         var compactFrame = new WebMarkupContainer(ID_SCALAR_IF_COMPACT);
-        var downloadLink = Wkt.add(compactFrame, Wkt.downloadLinkNoCache(ID_DOWNLOAD_IF_COMPACT, asBlobResource(blob)));
+        var downloadLink = Wkt.add(compactFrame, Wkt.downloadLinkNoCache(ID_DOWNLOAD_IF_COMPACT, downloadResource(blob)));
         Wkt.labelAdd(downloadLink, ID_FILE_NAME_IF_COMPACT, blob.name());
         return compactFrame;
     }
@@ -283,7 +283,7 @@ implements IRequestListener {
             throw new AbortWithHttpErrorCodeException(404);
         }
         getRequestCycle().scheduleRequestHandlerAfterCurrent(
-                new ResourceRequestHandler(asBlobResourceNoCache(blob), null));
+                new ResourceRequestHandler(inlineResource(blob), null));
     }
 
     // -- HELPER
@@ -292,20 +292,12 @@ implements IRequestListener {
         return (Blob) MmUnwrapUtils.single(attributeModel().getObject());
     }
 
-    private static ByteArrayResource asBlobResource(final @NonNull Blob blob) {
-        return new ByteArrayResource(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
+    private static ByteArrayResource downloadResource(final @NonNull Blob blob) {
+        return Wkt.byteArrayResourceNoCache(blob.mimeType().getBaseType(), blob.bytes(), blob.name());
     }
 
-    private static ByteArrayResource asBlobResourceNoCache(final @NonNull Blob blob) {
-        final byte[] bytes = blob.bytes();
-        return new ByteArrayResource("application/pdf", bytes) {
-            private static final long serialVersionUID = 1L;
-            @Override protected void configureResponse(
-                    final ResourceResponse response, final Attributes attributes) {
-                super.configureResponse(response, attributes);
-                response.disableCaching();
-            }
-        };
+    private static ByteArrayResource inlineResource(final @NonNull Blob blob) {
+        return Wkt.byteArrayResourceNoCache("application/pdf", blob.bytes(), null);
     }
 
     private MarkupContainer createToolbarComponent(final String id, final PdfJsPanel pdfJsPanel) {
