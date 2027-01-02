@@ -48,7 +48,17 @@ Check the HTMX prompt and Vue No Owners result, with one passing test per host.
 
 Result:
 
-## MT-4 Discoverable integrated viewer guides and viewer reference coverage
+## MT-4 Reproducible viewer distribution with the minimal Vue shell
+
+**Given** the isolated Vue backend from MT-3, use the exact Vite configuration, styles, App.vue and main.ts from the Vue getting-started guide in a fresh frontend with the packed viewer installed.
+
+**When** you build it, serve its output under `/vue/` in place of the Petclinic frontend and open `/vue/object/petclinic.PetOwner/s_owner-mary` in Chromium, invoke No Owners.
+
+**Then** the generic object page shows Mary, the browser sends the noOwners request to GraphQL and the shell result becomes visible without a browser error.
+
+Result:
+
+## MT-5 Discoverable integrated viewer guides and viewer reference coverage
 
 **Given** the rebuilt causeway-antora bundle, run `node test-header.js` in that repository and `bash scripts/ci/check-viewer-docs.sh` in core.
 Use a normal clone for Antora and point temporary copies of both playbooks at the local bundle.
@@ -65,14 +75,15 @@ Result:
 
 ## Local rehearsal evidence
 
-The framework implementation at `862c6272942` selects viewer `8d8afea`.
-Workspace `b3d8f05` updates the release instructions.
+The framework implementation at `1965b24c85c` selects viewer `156aa93`.
+Workspace `a697ba9` updates the release instructions.
 The Antora bundle at `5a9340f` has SHA-256 `1b1fd86028cb704ae26fa8dbc7b2a7c40f3a98f609ee2e0e10e47acb41364e42`.
 The remote baseline was `d6811a9d7832ad23c325dbfb8837f8d83b2983e9b73081a3f79da2d1b27faecf` and lacked all three new links.
 
 Five isolated Maven consumers passed using locally built 4.0.0-SNAPSHOT artifacts and cached third-party dependencies.
 A missing foundation JAR failed resolution.
 Both browser checks passed with independent copies of the Petclinic applications and the Vue frontend built from the snapshot tarball.
+The corrected minimal Vue shell also passed MT-4 in headless Chromium against the independent backend.
 A separate disposable version rehearsal validated all five modules at 4.0.0-M3.
 The four local site variants passed navigation checks with remote diagram fetching disabled.
 The unchanged baseline also emitted the same 79 unresolved references.
