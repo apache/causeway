@@ -8,7 +8,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "chrome-devtools-mcp@latest"
+        "chrome-devtools-mcp@1.17.0"
       ],
       "directTools": false
     },
@@ -16,7 +16,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@playwright/mcp@latest"
+        "@playwright/mcp@0.0.88"
       ],
       "directTools": false
     },
