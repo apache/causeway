@@ -51,6 +51,15 @@ The qualifier constant is in the same package as the module.
 Your application controls the login page, security chains and session lifecycle.
 For browser sessions enable `causeway.security.spring.allow-csrf-filters=true` and handle CSRF in the application.
 
+== Handling failed logins
+
+Spring Security raises `LockedException` for a locked local account with a stored password.
+An unknown username, a missing local password or an incorrect password for an unlocked account produces `BadCredentialsException`.
+
+If you implement a custom `AuthenticationFailureHandler`, use the same public response for all four cases so users cannot infer whether an account exists or is locked.
+Keep exception details out of the response body, headers and redirect URL.
+The HTMX and Vue integrations redirect to the login page with `error=true` and show a generic sign-in failure.
+
 == Migrating snapshot applications
 
 Applications importing the HTMX or Vue SecMan modules keep their existing host imports.
