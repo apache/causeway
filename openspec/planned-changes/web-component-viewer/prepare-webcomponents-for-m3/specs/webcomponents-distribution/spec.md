@@ -2,12 +2,13 @@
 
 ### Requirement: Complete viewer dependency management
 
-The Causeway BOM SHALL manage all six viewer libraries at the framework version without enabling a host or requiring a viewer checkout to build core.
+The Causeway BOM SHALL manage all five viewer libraries at the framework version without enabling a host or requiring a viewer checkout to build core.
 
 #### Scenario: Application imports the BOM
 
 - **WHEN** a consumer declares versionless dependencies in group `org.apache.causeway.viewer` with prefix `causeway-viewer-webcomponents-`
-- **THEN** the suffixes `foundation`, `htmx`, `vue`, `security-secman`, `htmx-security-secman` and `vue-security-secman` resolve at the BOM version
+- **THEN** the suffixes `foundation`, `htmx`, `vue`, `htmx-security-secman` and `vue-security-secman` resolve at the BOM version
+- **AND** both SecMan integrations resolve `org.apache.causeway.extensions:causeway-extensions-secman-authentication-spring` at the framework version without the retired viewer bridge
 - **AND** the aggregator POM remains managed and sample applications are excluded
 
 #### Scenario: Core build omits the viewer
@@ -22,7 +23,7 @@ Release verification SHALL demonstrate that both documented host installations w
 #### Scenario: Clean candidate consumption
 
 - **WHEN** independent consumers follow the HTMX and Vue guides with empty caches against the candidate
-- **THEN** all six JARs and their POMs resolve without local reactor or snapshot dependencies
+- **THEN** all five viewer JARs and their POMs resolve without local reactor or snapshot dependencies
 - **AND** both applications render a domain object through rich GraphQL and complete an action
 - **AND** the verification record identifies the tested revisions, artifact versions and results
 

@@ -1,9 +1,10 @@
 ## Context
 
-The pinned viewer at `c081e904` contains twelve Antora pages and six library JARs.
+After CAUSEWAY-4096 the viewer provides twelve Antora pages and five library JARs.
 Causeway already includes the guide in both active playbooks and in conditional sidebar navigation.
 The separate [header template](https://github.com/apache/causeway-antora/blob/master/src/partials/header-content.hbs) lists Wicket, GraphQL and REST explicitly.
-Both playbooks consume the tracked `build/ui-bundle.zip`.
+The active playbooks `antora/playbooks/site.yml` and `antora/playbooks/site-verify.yml` fetch [build/ui-bundle.zip](https://github.com/apache/causeway-antora/blob/master/build/ui-bundle.zip?raw=true) from the `master` branch of `apache/causeway-antora` with `snapshot: true`.
+The local bundle path is commented out in both playbooks.
 
 ## Goals / Non-Goals
 
@@ -16,7 +17,8 @@ Exclude new runtime features, a component catalogue and changes to unrelated rel
 ### Verify from outside the reactor
 
 Retain the aggregator POM and existing foundation and HTMX entries in `bom/pom.xml`.
-Use the same group and project version for Vue and the three SecMan libraries.
+Use the same group and project version for the Vue viewer and both host-specific SecMan integrations.
+Both integrations depend on the separately managed framework extension `org.apache.causeway.extensions:causeway-extensions-secman-authentication-spring`.
 Compare managed coordinates with the pinned library POMs during viewer verification, excluding the four non-deployed samples.
 A reactor build alone can mask missing published parents, POMs and transitive dependencies.
 Use an isolated staging repository for rehearsal and repeat against the M3 candidate with empty caches and no reactor resolution.
@@ -37,7 +39,8 @@ Link through `siteRootPath` to the generated Web Component Viewers overview, whe
 One overview link keeps the host comparison visible.
 Use the presence of the webcomponents component in the Antora site model to guard the header across all pages.
 Use the existing `with-webcomponents` guard for optional AsciiDoc cross-references.
-Test with the rebuilt local bundle before verifying the bundle actually selected by release tooling.
+Use a temporary playbook override to preview the locally rebuilt bundle.
+Repeat the navigation checks with the unmodified playbooks after the updated remote bundle is available.
 
 ### Keep references close to their source
 
