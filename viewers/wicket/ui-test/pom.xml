@@ -58,12 +58,6 @@
 		<!-- TESTING -->
 
 		<dependency>
-			<groupId>org.apache.wicket</groupId>
-			<artifactId>wicket-tester</artifactId>
-			<scope>test</scope>
-		</dependency>
-
-		<dependency>
 			<groupId>org.apache.causeway.core</groupId>
 			<artifactId>causeway-core-mmtestsupport</artifactId>
 			<scope>test</scope>
