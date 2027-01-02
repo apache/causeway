@@ -38,14 +38,17 @@ record SessionAuthenticator(
         // (seeing this if going back the browser history into a page, that was previously impersonated)
         var session = AuthenticatedWebSessionForCauseway.get();
 
-        interactionService.currentInteractionContext()
-            .ifPresent(ic->{
-                if(ic.getUser().isImpersonating())
-                    throw _Exceptions.illegalState("cannot enter a new request cycle with a left over impersonating user");
-                session.setPrimedInteractionContext(ic);
-            });
+        var primed = interactionService.currentInteractionContext();
+        if (primed.isPresent() && primed.get().getUser().isImpersonating()) {
+            throw _Exceptions.illegalState("cannot enter a new request cycle with a left over impersonating user");
+        }
 
-        var interactionContext = session.getInteractionContext();
+        final InteractionContext interactionContext;
+        synchronized (session) {
+            // A parallel request must not replace this request's identity before validation.
+            primed.ifPresent(session::setPrimedInteractionContext);
+            interactionContext = session.getInteractionContext();
+        }
         if (interactionContext == null) {
             log.warn("session was not opened (because not authenticated)");
             return Optional.empty();
