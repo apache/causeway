@@ -35,12 +35,6 @@ for name in viewer extra; do
     git -C "$tmp/$name" commit -qm initial --allow-empty
 done
 git -C "$tmp/extra" branch -m stable
-mkdir "$tmp/viewer/.github"
-git commit -qm initial --allow-empty
-first=$(git rev-parse HEAD)
-echo "$first" > "$tmp/viewer/.github/framework-revision"
-git -C "$tmp/viewer" add .
-git -C "$tmp/viewer" commit -qm baseline
 git submodule add -q "$tmp/viewer" "$v"
 git submodule add -q -b stable "$tmp/extra" extra
 git add .
@@ -55,17 +49,17 @@ reject() {
     grep -Fq "$1" "$tmp/error" || { cat "$tmp/error"; exit 1; }
 }
 reject 'Preview'
-second=$(git rev-parse HEAD)
-git clone -q --bare . "$tmp/upstream"
-git remote add origin "$tmp/upstream"
-echo "$second" > "$tmp/viewer/.github/framework-revision"
-git -C "$tmp/viewer" commit -qam changed
+# A refresh must succeed even when core's own remote is unreachable.
+git remote add origin "$tmp/unavailable"
+git -C "$tmp/viewer" commit -qm changed --allow-empty
 git -C "$tmp/extra" commit -qm advance --allow-empty
 ./submodules.sh status > "$tmp/out"
 grep -Eq "^$v .+origin/main +[a-f0-9]{12} +0 " "$tmp/out"
 ./submodules.sh status --fetch > "$tmp/out"
-grep -Eq "^ +Core baseline +${first:0:12} +${first:0:12} +- +- +origin/main +${second:0:12} +1 " "$tmp/out"
-grep -Fq "Viewer upstream uses Core baseline ${second:0:12}" "$tmp/out"
+if grep -Fq 'Core baseline' "$tmp/out"; then
+    echo 'Unexpected core baseline in submodule status' >&2
+    exit 1
+fi
 grep -Eq "^$v .+origin/main +[a-f0-9]{12} +1 " "$tmp/out"
 grep -Eq '^extra .+origin/stable +[a-f0-9]{12} +1 ' "$tmp/out"
 ./submodules.sh update
@@ -95,7 +89,6 @@ grep -Fxq "  git commit --only -- $v extra" "$tmp/applied"
 [[ $(git show :unrelated) == staged && $(cat unrelated) == unstaged ]]
 [[ $(git diff --cached --name-only) == "$(printf '%s\n' extra unrelated "$v")" ]]
 ./submodules.sh status > "$tmp/out"
-grep -Eq "^ +Core baseline +${first:0:12} +${second:0:12} " "$tmp/out"
 grep -Eq "^$v .+detached +staged " "$tmp/out"
 reject 'staged pin'
 git restore --staged "$v" extra

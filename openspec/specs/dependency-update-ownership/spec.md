@@ -30,10 +30,15 @@ Causeway SHALL advance a child pin only through an explicitly reviewed integrati
 - **WHEN** one or more dependency PRs merge upstream
 - **THEN** the existing Causeway pin remains unchanged
 
-#### Scenario: Viewer automatically adopts a compatible core revision
+#### Scenario: Viewer verifies core main
 
-- **WHEN** a successful compatibility check leads to a merged viewer baseline PR
-- **THEN** subsequent viewer builds use the newly recorded core source SHA and Causeway retains its existing viewer gitlink
+- **WHEN** standalone viewer CI runs
+- **THEN** it verifies against a single checkout of Causeway main without maintaining a reverse pin or updating the Causeway gitlink
+
+#### Scenario: Contributor refreshes submodule status
+
+- **WHEN** the contributor requests fresh upstream tips
+- **THEN** the launcher compares each pin with its configured submodule upstream without fetching core or reporting a core baseline
 
 #### Scenario: Maintainer proposes a new viewer pin
 

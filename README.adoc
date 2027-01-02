@@ -57,12 +57,9 @@ After applying an update, `Actual` moves and the state becomes `staged`.
 If the checkout differs from the staged pin, the report shows the staged value separately.
 Initialise any missing submodules with `git submodule update --init` before previewing.
 
-The indented *Core baseline* row reads `.github/framework-revision` from the expected and actual viewer commits.
-Its *Behind* count compares the expected baseline with Core's own `origin/main`.
-Use `status --fetch` to refresh both repositories.
-If the upstream viewer proposes a different baseline, the report shows it separately.
-Viewer PR builds test against this baseline.
-The viewer compatibility workflow manages it separately.
+`status --fetch` refreshes only the configured submodule branches.
+Standalone viewer CI tests against Causeway `main`.
+Causeway builds use the reviewed viewer pin, which stays fixed as either branch advances.
 
 After reviewing the preview, apply the update, inspect the staged changes and run the tests.
 
