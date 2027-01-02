@@ -27,4 +27,4 @@ The viewer retains the HTMX and Vue contracts and transfers its shared authentic
 The change spans Apache Causeway and apache/causeway-viewer-webcomponents.
 The framework must build the extension without viewer sources.
 Applications continue to select SecMan persistence and password encoding.
-Renaming or relocating the two viewer integrations and wider [M3 documentation work](../../planned-changes/web-component-viewer/prepare-webcomponents-for-m3/proposal.md) remain separate.
+Renaming or relocating the two viewer integrations and wider [M3 documentation work](../../../planned-changes/web-component-viewer/prepare-webcomponents-for-m3/proposal.md) remain separate.
