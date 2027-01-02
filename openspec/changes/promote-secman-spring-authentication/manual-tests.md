@@ -94,3 +94,18 @@ Result:
 **Then** all links resolve and the guide lists the replacement coordinate, module, provider qualifier and serialized session migration.
 
 Result:
+
+## MT-7 Classpath-only Spring Boot regression
+
+**Given** the Boot servlet consumer in regressiontests/bootstrapping with the extension on its test classpath and no import or pre-existing chain.
+
+**When** running the following from the root.
+
+```sh
+mvn -Dmodule-all -pl regressiontests/bootstrapping -am -Dtest=SecmanAuthenticationOptInTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+**Then** the test report records a successful mock web context without a default filter chain or SecMan provider.
+For an additional consumer check, add only the extension dependency to a disposable ordinary Vue Petclinic checkout and check that the existing bypass setup remains active.
+
+Result:

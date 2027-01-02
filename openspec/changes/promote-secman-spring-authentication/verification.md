@@ -31,3 +31,16 @@ The combined run passed 67 of 70 projects.
 Both secured application and Playwright selections in MT-4 failed at server startup before live browser interaction.
 Repeat MT-4 and MT-5 where loopback binding and Chromium are available.
 The mock servlet checks do not establish live browser compatibility.
+
+## Follow-up after independent review
+
+At `2177cb3941f` the framework excludes the transitive Spring Boot security starter and makes its own starter dependency optional.
+Existing HTMX and Vue hosts supply the starter explicitly.
+The viewer CI pin identifies the initial compatible bridge revision and remains usable by these explicit hosts.
+Use the corrected framework revision or a descendant for applications that require classpath-only behaviour.
+
+A temporary ordinary Vue Petclinic mock servlet test with only the extra extension dependency reproduced the unintended filter chain before the fix and passed afterwards.
+The permanent `SecmanAuthenticationOptInTest` passed in regressiontests/bootstrapping.
+The external BOM consumer compiled again without spring-boot-starter-security.
+All nine bridge tests, 24 host security tests and both secured application mock servlet checks passed with the corrected dependency graph.
+The final scoped verify passed the bridge and bootstrapping suites with one existing skip in SpringServiceProvisioningTest.
