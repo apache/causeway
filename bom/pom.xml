@@ -162,7 +162,7 @@ identified
         <wicket.version>11.0.0</wicket.version>
         <wicket-bootstrap.version>8.0.1</wicket-bootstrap.version> <!--
         de.agilecoders.wicket:wicket-bootstrap... -->
-        <wicket-webjars.version>5.0.0</wicket-webjars.version> <!--
+        <wicket-webjars.version>5.0.1</wicket-webjars.version> <!--
         de.agilecoders.wicket.webjars:wicket-webjars -->
         <wicket-viewer-jquery.version>4.1.0</wicket-viewer-jquery.version> <!--
         as served by wicket via webjars -->
