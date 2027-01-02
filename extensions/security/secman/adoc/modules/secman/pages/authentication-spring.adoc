@@ -1,0 +1,71 @@
+= Local SecMan authentication with Spring Security
+
+:Notice: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements. See the NOTICE file distributed with this work for additional information regarding copyright ownership. The ASF licenses this file to you under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at. http://www.apache.org/licenses/LICENSE-2.0 . Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR  CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+:page-partial:
+
+Use this extension to authenticate local SecMan accounts in a Spring Security application.
+It supplies a DAO authentication provider and converts its principal into a Causeway user with roles, tenancy and locale preferences.
+SecMan remains responsible for authorization.
+
+== Install
+
+With the Causeway BOM imported, add the following dependency.
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.causeway.extensions</groupId>
+    <artifactId>causeway-extensions-secman-authentication-spring</artifactId>
+</dependency>
+----
+
+Follow xref:setting-up.adoc[SecMan setup] to provision users and select persistence and password encoding.
+For JPA and Spring encoding add `causeway-extensions-secman-persistence-jpa` and `causeway-extensions-secman-encryption-spring` from the same group.
+The example below assumes a Causeway application with xref:security:spring:about.adoc[Spring Security] and its own HTTP filter chain.
+It requires no viewer.
+
+[source,java]
+----
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.apache.causeway.extensions.secman.authentication.spring.CausewayModuleExtSecmanAuthenticationSpring;
+import org.apache.causeway.extensions.secman.encryption.spring.CausewayModuleExtSecmanEncryptionSpring;
+import org.apache.causeway.extensions.secman.jpa.CausewayModuleExtSecmanPersistenceJpa;
+
+@Configuration
+@Import({
+    CausewayModuleExtSecmanPersistenceJpa.class,
+    CausewayModuleExtSecmanEncryptionSpring.class,
+    CausewayModuleExtSecmanAuthenticationSpring.class
+})
+class LocalAccounts {}
+----
+
+Adding the JAR alone leaves existing authentication unchanged.
+The module imports Causeway Spring security and SecMan integration.
+It expects a password encoder qualified as `Secman`.
+When multiple providers are present, inject the `DaoAuthenticationProvider` with `@Qualifier(SecmanSpringAuthenticationConfiguration.AUTHENTICATION_PROVIDER)` and register it on the intended `HttpSecurity` using `http.authenticationProvider(provider)`.
+The qualifier constant is in the same package as the module.
+Your application controls the login page, security chains and session lifecycle.
+For browser sessions enable `causeway.security.spring.allow-csrf-filters=true` and handle CSRF in the application.
+
+== Migrating snapshot applications
+
+Applications importing the HTMX or Vue SecMan modules keep their existing host imports.
+Direct users of `org.apache.causeway.viewer:causeway-viewer-webcomponents-security-secman` should replace that dependency and import `CausewayModuleExtSecmanAuthenticationSpring` in place of `CausewayModuleViewerWebcomponentsSecuritySecman`.
+Move any direct imports of `SecmanSpringAuthenticationConfiguration` to the new package.
+Update explicit bean references as follows.
+
+[cols="1,1",options="header"]
+|===
+|Previous name |New name
+|`webcomponentsSecmanAuthenticationProvider` |`secmanAuthenticationProvider`
+|`webcomponentsSecmanUserDetailsService` |`secmanUserDetailsService`
+|`webcomponentsAuthenticationConverterOfSecmanUserDetails` |`authenticationConverterOfSecmanUserDetails`
+|===
+
+Replace existing serialized sessions at deployment and have users sign in again because the principal class has moved.
+
+ifdef::with-webcomponents[]
+See the xref:webcomponents:ROOT:htmx/security.adoc[HTMX] and xref:webcomponents:ROOT:vue/security.adoc[Vue] security guides for browser integration.
+endif::[]
