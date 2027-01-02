@@ -30,9 +30,23 @@ However, it does _not_ include a security implementation, a viewer implementatio
 
 * for persistence, add xref:pjpa:ROOT:about.adoc[JPA/Eclipselink].
 
-* viewer, you will almost certainly want to add xref:vw:ROOT:about.adoc[Wicket] and you might also add xref:vro:ROOT:about.adoc[Restful Objects] and/or the xref:gqlv:ROOT:about.adoc[].
+* for presentation, choose xref:vw:ROOT:about.adoc[Wicket] or expose an API through xref:vro:ROOT:about.adoc[Restful Objects] or xref:gqlv:ROOT:about.adoc[GraphQL].
 
 Also, remember that adding the class onto the classpath does _not_ make that functionality available (Apache Causeway does not currently leverage Spring Boot's link:https://docs.spring.io/spring-boot/docs/current/reference/html/using-spring-boot.html#using-boot-auto-configuration[auto configuration] capabilities).
 You must therefore also add in the appropriate `CausewayModuleXxx` to your application's top-level link:https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Configuration.html[@Configuration] (aka "app manifest").
 For example, see the xref:docs:starters:simpleapp.adoc#appmanifest[AppManifest for the SimpleApp] starter app.
 
+ifdef::with-webcomponents[]
+== Web Component Viewers
+
+Import the matching Causeway BOM and add `causeway-viewer-graphql-viewer` from `org.apache.causeway.viewer`.
+Enable the xref:webcomponents:ROOT:prerequisites.adoc[rich schema] and choose a host from the same Maven group.
+
+* For xref:webcomponents:ROOT:htmx/getting-started.adoc[HTMX], add `causeway-viewer-webcomponents-htmx` and import `CausewayModuleViewerWebcomponentsHtmx`.
+The host includes the foundation transitively.
+* For xref:webcomponents:ROOT:vue/getting-started.adoc[Vue], add `causeway-viewer-webcomponents-foundation` and `causeway-viewer-webcomponents-vue`.
+Install the matching npm package separately and register the router plugin.
+
+For local accounts, follow the xref:webcomponents:ROOT:htmx/security.adoc[HTMX SecMan] or xref:webcomponents:ROOT:vue/security.adoc[Vue SecMan] instructions.
+The optional modules `causeway-viewer-webcomponents-htmx-security-secman` and `causeway-viewer-webcomponents-vue-security-secman` both depend on the framework xref:security:secman:authentication-spring.adoc[SecMan Spring authentication extension].
+endif::[]

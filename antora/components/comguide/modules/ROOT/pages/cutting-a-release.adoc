@@ -143,8 +143,9 @@ This is stored in the `src/main/appended-resources/supplemental-models.xml` file
 
 [source,bash,subs="attributes+"]
 ----
-mvnd -Dgithub clean install -T1C -DskipTests # <.>
-mvnd -Dgithub license:download-licenses \
+git submodule update --init -- viewers/webcomponents
+mvnd -Dgithub -Pviewer-webcomponents clean install -T1C -DskipTests # <.>
+mvnd -Dgithub -Pviewer-webcomponents package license:download-licenses \
      -Dlicense.connectTimeout=500            # <.>
 
 groovy scripts/checkmissinglicenses.groovy   # <.>
@@ -278,33 +279,34 @@ Locate this property in `parent/pom.xml` and update to the current date/time.
 We use `mvnd versions:set` to manually bump the release version.
 (After release, there is a xref:comguide:ROOT:cutting-a-release.adoc#reset-revision-property[similar step at the end] to reset back to a `-SNAPSHOT` version).
 
-* First we bump the framework's `pom.xml` files:
+* Set `CAUSEWAYSNAPSHOT` to the current development version from the root POM (for example `4.0.0-SNAPSHOT`).
+Use the same value when resetting after the release.
+Update all matching Causeway modules together, including the BOM and the pinned viewer.
+Check that `supplemental-model` remains at `1.0`.
 +
-[source,bash,subs="attributes+"]
+[source,bash]
 ----
-mvnd versions:set -DnewVersion=$CAUSEWAYREL
+git submodule update --init -- viewers/webcomponents
+mvn -Pviewer-webcomponents versions:set -DgenerateBackupPoms=false '-DgroupId=org.apache.causeway*' '-DartifactId=*' \
+    -DoldVersion="$CAUSEWAYSNAPSHOT" -DnewVersion="$CAUSEWAYREL"
 ----
 
-* next we build the framework so that these versioned `pom.xml` files are available for the next step:
+* Include the optional viewer explicitly in the build.
+Verify that its aggregator and all five libraries use the release version and that each parent resolves.
+Version the npm package separately in the viewer checkout:
 +
-[source,bash,subs="attributes+"]
+[source,bash]
 ----
-mvnd install -o -DskipTests -T1C -Dgithub
-----
-+
-The `-Dgithub` property activates the "github" profile that references all modules to be released.
-
-* next we also update the bom (as used by applications built using the framework):
-+
-[source,bash,subs="attributes+"]
-----
-pushd bom
-mvnd versions:set -DnewVersion=$CAUSEWAYREL
-mvnd install -DskipTests -o
+mvnd install -o -DskipTests -T1C -Dgithub -Pviewer-webcomponents
+pushd viewers/webcomponents/vue
+npm version "$CAUSEWAYREL" --no-git-tag-version --allow-same-version
+npm ci --ignore-scripts --no-audit --no-fund
+npm run verify
 popd
 ----
 
-* finally we commit the changes:
+* Commit the viewer changes in the viewer repository first.
+Make the resulting revision available to release testers before recording the new submodule pin in the framework commit:
 +
 [source,bash,subs="attributes+"]
 ----
@@ -324,7 +326,7 @@ In the top-level directory:
 [source,bash,subs="attributes+"]
 ----
 rm -rf ~/.m2/repository/org/apache/causeway
-mvnd clean install -o -T1C -Dgithub
+mvnd clean install -o -T1C -Dgithub -Pviewer-webcomponents
 git clean -dfx .
 ----
 
@@ -452,8 +454,13 @@ Deploy (upload the artifacts) using:
 
 [source,bash,subs="attributes+"]
 ----
-mvn deploy -Dapache-release -Dgit
+mvn deploy -Pviewer-webcomponents -Dapache-release -Dgit
 ----
+
+Check the staged framework parent, BOM and viewer aggregator POMs.
+Under `org.apache.causeway.viewer`, check both JAR and POM for each `causeway-viewer-webcomponents-` suffix: `foundation`, `htmx`, `vue`, `htmx-security-secman` and `vue-security-secman`.
+Exclude sample applications.
+Follow the xref:conguide:ROOT:building-apache-causeway.adoc[external BOM check] with a fresh repository populated from staging.
 
 
 
@@ -518,25 +525,25 @@ See xref:comguide:ROOT:key-generation.adoc[Key Generation] for more details.
 === Reset `revision` property
 
 At the <<bump-code-to-causewayrel,beginning>> of the release process we bumped the version to the release version, ie `$CAUSEWAYREL`.
-With the release now deployed we now need to reset the revision back down to the base snapshot, ie `{page-causewaysnapshotversion}`.
+Restore the development version saved in `CAUSEWAYSNAPSHOT` before the release.
 
-Therefore:
-
-[source,bash,subs="attributes+"]
+[source,bash]
 ----
-mvnd versions:set -DnewVersion={page-causewaysnapshotversion}
-mvnd install -DskipTests -o -Dgithub
-
-pushd bom
-mvnd versions:set -DnewVersion={page-causewaysnapshotversion}
-mvnd install -DskipTests -o
+mvn -Pviewer-webcomponents versions:set -DgenerateBackupPoms=false '-DgroupId=org.apache.causeway*' '-DartifactId=*' \
+    -DoldVersion="$CAUSEWAYREL" -DnewVersion="$CAUSEWAYSNAPSHOT"
+mvnd install -DskipTests -o -Dgithub -Pviewer-webcomponents
+pushd viewers/webcomponents/vue
+npm version "$CAUSEWAYSNAPSHOT" --no-git-tag-version --allow-same-version
 popd
-
+# Commit the viewer snapshot changes in its own repository first.
 git add .
 git commit -m "$CAUSEWAYJIRA: resetting version"
 ----
 
 === Push branch & tag
+
+Publish the viewer release and snapshot commits first.
+Verify that a fresh checkout can retrieve both viewer revisions before publishing the corresponding framework branch and tag.
 
 Push the release branch to origin:
 

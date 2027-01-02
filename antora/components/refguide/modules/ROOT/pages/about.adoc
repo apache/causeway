@@ -12,5 +12,6 @@ The reference guides cover:
 * xref:refguide:applib-classes:about.adoc[Classes]
 * xref:refguide:config:about.adoc[Configuration]
 * xref:refguide:schema:about.adoc[Schemas]
-
-
+ifdef::with-webcomponents[]
+* xref:refguide:ROOT:webcomponents.adoc[Web Component Viewer API]
+endif::[]

@@ -35,6 +35,11 @@ System.out.println(hmacBase64);
 
 ⭐ New Features
 
+- https://issues.apache.org/jira/browse/CAUSEWAY-4056[CAUSEWAY-4056] introduces web components for displaying properties and invoking actions through rich GraphQL.
+ifdef::with-webcomponents[]
+Get started with xref:webcomponents:ROOT:htmx/getting-started.adoc[HTMX] or xref:webcomponents:ROOT:vue/getting-started.adoc[Vue].
+endif::[]
+- https://issues.apache.org/jira/browse/CAUSEWAY-4096[CAUSEWAY-4096] makes xref:security:secman:authentication-spring.adoc[local SecMan authentication] available to Spring Security applications independently of the UI.
 - _Open Telemetry_ integration, activates when dependencies are found on the class path and _Spring Profile_ `observation` is active. (see Appendix below)
 https://issues.apache.org/jira/browse/CAUSEWAY-3975[CAUSEWAY-3975]
 - Pickup Webjar Version Strings automatically from Classpath https://issues.apache.org/jira/browse/CAUSEWAY-3948[CAUSEWAY-3948]

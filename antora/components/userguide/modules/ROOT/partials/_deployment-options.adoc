@@ -22,6 +22,15 @@ The framework's architecture allows for different user interface technologies.
 The principal implementation is the xref:vw:ROOT:about.adoc[Web UI (Wicket viewer)], which as well as providing an appealing default user interface also has the ability to be customized the user interface by writing new link:http://wicket.apache.org[Apache Wicket] components.
 The framework provides a xref:extensions:ROOT:about.adoc[number of these].
 
+ifdef::with-webcomponents[]
+The xref:webcomponents:ROOT:about.adoc[Web Component Viewers] share a rich GraphQL backend.
+Choose xref:webcomponents:ROOT:htmx/getting-started.adoc[HTMX] to serve HTML pages and route fragments from Spring, or xref:webcomponents:ROOT:vue/getting-started.adoc[Vue] to mount components inside a client-side application.
+Serve the component modules and GraphQL endpoint on the same origin as the UI.
+Both hosts can display domain objects and invoke actions.
+Wicket components and extensions do not transfer to these hosts.
+Check your custom pages, action prompts and authentication flow before migrating.
+endif::[]
+
 Deploying on Apache Causeway means that the framework also manages object persistence.
 Again this is pluggable, currently only the  xref:pjpa:ROOT:about.adoc[JPA (EclipseLink)] implementation is supported.
 

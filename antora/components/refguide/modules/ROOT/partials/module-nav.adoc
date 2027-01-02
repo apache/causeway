@@ -1,2 +1,4 @@
 
-
+ifdef::with-webcomponents[]
+* xref:refguide:ROOT:webcomponents.adoc[Web Component Viewer API]
+endif::[]

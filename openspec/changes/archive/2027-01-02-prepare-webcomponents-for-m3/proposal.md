@@ -7,9 +7,10 @@ For 4.0.0-M3, application developers need a reliable path from discovering a vie
 
 - Manage all five viewer libraries in the Causeway BOM and verify the staged distribution with independent HTMX and Vue consumers.
 - Document and test how to obtain the matching Vue frontend package separately from its Maven artifact.
-- Add Web Component Viewers to the global Components dropdown in causeway-antora and link the existing guides from the documentation home, Components landing page, deployment options, Maven guidance and M3 release notes.
+- Add HTMX and Vue to Components and SecMan Spring Authentication to Extensions in causeway-antora and link the existing guides from the documentation home, Components landing page, deployment options, Maven guidance and M3 release notes.
 - Integrate configuration and public Java API references and explain the supported scope compared with Wicket.
 - Verify the assembled site with the pinned viewer and preserve core-only builds without dead links.
+- Leave published bundle and actual M3 artifact verification to the [release follow-up](../../../planned-changes/web-component-viewer/m3-verification.md).
 
 ## Capabilities
 

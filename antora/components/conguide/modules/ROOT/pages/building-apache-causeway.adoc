@@ -268,6 +268,10 @@ mvn -pl .,viewers/webcomponents validate
 
 The `-pl` argument limits these checks to the root and viewer aggregators.
 For a full build, follow the native bootstrap above and run `mvn -Pviewer-webcomponents clean install`.
+With the pinned checkout present, run `python3 scripts/ci/check-viewer-bom.py` to compare the deployable viewer modules with the BOM.
+To test consumption outside the reactor, add `--repo /path/to/isolated-maven-repository --version 4.0.0-M3` using the version under test.
+Populate that repository first with the staged POMs, JARs, dependencies and Maven Dependency Plugin 3.11.0.
+The check runs offline and resolves each library separately.
 The viewer is experimental.
 See `viewers/webcomponents/README.adoc` for the supplemental model bootstrap, frontend prerequisites and browser checks.
 Both activation methods select the same profile, so combining them includes the viewer once.

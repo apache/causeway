@@ -173,6 +173,12 @@ So do some of the xref:extensions::about.adoc[extensions] and xref:valuetypes:RO
 
 The remainder of this guide lists the various configuration properties available, broken out into logical sections.
 
+ifdef::with-webcomponents[]
+For the Web Component Viewers, see xref:webcomponents:ROOT:htmx/configuration.adoc[HTMX server properties] and the security settings for xref:webcomponents:ROOT:htmx/security.adoc[HTMX SecMan] and xref:webcomponents:ROOT:vue/security.adoc[Vue SecMan].
+Configure Vue's `endpoint`, `basePath` and `pages` in the xref:webcomponents:ROOT:vue/getting-started.adoc[frontend plugin].
+These JavaScript options are separate from Spring configuration.
+endif::[]
+
 [#causewayconfiguration-domain-service]
 === CausewayConfiguration domain service
 
