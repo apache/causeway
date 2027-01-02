@@ -35,7 +35,6 @@ import org.springframework.stereotype.Service;
 
 import org.apache.causeway.applib.Identifier;
 import org.apache.causeway.applib.annotation.PriorityPrecedence;
-import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.applib.services.clock.ClockService;
@@ -63,6 +62,8 @@ import org.apache.causeway.commons.internal.base._NullSafe;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
 import org.apache.causeway.core.config.CausewayConfiguration;
 import org.apache.causeway.core.config.CausewayConfiguration.Core.RuntimeServices.CommandExecutorService.InteractionAdvisorPolicy;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.commons.UtilStr;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
@@ -280,12 +281,12 @@ public record CommandExecutorServiceDefault(
         if (policy == InteractionAdvisorPolicy.NO_CHECK)
             return;
 
-        var visibility = action.isVisible(target, InteractionInitiatedBy.FRAMEWORK, Where.ANYWHERE);
+        var visibility = new MemberAccess(target, action, MemberAccessContext.forFramework()).visibility();
         if (policy == InteractionAdvisorPolicy.CHECK && visibility.isVetoed())
             throw new HiddenException(advised(
                     new ActionVisibilityEvent(target.getPojo(), action.getFeatureIdentifier()), visibility));
 
-        var usability = action.isUsable(target, InteractionInitiatedBy.FRAMEWORK, Where.ANYWHERE);
+        var usability = new MemberAccess(target, action, MemberAccessContext.forFramework()).usability();
         if (policy == InteractionAdvisorPolicy.CHECK && usability.isVetoed())
             throw new DisabledException(advised(
                     new ActionUsabilityEvent(target.getPojo(), action.getFeatureIdentifier()), usability));
@@ -309,12 +310,12 @@ public record CommandExecutorServiceDefault(
         if (policy == InteractionAdvisorPolicy.NO_CHECK)
             return;
 
-        var visibility = property.isVisible(target, InteractionInitiatedBy.FRAMEWORK, Where.ANYWHERE);
+        var visibility = new MemberAccess(target, property, MemberAccessContext.forFramework()).visibility();
         if (policy == InteractionAdvisorPolicy.CHECK && visibility.isVetoed())
             throw new HiddenException(advised(
                     new PropertyVisibilityEvent(target.getPojo(), property.getFeatureIdentifier()), visibility));
 
-        var usability = property.isUsable(target, InteractionInitiatedBy.FRAMEWORK, Where.ANYWHERE);
+        var usability = new MemberAccess(target, property, MemberAccessContext.forFramework()).usability();
         if (policy == InteractionAdvisorPolicy.CHECK && usability.isVetoed())
             throw new DisabledException(advised(
                     new PropertyUsabilityEvent(target.getPojo(), property.getFeatureIdentifier()), usability));

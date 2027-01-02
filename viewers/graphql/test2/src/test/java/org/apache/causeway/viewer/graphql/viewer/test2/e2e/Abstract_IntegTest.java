@@ -28,9 +28,9 @@ import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.core.config.CausewayConfiguration;
 import org.apache.causeway.persistence.jpa.eclipselink.CausewayModulePersistenceJpaEclipselink;
 import org.apache.causeway.viewer.graphql.viewer.test2.domain.UniversityModule;
-import org.apache.causeway.viewer.graphql.viewer.test2.domain.dept.DepartmentRepository;
-import org.apache.causeway.viewer.graphql.viewer.test2.domain.dept.DeptHeadRepository;
-import org.apache.causeway.viewer.graphql.viewer.test2.domain.dept.StaffMemberRepository;
+import org.apache.causeway.core.mmtestsupport.domain.DepartmentRepository;
+import org.apache.causeway.core.mmtestsupport.domain.DeptHeadRepository;
+import org.apache.causeway.core.mmtestsupport.domain.StaffMemberRepository;
 import org.apache.causeway.viewer.graphql.viewer.testsupport.CausewayViewerGraphqlIntegTestAbstract;
 
 @Import({

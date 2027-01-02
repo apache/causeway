@@ -46,12 +46,17 @@ import org.apache.causeway.commons.internal.base._NullSafe;
 import org.apache.causeway.commons.internal.collections._Arrays;
 import org.apache.causeway.commons.internal.exceptions._Exceptions;
 import org.apache.causeway.commons.internal.reflection._GenericResolver;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
 import org.apache.causeway.core.metamodel.consent.InteractionResult;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.metamodel.facets.ImperativeFacet;
 import org.apache.causeway.core.metamodel.facets.ImperativeFacet.Intent;
 import org.apache.causeway.core.metamodel.interactions.InteractionHead;
+import org.apache.causeway.core.metamodel.interactions.InteractionUtils;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction.AccessIntent;
+import org.apache.causeway.core.metamodel.interactions.vis.ObjectVisibilityContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmAssertionUtils;
 import org.apache.causeway.core.metamodel.object.MmEntityUtils;
@@ -112,6 +117,8 @@ implements WrapperInvocationHandler {
         if(!targetAdapter.specialization().isMixin()) {
             MmAssertionUtils.assertIsBookmarkSupported(targetAdapter);
         }
+
+        checkObjectVisibility(wrapperInvocation, targetAdapter);
 
         if (classMetaData.isTitleMethod(method) )
             return handleTitleMethod(wrapperInvocation, targetAdapter);
@@ -211,10 +218,13 @@ implements WrapperInvocationHandler {
         // throw new RuntimeException("Unable to find the mixed-in action corresponding to " + objectAction.getIdentifier().toFullIdentityString());
     }
 
-    private InteractionInitiatedBy getInteractionInitiatedBy(final WrapperInvocation wrapperInvocation) {
-        return wrapperInvocation.syncControl().isSkipRules()
-                ? InteractionInitiatedBy.FRAMEWORK
-                : InteractionInitiatedBy.USER;
+    private MemberAccessContext accessContext(final WrapperInvocation wrapperInvocation) {
+        return new MemberAccessContext(
+                wrapperInvocation.syncControl().isSkipRules()
+                        ? InteractionInitiatedBy.FRAMEWORK
+                        : InteractionInitiatedBy.USER,
+                Where.ANYWHERE,
+                AccessIntent.ACCESS);
     }
 
     private boolean isEnhancedEntityMethod(final Method method) {
@@ -242,7 +252,7 @@ implements WrapperInvocationHandler {
 
         runValidationTask(wrapperInvocation, ()->{
             var interactionResult =
-                    targetNoSpec.isValidResult(targetAdapter, getInteractionInitiatedBy(wrapperInvocation));
+                    targetNoSpec.isValidResult(targetAdapter, accessContext(wrapperInvocation).initiatedBy());
             notifyListenersAndVetoIfRequired(interactionResult);
         });
 
@@ -269,8 +279,8 @@ implements WrapperInvocationHandler {
 
         return runExecutionTask(wrapperInvocation, ()->{
 
-            var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
-            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, prop, interactionInitiatedBy);
+            var context = accessContext(wrapperInvocation);
+            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, prop, context.initiatedBy());
 
             var currentReferencedObj = MmUnwrapUtils.single(currentReferencedAdapter);
 
@@ -298,7 +308,7 @@ implements WrapperInvocationHandler {
 
         runValidationTask(wrapperInvocation, ()->{
             prop.isAssociationValid(
-                    mo, argumentAdapter, getInteractionInitiatedBy(wrapperInvocation))
+                    mo, argumentAdapter, accessContext(wrapperInvocation).initiatedBy())
                     .interactionResult()
                     .ifPresent(this::notifyListenersAndVetoIfRequired);
         });
@@ -307,7 +317,7 @@ implements WrapperInvocationHandler {
                 .forProperty(InteractionHead.regular(mo), prop, argumentAdapter));
 
         return runExecutionTask(wrapperInvocation, ()->{
-            MemberHandle.Unsafe.set(mo, prop, getInteractionInitiatedBy(wrapperInvocation), argumentAdapter);
+            MemberHandle.Unsafe.set(mo, prop, accessContext(wrapperInvocation).initiatedBy(), argumentAdapter);
             return null;
         }, ()->new ExceptionLogger("setter " + prop.getId(), mo));
     }
@@ -326,8 +336,8 @@ implements WrapperInvocationHandler {
 
         return runExecutionTask(wrapperInvocation, ()->{
 
-            var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
-            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, coll, interactionInitiatedBy);
+            var context = accessContext(wrapperInvocation);
+            var currentReferencedAdapter = MemberHandle.Unsafe.get(mo, coll, context.initiatedBy());
 
             var currentReferencedObj = MmUnwrapUtils.single(currentReferencedAdapter);
 
@@ -396,11 +406,11 @@ implements WrapperInvocationHandler {
                 .forAction(head, objectAction, argAdapters));
 
         return runExecutionTask(wrapperInvocation, ()->{
-            var interactionInitiatedBy = getInteractionInitiatedBy(wrapperInvocation);
+            var context = accessContext(wrapperInvocation);
 
             var returnedAdapter = objectAction.execute(
                     head, argAdapters,
-                    interactionInitiatedBy);
+                    context.initiatedBy());
             return MmUnwrapUtils.single(returnedAdapter);
         }, ()->new ExceptionLogger("action " + objectAction.getId(), targetAdapter));
     }
@@ -411,7 +421,7 @@ implements WrapperInvocationHandler {
             final ObjectAction objectAction,
             final Can<ManagedObject> argAdapters) {
         objectAction
-            .isArgumentSetValid(head, argAdapters, getInteractionInitiatedBy(wrapperInvocation))
+            .isArgumentSetValid(head, argAdapters, accessContext(wrapperInvocation).initiatedBy())
             .interactionResult()
             .ifPresent(this::notifyListenersAndVetoIfRequired);
     }
@@ -423,18 +433,12 @@ implements WrapperInvocationHandler {
             return arg;
     }
 
-    /**
-     * REVIEW: ideally should provide some way to allow to caller to indicate the 'where' context.  Having
-     * a hard-coded value like this is an approximation.
-     */
-    private final Where where = Where.ANYWHERE;
-
     private void checkVisibility(
             final WrapperInvocation wrapperInvocation,
             final ManagedObject targetObjectAdapter,
             final ObjectMember objectMember) {
-        objectMember
-            .isVisible(targetObjectAdapter, getInteractionInitiatedBy(wrapperInvocation), where)
+        new MemberAccess(targetObjectAdapter, objectMember, accessContext(wrapperInvocation))
+            .visibility()
             .interactionResult()
             .ifPresent(this::notifyListenersAndVetoIfRequired);
     }
@@ -443,9 +447,47 @@ implements WrapperInvocationHandler {
             final WrapperInvocation wrapperInvocation,
             final ManagedObject targetObjectAdapter,
             final ObjectMember objectMember) {
-        objectMember.isUsable(targetObjectAdapter, getInteractionInitiatedBy(wrapperInvocation), where)
+        new MemberAccess(targetObjectAdapter, objectMember, accessContext(wrapperInvocation))
+            .usability()
             .interactionResult()
             .ifPresent(this::notifyListenersAndVetoIfRequired);
+    }
+
+    /**
+     * Checks the object-level visibility of the target of the given {@code WrapperInvocation},
+     * and vetoes the invocation (fail-closed) if the target object is hidden.
+     *
+     * <p>Mirrors the object-level visibility semantics of {@code MmVisibilityUtils.isVisible(..)},
+     * with the following exemptions:
+     * <ul>
+     * <li>non-entities, e.g. view models; a mixin is not exempt: the mixee's visibility is checked instead</li>
+     * <li>entities without an OID, i.e. transient or new; unreachable via {@code wrap(..)} regardless, so defensive</li>
+     * <li>invocations not initiated by a user, e.g. framework; consistent with the hull</li>
+     * </ul>
+     */
+    private void checkObjectVisibility(
+            final WrapperInvocation wrapperInvocation,
+            final ManagedObject targetAdapter) {
+        var visibilityAdapter = targetAdapter;
+        if(visibilityAdapter.objSpec().isMixin()) {
+            // a mixin is not a security boundary: check the visibility of the mixee instead
+            final ManagedObject managedMixee = wrapperInvocation.origin().managedMixee();
+            if(managedMixee == null)
+                throw _Exceptions.illegalState("Missing the required managedMixee for mixin '{}'", visibilityAdapter.objSpec());
+            visibilityAdapter = managedMixee;
+        }
+        if(!visibilityAdapter.objSpec().isEntity())
+            return;                                       // view models are exempt
+        if(!MmEntityUtils.getEntityState(visibilityAdapter).hasOid())
+            return;                                       // transient or new; defensive
+        if(!accessContext(wrapperInvocation).initiatedBy().isUser())
+            return;                                       // e.g. framework; consistent with hull
+        var visibilityContext = ObjectVisibilityContext.createForRegular(
+                visibilityAdapter, InteractionInitiatedBy.USER, Where.OBJECT_FORMS);
+        var interactionResult = InteractionUtils.isVisibleResult(
+                visibilityAdapter.objSpec(), visibilityContext);
+        if(interactionResult.isVetoing())
+            notifyListenersAndVetoIfRequired(interactionResult);
     }
 
     // -- NOTIFY LISTENERS

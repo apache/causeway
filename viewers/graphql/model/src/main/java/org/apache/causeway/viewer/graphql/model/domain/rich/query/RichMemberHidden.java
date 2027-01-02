@@ -22,8 +22,7 @@ import graphql.schema.DataFetchingEnvironment;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.ObjectMember;
 import org.apache.causeway.viewer.graphql.model.context.Context;
@@ -66,7 +65,9 @@ public class RichMemberHidden<T extends ObjectMember> extends Element {
         var objectMember = memberInteractor.getObjectMember();
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
-        var visibleConsent = objectMember.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var accessContext = MemberAccessContext.forUser();
+
+        var visibleConsent = objectMember.isVisible(managedObject, accessContext.initiatedBy(), accessContext.where());
         return visibleConsent.isVetoed();
     }
 

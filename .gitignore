@@ -13,6 +13,9 @@ nohup.out
 .classpath
 .project
 
+# Temporary
+.tmp*
+
 # Node
 package-lock.json
 package.json

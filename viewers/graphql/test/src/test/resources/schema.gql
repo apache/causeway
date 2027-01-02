@@ -120,11 +120,13 @@ type Mutation {
   university_dept_DeptHead__department(_target: rich__university_dept_DeptHead__gqlv_input, department: rich__university_dept_Department__gqlv_input): rich__university_dept_DeptHead
   university_dept_DeptHead__name(_target: rich__university_dept_DeptHead__gqlv_input, name: String): rich__university_dept_DeptHead
   university_dept_StaffMember__department(_target: rich__university_dept_StaffMember__gqlv_input, department: rich__university_dept_Department__gqlv_input): rich__university_dept_StaffMember
-  university_dept_StaffMember__grade(_target: rich__university_dept_StaffMember__gqlv_input, grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!): rich__university_dept_StaffMember
+  university_dept_StaffMember__grade(_target: rich__university_dept_StaffMember__gqlv_input, grade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum!): rich__university_dept_StaffMember
   university_dept_StaffMember__name(_target: rich__university_dept_StaffMember__gqlv_input, name: String!): rich__university_dept_StaffMember
   university_dept_StaffMember__photo(_target: rich__university_dept_StaffMember__gqlv_input, photo: BlobInput): rich__university_dept_StaffMember
   university_dept_StaffMember__profile(_target: rich__university_dept_StaffMember__gqlv_input, profile: ClobInput!): rich__university_dept_StaffMember
   university_dept_Staff__createStaffMember(department: rich__university_dept_Department__gqlv_input!, name: String!): rich__university_dept_StaffMember
+  university_dept_Staff__createStaffMemberWithPhoto(departmentName: String!, name: String!, photo: BlobInput!): rich__university_dept_StaffMember
+  university_dept_Staff__createStaffMemberWithPhoto2(department: rich__university_dept_Department__gqlv_input!, name: String!, photo: BlobInput!): rich__university_dept_StaffMember
 }
 
 type RICHSchema {
@@ -6787,6 +6789,10 @@ type rich__university_dept_Staff {
   "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
   createStaffMember: rich__university_dept_Staff__createStaffMember__gqlv_action
   "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
+  createStaffMemberWithPhoto: rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action
+  "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
+  createStaffMemberWithPhoto2: rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action
+  "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
   findAllStaffMembers: rich__university_dept_Staff__findAllStaffMembers__gqlv_action
   "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
   findStaffMemberByName: rich__university_dept_Staff__findStaffMemberByName__gqlv_action
@@ -6844,37 +6850,37 @@ type rich__university_dept_StaffMember__gqlv_meta {
 }
 
 type rich__university_dept_StaffMember__grade__gqlv_property {
-  choices(grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum): [rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum]
+  choices(grade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum): [rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum]
   datatype: String
   disabled: String
-  get: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!
+  get: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum!
   hidden: Boolean
   "Canonical local member metadata."
   metadata: RichMemberMetadata!
-  set(grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!): rich__university_dept_StaffMember
-  validate(grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum): String
+  set(grade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum!): rich__university_dept_StaffMember
+  validate(grade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum): String
 }
 
 type rich__university_dept_StaffMember__hiddenGrade__gqlv_property {
-  autoComplete(search: String!): [rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum]
+  autoComplete(search: String!): [rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum]
   "Returns a bounded response window over one authoritative autocomplete execution; the configured maximum size is 100."
   autoCompleteWindow(offset: Int! = 0, search: String!, size: Int! = 20): rich__university_dept_StaffMember__hiddenGrade__gqlv_property_autocomplete_window
-  choices(hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum): [rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum]
+  choices(hiddenGrade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum): [rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum]
   datatype: String
   disabled: String
-  get: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!
+  get: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum!
   hidden: Boolean
   "Canonical local member metadata."
   metadata: RichMemberMetadata!
-  set(hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!): rich__university_dept_StaffMember
-  validate(hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum): String
+  set(hiddenGrade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum!): rich__university_dept_StaffMember
+  validate(hiddenGrade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum): String
 }
 
 "A bounded response window over one Causeway autocomplete execution."
 type rich__university_dept_StaffMember__hiddenGrade__gqlv_property_autocomplete_window {
   hasNext: Boolean!
   hasPrevious: Boolean!
-  items: [rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum]
+  items: [rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum]
   maximumSize: Int!
   offset: Int!
   ordering: rich__gqlv_autocomplete_window_ordering!
@@ -6979,6 +6985,135 @@ type rich__university_dept_StaffMember__windowProbe__gqlv_property {
   metadata: RichMemberMetadata!
   set(windowProbe: String!): rich__university_dept_StaffMember
   validate(windowProbe: String): String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto2__department__gqlv_action_parameter {
+  choices(name: String): [rich__university_dept_Department]
+  datatype: String
+  disabled(department: rich__university_dept_Department__gqlv_input, name: String): String
+  hidden(name: String): Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  validity(department: rich__university_dept_Department__gqlv_input, name: String): String
+}
+
+"Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
+type rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action {
+  disabled: String
+  hidden: Boolean
+  invokeNonIdempotent(department: rich__university_dept_Department__gqlv_input!, name: String!, photo: BlobInput!): rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action_invoke
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  "Parameters of this action"
+  params: rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action_params
+  validate(department: rich__university_dept_Department__gqlv_input, name: String, photo: BlobInput): String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action_args {
+  department: rich__university_dept_Department
+  name: String
+  photo: BlobValue
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action_invoke {
+  "Arguments used to invoke this action"
+  args: rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action_args
+  results: rich__university_dept_StaffMember
+  target: String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto2__gqlv_action_params {
+  "University department specializing in a field of study"
+  department: rich__university_dept_Staff__createStaffMemberWithPhoto2__department__gqlv_action_parameter
+  "Name"
+  name: rich__university_dept_Staff__createStaffMemberWithPhoto2__name__gqlv_action_parameter
+  "Photo"
+  photo: rich__university_dept_Staff__createStaffMemberWithPhoto2__photo__gqlv_action_parameter
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto2__name__gqlv_action_parameter {
+  datatype: String
+  disabled(name: String): String
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  validity(name: String): String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto2__photo__gqlv_action_parameter {
+  datatype: String
+  disabled(department: rich__university_dept_Department__gqlv_input, name: String, photo: BlobInput): String
+  fileAccept: String
+  hidden(department: rich__university_dept_Department__gqlv_input, name: String): Boolean
+  inlineInputMaxBytes: Int
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  resourceInputMode: String
+  validity(department: rich__university_dept_Department__gqlv_input, name: String, photo: BlobInput): String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto__departmentName__gqlv_action_parameter {
+  datatype: String
+  disabled(departmentName: String, name: String): String
+  hidden(name: String): Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  validity(departmentName: String, name: String): String
+}
+
+"Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
+type rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action {
+  disabled: String
+  hidden: Boolean
+  invokeNonIdempotent(departmentName: String!, name: String!, photo: BlobInput!): rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action_invoke
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  "Parameters of this action"
+  params: rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action_params
+  validate(departmentName: String, name: String, photo: BlobInput): String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action_args {
+  departmentName: String
+  name: String
+  photo: BlobValue
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action_invoke {
+  "Arguments used to invoke this action"
+  args: rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action_args
+  results: rich__university_dept_StaffMember
+  target: String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto__gqlv_action_params {
+  "Department Name"
+  departmentName: rich__university_dept_Staff__createStaffMemberWithPhoto__departmentName__gqlv_action_parameter
+  "Name"
+  name: rich__university_dept_Staff__createStaffMemberWithPhoto__name__gqlv_action_parameter
+  "Photo"
+  photo: rich__university_dept_Staff__createStaffMemberWithPhoto__photo__gqlv_action_parameter
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto__name__gqlv_action_parameter {
+  datatype: String
+  disabled(name: String): String
+  hidden: Boolean
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  validity(name: String): String
+}
+
+type rich__university_dept_Staff__createStaffMemberWithPhoto__photo__gqlv_action_parameter {
+  datatype: String
+  disabled(departmentName: String, name: String, photo: BlobInput): String
+  fileAccept: String
+  hidden(departmentName: String, name: String): Boolean
+  inlineInputMaxBytes: Int
+  "Canonical local member metadata."
+  metadata: RichMemberMetadata!
+  resourceInputMode: String
+  validity(departmentName: String, name: String, photo: BlobInput): String
 }
 
 type rich__university_dept_Staff__createStaffMember__department__gqlv_action_parameter {
@@ -7920,6 +8055,10 @@ type simple__university_dept_Staff {
   "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
   createStaffMember(department: simple__university_dept_Department__gqlv_input!, name: String!): simple__university_dept_StaffMember
   "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
+  createStaffMemberWithPhoto(departmentName: String!, name: String!, photo: BlobInput!): simple__university_dept_StaffMember
+  "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
+  createStaffMemberWithPhoto2(department: simple__university_dept_Department__gqlv_input!, name: String!, photo: BlobInput!): simple__university_dept_StaffMember
+  "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
   findAllStaffMembers: [simple__university_dept_StaffMember]
   "Staff member of a university department, responsible for delivering lectures, tutorials, exam invigilation and candidate interviews"
   findStaffMemberByName(name: String!): simple__university_dept_StaffMember
@@ -7930,8 +8069,8 @@ type simple__university_dept_StaffMember {
   "Object metadata"
   _meta: simple__university_dept_StaffMember__gqlv_meta
   department: simple__university_dept_Department
-  grade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!
-  hiddenGrade: rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum!
+  grade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum!
+  hiddenGrade: rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum!
   hiddenName: String!
   hiddenPhoto: simple__university_dept_StaffMember__hiddenPhoto__gqlv_member
   name: String!
@@ -8068,6 +8207,14 @@ enum rich__org_apache_causeway_applib_services_user_UserMemento_AuthenticationSo
   EXTERNAL
 }
 
+enum rich__org_apache_causeway_core_mmtestsupport_domain_Grade__gqlv_enum {
+  LECTURER
+  PROFESSOR
+  READER
+  RESEARCH_ASSISTANT
+  SENIOR_LECTURER
+}
+
 enum rich__org_apache_causeway_viewer_graphql_viewer_test_domain_calc_Month__gqlv_enum {
   APRIL
   AUGUST
@@ -8081,14 +8228,6 @@ enum rich__org_apache_causeway_viewer_graphql_viewer_test_domain_calc_Month__gql
   NOVEMBER
   OCTOBER
   SEPTEMBER
-}
-
-enum rich__org_apache_causeway_viewer_graphql_viewer_test_domain_dept_Grade__gqlv_enum {
-  LECTURER
-  PROFESSOR
-  READER
-  RESEARCH_ASSISTANT
-  SENIOR_LECTURER
 }
 
 "A URL-safe encoded Causeway application feature identifier."

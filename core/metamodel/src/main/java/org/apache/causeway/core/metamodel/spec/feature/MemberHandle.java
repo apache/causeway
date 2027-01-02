@@ -211,6 +211,22 @@ permits PropertyHandle, CollectionHandle, ActionHandle{
         }
 
         /**
+         * Gets the default value for this property, if visible.
+         *
+         * @param onVeto callback invoked if access is denied
+         * @return Optional containing the default value, or empty if hidden
+         */
+        public Optional<ManagedObject> getDefault(final Consumer<Veto> onVeto) {
+
+            if(visibility().isVetoed()) {
+                onVeto.accept((Veto)visibility());
+                return Optional.empty();
+            }
+
+            return Optional.ofNullable(prop.getDefault(new CapabilityRecord(mo, initiatedBy)));
+        }
+
+        /**
          * Sets the value, if visible, usable, and valid.
          *
          * @param value the new value

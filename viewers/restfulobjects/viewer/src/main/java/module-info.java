@@ -35,6 +35,7 @@ module org.apache.causeway.viewer.restfulobjects.viewer {
     requires org.apache.causeway.applib;
     requires org.apache.causeway.commons;
     requires org.apache.causeway.core.config;
+    requires org.apache.causeway.core.hull;
     requires org.apache.causeway.core.metamodel;
     requires org.apache.causeway.core.webapp;
     requires org.apache.causeway.security.api;

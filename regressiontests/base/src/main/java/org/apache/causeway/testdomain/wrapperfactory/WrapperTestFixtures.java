@@ -40,6 +40,7 @@ public class WrapperTestFixtures implements ModuleWithFixtures {
             @Override
             protected void execute(final ExecutionContext executionContext) {
                 deleteFrom(Counter.class);
+                deleteFrom(VisibilityDemo.class);
             }
         };
     }

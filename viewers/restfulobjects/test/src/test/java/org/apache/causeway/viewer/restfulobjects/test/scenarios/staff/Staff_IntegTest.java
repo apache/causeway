@@ -32,7 +32,6 @@ import org.apache.causeway.commons.handler.RetryHandler;
 import org.apache.causeway.commons.internal.functions._Predicates;
 import org.apache.causeway.commons.io.DataSource;
 import org.apache.causeway.viewer.restfulobjects.applib.client.ActionParameterModel;
-import org.apache.causeway.viewer.restfulobjects.test.domain.dom.Department;
 import org.apache.causeway.viewer.restfulobjects.test.scenarios.Abstract_IntegTest;
 import org.approvaltests.Approvals;
 import org.approvaltests.reporters.DiffReporter;
@@ -57,8 +56,7 @@ class Staff_IntegTest extends Abstract_IntegTest {
 
     @RequiredArgsConstructor
     enum Basic implements Scenario {
-        DEPARTMENT_KEY_AS_VALUE,
-        DEPARTMENT_KEY_AS_MAP;
+        DEPARTMENT_NAME;
         @Override public String uri() { return "services/university.dept.Staff/actions/createStaffMemberWithPhoto/invoke"; }
     }
 
@@ -85,13 +83,8 @@ class Staff_IntegTest extends Abstract_IntegTest {
         var argModel = ActionParameterModel.create(baseUrl())
             .addActionParameter("name", staffName);
 
-        if(scenario instanceof Basic basic) {
-            argModel = switch(basic) {
-                case DEPARTMENT_KEY_AS_VALUE->
-                    argModel.addActionParameter("departmentSecondaryKey", Department.SecondaryKey.class, new Department.SecondaryKey("Classics"));
-                case DEPARTMENT_KEY_AS_MAP->
-                    argModel.addActionParameter("departmentSecondaryKey", Map.of("name", "Classics"));
-            };
+        if(scenario instanceof Basic) {
+            argModel = argModel.addActionParameter("departmentName", "Classics");
         } else if(scenario instanceof Bookmarked bookmarked) {
             var bookmark = departmentBookmark("Classics");
             argModel = switch(bookmarked) {

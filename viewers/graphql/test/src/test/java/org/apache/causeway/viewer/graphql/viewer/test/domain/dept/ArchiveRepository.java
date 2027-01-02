@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Repository;
 
 import org.apache.causeway.applib.services.repository.RepositoryService;
+import org.apache.causeway.core.mmtestsupport.domain.Archive;
 
 @Repository
 public class ArchiveRepository {

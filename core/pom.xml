@@ -51,6 +51,7 @@
         <module>metamodel</module>
         <module>mmtestsupport</module>
         <module>mmtest</module>
+        <module>hull</module>
         <module>runtime</module>
         <module>runtimeservices</module>
         <module>transaction</module>

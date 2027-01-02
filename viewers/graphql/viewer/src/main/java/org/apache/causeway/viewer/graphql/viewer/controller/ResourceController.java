@@ -39,7 +39,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import org.apache.causeway.applib.annotation.ObjectSupport.IconSize;
-import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.applib.services.grid.GridService;
@@ -52,7 +51,7 @@ import org.apache.causeway.applib.value.Clob;
 import org.apache.causeway.applib.value.NamedWithMimeType.CommonMimeType;
 import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.config.CausewayConfiguration;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.facets.object.grid.GridFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.MmVisibilityUtils;
@@ -257,7 +256,9 @@ public record ResourceController(
     private static Optional<ManagedObject> lookupVisiblePropertry(
             final OneToOneAssociation prop,
             final ManagedObject mo) {
-        var propHandle = new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var accessContext = MemberAccessContext.forUser();
+
+        var propHandle = new PropertyHandle(mo, prop, accessContext.initiatedBy(), accessContext.where());
         return propHandle.visibility().isAllowed()
                 ? propHandle.get(veto->{/*unexpected code reach*/})
                 : Optional.empty();
@@ -265,12 +266,14 @@ public record ResourceController(
 
     private Optional<ManagedObject> lookupVisible(final String logicalTypeName, final String id) {
         try {
+            var accessContext = MemberAccessContext.forUser();
+
             return bookmarkService.lookup(Bookmark.forLogicalTypeNameAndIdentifier(logicalTypeName, id))
                     .map(objectManager::adapt)
                     // note: only USER-initiated checks enforce visibility; FRAMEWORK would bypass them (see MmVisibilityUtils#isVisible)
                     .filter(managedObject -> MmVisibilityUtils.isVisible(
                             managedObject,
-                            InteractionInitiatedBy.USER));
+                            accessContext.initiatedBy()));
         } catch (RuntimeException ex) {
             return Optional.empty();
         }

@@ -47,6 +47,7 @@ import org.apache.causeway.applib.services.wrapper.events.CollectionVisibilityEv
 import org.apache.causeway.applib.services.wrapper.events.InteractionEvent;
 import org.apache.causeway.applib.services.wrapper.events.ObjectTitleEvent;
 import org.apache.causeway.applib.services.wrapper.events.ObjectValidityEvent;
+import org.apache.causeway.applib.services.wrapper.events.ObjectVisibilityEvent;
 import org.apache.causeway.applib.services.wrapper.events.PropertyAccessEvent;
 import org.apache.causeway.applib.services.wrapper.events.PropertyModifyEvent;
 import org.apache.causeway.applib.services.wrapper.events.PropertyUsabilityEvent;
@@ -126,6 +127,7 @@ implements WrapperFactory, HasMetaModelContext {
         this.proxyGenerator = new ProxyGenerator(proxyFactoryService, new CommandRecord.Factory(interactionIdGenerator));
 
         putDispatcher(ObjectTitleEvent.class, InteractionListener::objectTitleRead);
+        putDispatcher(ObjectVisibilityEvent.class, InteractionListener::objectVisible);
         putDispatcher(PropertyVisibilityEvent.class, InteractionListener::propertyVisible);
         putDispatcher(PropertyUsabilityEvent.class, InteractionListener::propertyUsable);
         putDispatcher(PropertyAccessEvent.class, InteractionListener::propertyAccessed);

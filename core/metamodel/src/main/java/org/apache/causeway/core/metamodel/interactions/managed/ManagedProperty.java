@@ -113,10 +113,23 @@ extends ManagedMember {
     }
 
     /**
+     * Checks the member's visibility, then validity, and only then performs
+     * the write.
      * @param newValue
-     * @return non-empty if the interaction is not valid for given {@code proposedNewValue}
+     * @return non-empty if the interaction is vetoed: the member is hidden, or
+     * the given {@code proposedNewValue} is invalid
      */
     public Optional<InteractionVeto> modifyProperty(final @Nullable ManagedObject newValue) {
+        // SECURITY (CAUSEWAY-4086): gate visibility before the write; a hidden
+        // property is not writable.  This also covers callers that bypass the
+        // interaction-level checks, eg PropertyNegotiationModel.submit().
+        // Note: usability is deliberately not gated here - the viewers enforce
+        // it (eg the RO endpoints check usability at the interaction level);
+        // the hull write() usability gate is to be adopted when the legacy
+        // stack is retired in full (see the C5 audit).
+        var visibilityVeto = checkVisibility();
+        if(visibilityVeto.isPresent()) return visibilityVeto;
+
         var interactionVeto = checkValidity(newValue);
         if(interactionVeto.isPresent()) return interactionVeto;
 

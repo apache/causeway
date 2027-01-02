@@ -45,6 +45,7 @@ module org.apache.causeway.viewer.restfulobjects.rendering {
     requires org.apache.causeway.applib;
     requires org.apache.causeway.commons;
     requires org.apache.causeway.core.config;
+    requires org.apache.causeway.core.hull;
     requires org.apache.causeway.core.metamodel;
     requires org.apache.causeway.core.runtime;
     requires org.apache.causeway.schema;

@@ -42,6 +42,7 @@ module org.apache.causeway.incubator.viewer.graphql.model {
     requires static lombok;
     requires org.apache.causeway.core.config;
     requires org.apache.causeway.core.metamodel;
+    requires org.apache.causeway.core.hull;
     requires org.apache.causeway.incubator.viewer.graphql.applib;
 
     requires org.slf4j;

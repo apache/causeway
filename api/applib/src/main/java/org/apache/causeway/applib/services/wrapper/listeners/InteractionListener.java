@@ -28,6 +28,7 @@ import org.apache.causeway.applib.services.wrapper.events.CollectionUsabilityEve
 import org.apache.causeway.applib.services.wrapper.events.CollectionVisibilityEvent;
 import org.apache.causeway.applib.services.wrapper.events.ObjectTitleEvent;
 import org.apache.causeway.applib.services.wrapper.events.ObjectValidityEvent;
+import org.apache.causeway.applib.services.wrapper.events.ObjectVisibilityEvent;
 import org.apache.causeway.applib.services.wrapper.events.PropertyAccessEvent;
 import org.apache.causeway.applib.services.wrapper.events.PropertyModifyEvent;
 import org.apache.causeway.applib.services.wrapper.events.PropertyUsabilityEvent;
@@ -54,6 +55,18 @@ public interface InteractionListener {
      * @param ev
      */
     void objectPersisted(ObjectValidityEvent ev);
+
+    /**
+     * A check was made to determine if an object was visible.
+     *
+     * <p>
+     * Unlike the other visibility events, this event is only notified when the
+     * check vetoes the invocation, i.e. the object is hidden.
+     *
+     * @param ev
+     */
+    default void objectVisible(final ObjectVisibilityEvent ev) {
+    }
 
     /**
      * A check was made to determine if a property was visible.

@@ -24,8 +24,7 @@ import graphql.schema.DataFetchingEnvironment;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
 import org.apache.causeway.viewer.graphql.model.context.Context;
@@ -71,11 +70,13 @@ public class RichPropertySet extends Element {
         var prop = propertyInteractor.getObjectMember();
         var mo = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
+        var accessContext = MemberAccessContext.forUser();
+
         Map<String, Object> arguments = dataFetchingEnvironment.getArguments();
         Object argumentValue = arguments.get(prop.asciiId());
         ManagedObject argumentManagedObject = ManagedObject.adaptProperty(prop, argumentValue);
 
-        var propHandle = new PropertyHandle(mo, prop, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var propHandle = new PropertyHandle(mo, prop, accessContext.initiatedBy(), accessContext.where());
 
         var visibleConsent = propHandle.visibility();
         if (visibleConsent.isVetoed())

@@ -25,8 +25,7 @@ import graphql.schema.GraphQLOutputType;
 
 import static graphql.schema.GraphQLFieldDefinition.newFieldDefinition;
 
-import org.apache.causeway.applib.annotation.Where;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
 import org.apache.causeway.core.metamodel.spec.feature.MemberHandle.PropertyHandle;
@@ -86,7 +85,9 @@ public class RichMutationForProperty extends Element {
         var sourcePojo = ObjectFeatureUtils.requirePojo(objectSpec, target, environment, context);
         var mo = ManagedObject.adaptSingular(objectSpec, sourcePojo);
 
-        var propHandle = new PropertyHandle(mo, oneToOneAssociation, InteractionInitiatedBy.USER, Where.ANYWHERE);
+        var accessContext = MemberAccessContext.forUser();
+
+        var propHandle = new PropertyHandle(mo, oneToOneAssociation, accessContext.initiatedBy(), accessContext.where());
 
         var visibleConsent = propHandle.visibility();
         if (visibleConsent.isVetoed())

@@ -36,7 +36,9 @@ import org.apache.causeway.applib.annotation.Where;
 import org.apache.causeway.applib.services.bookmark.Bookmark;
 import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.commons.collections.Can;
-import org.apache.causeway.core.metamodel.consent.InteractionInitiatedBy;
+import org.apache.causeway.core.hull.ActionInvocationPipeline;
+import org.apache.causeway.core.hull.MemberAccessContext;
+import org.apache.causeway.core.hull.ObjectResolution;
 import org.apache.causeway.core.metamodel.facets.actcoll.typeof.TypeOfFacet;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.spec.ObjectSpecification;
@@ -47,10 +49,9 @@ import org.apache.causeway.core.metamodel.spec.feature.OneToOneActionParameter;
 import org.apache.causeway.viewer.graphql.model.context.Context;
 import org.apache.causeway.viewer.graphql.model.domain.Element;
 import org.apache.causeway.viewer.graphql.model.domain.Environment;
+import org.apache.causeway.viewer.graphql.model.domain.common.InteractionOutcomeMapper;
 import org.apache.causeway.viewer.graphql.model.domain.common.interactors.ObjectInteractor;
 import org.apache.causeway.viewer.graphql.model.domain.common.query.ObjectFeatureUtils;
-import org.apache.causeway.viewer.graphql.model.exceptions.DisabledException;
-import org.apache.causeway.viewer.graphql.model.exceptions.HiddenException;
 import org.apache.causeway.viewer.graphql.model.fetcher.BookmarkedPojo;
 import org.apache.causeway.viewer.graphql.model.types.TypeMapper;
 
@@ -203,6 +204,8 @@ public class SimpleAction
             final Environment environment,
             final Context context
     ) {
+
+        var accessContext = MemberAccessContext.forUser();
         @SuppressWarnings("unchecked")
 		var argumentValue = (Map<String, ?>) argumentValueObj;
 
@@ -227,7 +230,8 @@ public class SimpleAction
             // represented as "empty" so that its existence is not disclosed.
             return Optional.of(bookmarkedPojo)
                     .map(BookmarkedPojo::getTargetPojo)
-                    .filter(pojo -> ObjectFeatureUtils.isObjectVisible(pojo, context));
+                    .filter(pojo -> ObjectResolution.isObjectVisible(
+                            context.objectManager, pojo, accessContext.initiatedBy()));
         }
 
         var idValue = (String)argumentValue.get("id");
@@ -244,13 +248,15 @@ public class SimpleAction
             } else {
                 bookmarkIfAny = context.bookmarkService.bookmarkFor(paramClass, idValue);
             }
-            return bookmarkIfAny
-                    .map(context.bookmarkService::lookup)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    // CAUSEWAY-4050: enforce object-level visibility; an invisible object is
-                    // represented as "empty" so that its existence is not disclosed.
-                    .filter(pojo -> ObjectFeatureUtils.isObjectVisible(pojo, context));
+            // CAUSEWAY-4050: shared resolution core; enforces object-level visibility, so an
+            // invisible object is represented as "empty" and its existence is not disclosed.
+            // Deliberately no type-compatibility check, to preserve this resolver's existing
+            // behavior; see ObjectResolution#resolvePojo for the variant that has one.
+            return bookmarkIfAny.flatMap(bookmark -> ObjectResolution.resolvePojo(
+                    context.bookmarkService,
+                    context.objectManager,
+                    bookmark,
+                    accessContext.initiatedBy()));
         }
         throw new IllegalArgumentException("Either 'id' or 'ref' must be specified for a DomainObject input type");
     }
@@ -309,25 +315,12 @@ public class SimpleAction
         var objectAction = getObjectMember();
         var managedObject = ManagedObject.adaptSingular(objectSpecification, sourcePojo);
 
-        var visibleConsent = objectAction.isVisible(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (visibleConsent.isVetoed())
-			throw new HiddenException(objectAction.getFeatureIdentifier());
+        var accessContext = MemberAccessContext.forUser();
 
-        var usableConsent = objectAction.isUsable(managedObject, InteractionInitiatedBy.USER, Where.ANYWHERE);
-        if (usableConsent.isVetoed())
-			throw new DisabledException(objectAction.getFeatureIdentifier());
-
-        var head = objectAction.interactionHead(managedObject);
         var argumentManagedObjects = argumentManagedObjectsFor(environment, objectAction, context.bookmarkService);
 
-        var validityConsent = objectAction.isArgumentSetValid(head, argumentManagedObjects, InteractionInitiatedBy.USER);
-        if (validityConsent.isVetoed())
-			throw new IllegalArgumentException(validityConsent.reasonAsString().orElse("Invalid"));
-
-        var resultManagedObject = objectAction.execute(head, argumentManagedObjects, InteractionInitiatedBy.USER);
-        return resultManagedObject != null
-                ? resultManagedObject.getPojo()
-                : null;
+        var negotiation = ActionInvocationPipeline.negotiate(managedObject, objectAction, accessContext, argumentManagedObjects);
+        return InteractionOutcomeMapper.map(ActionInvocationPipeline.execute(negotiation), objectAction);
     }
 
 }

@@ -24,10 +24,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.causeway.commons.internal.base._Strings;
+import org.apache.causeway.core.hull.MemberAccess;
+import org.apache.causeway.core.hull.MemberAccessContext;
 import org.apache.causeway.core.metamodel.consent.Consent;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedAction;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedCollection;
 import org.apache.causeway.core.metamodel.interactions.managed.ManagedProperty;
+import org.apache.causeway.core.metamodel.interactions.managed.MemberInteraction;
 import org.apache.causeway.core.metamodel.object.ManagedObject;
 import org.apache.causeway.core.metamodel.object.ManagedObjects;
 import org.apache.causeway.core.metamodel.spec.feature.MixedIn;
@@ -310,7 +313,8 @@ extends ReprRendererAbstract<ManagedObject> {
         for (final ObjectAssociation assoc : associations) {
 
             if (mode.checkVisibility()) {
-                final Consent visibility = assoc.isVisible(objectAdapter, getInteractionInitiatedBy(), resourceContext.where());
+                final Consent visibility = new MemberAccess(objectAdapter, assoc, new MemberAccessContext(getInteractionInitiatedBy(), resourceContext.where(), MemberInteraction.AccessIntent.ACCESS))
+                        .visibility();
                 if (!visibility.isAllowed()) {
                     continue;
                 }
@@ -345,7 +349,8 @@ extends ReprRendererAbstract<ManagedObject> {
         for (final ObjectAssociation assoc : associations) {
 
             if (mode.checkVisibility()) {
-                final Consent visibility = assoc.isVisible(objectAdapter, getInteractionInitiatedBy(), resourceContext.where());
+                final Consent visibility = new MemberAccess(objectAdapter, assoc, new MemberAccessContext(getInteractionInitiatedBy(), resourceContext.where(), MemberInteraction.AccessIntent.ACCESS))
+                        .visibility();
                 if (!visibility.isAllowed()) {
                     continue;
                 }
@@ -381,7 +386,8 @@ extends ReprRendererAbstract<ManagedObject> {
 
         actions
         .filter(action->{
-            final Consent visibility = action.isVisible(objectAdapter, getInteractionInitiatedBy(), resourceContext.where());
+            final Consent visibility = new MemberAccess(objectAdapter, action, new MemberAccessContext(getInteractionInitiatedBy(), resourceContext.where(), MemberInteraction.AccessIntent.ACCESS))
+                    .visibility();
             return visibility.isAllowed();
         })
         .forEach(action->{

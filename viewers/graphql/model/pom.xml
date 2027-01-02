@@ -42,6 +42,11 @@
 	<dependencies>
 
 		<dependency>
+			<groupId>org.apache.causeway.core</groupId>
+			<artifactId>causeway-core-hull</artifactId>
+		</dependency>
+
+		<dependency>
 			<groupId>org.apache.causeway.viewer</groupId>
 			<artifactId>causeway-viewer-commons-model</artifactId>
 		</dependency>

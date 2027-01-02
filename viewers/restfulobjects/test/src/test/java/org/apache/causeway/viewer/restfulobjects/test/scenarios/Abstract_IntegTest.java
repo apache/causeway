@@ -37,10 +37,10 @@ import org.apache.causeway.applib.services.bookmark.BookmarkService;
 import org.apache.causeway.persistence.jpa.eclipselink.CausewayModulePersistenceJpaEclipselink;
 import org.apache.causeway.viewer.restfulobjects.test.CausewayViewerRestfulObjectsIntegTestAbstract;
 import org.apache.causeway.viewer.restfulobjects.test.domain.UniversityModule;
-import org.apache.causeway.viewer.restfulobjects.test.domain.dom.Department;
-import org.apache.causeway.viewer.restfulobjects.test.domain.dom.DepartmentRepository;
-import org.apache.causeway.viewer.restfulobjects.test.domain.dom.DeptHeadRepository;
-import org.apache.causeway.viewer.restfulobjects.test.domain.dom.StaffMemberRepository;
+import org.apache.causeway.core.mmtestsupport.domain.Department;
+import org.apache.causeway.core.mmtestsupport.domain.DepartmentRepository;
+import org.apache.causeway.core.mmtestsupport.domain.DeptHeadRepository;
+import org.apache.causeway.core.mmtestsupport.domain.StaffMemberRepository;
 
 @Import({
         UniversityModule.class,

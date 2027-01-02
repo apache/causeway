@@ -51,6 +51,11 @@
         </dependency>
 
         <dependency>
+            <groupId>org.apache.causeway.core</groupId>
+            <artifactId>causeway-core-hull</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
         </dependency>

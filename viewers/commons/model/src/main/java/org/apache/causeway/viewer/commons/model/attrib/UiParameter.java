@@ -84,19 +84,32 @@ public interface UiParameter extends UiAttribute {
         return getMetaModel().hasAutoComplete();
     }
 
+    // SECURITY (CAUSEWAY-4086, C2/S4): the parameter's own visibility consent - the
+    // same consent the whetherHidden() gate uses - is fused with the access in the
+    // same expression, so the check cannot drift from it; a hidden parameter
+    // discloses no default, choices or autocomplete.  Parameter access needs the UI
+    // negotiation state (ParameterNegotiationModel), which the hull MemberAccess does
+    // not model; a checked parameter facade is a follow-up design item.
+
     @Override
     default ManagedObject getDefault() {
-        return MemberHandle.Unsafe.getDefault(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
+        return getParameterNegotiationModel().getVisibilityConsent(getParameterIndex()).isVetoed()
+                ? null
+                : MemberHandle.Unsafe.getDefault(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override
     default Can<ManagedObject> getChoices() {
-        return MemberHandle.Unsafe.getChoices(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
+        return getParameterNegotiationModel().getVisibilityConsent(getParameterIndex()).isVetoed()
+                ? Can.empty()
+                : MemberHandle.Unsafe.getChoices(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER);
     }
 
     @Override
     default Can<ManagedObject> getAutoComplete(final String searchArg) {
-        return MemberHandle.Unsafe.getAutoComplete(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER, searchArg);
+        return getParameterNegotiationModel().getVisibilityConsent(getParameterIndex()).isVetoed()
+                ? Can.empty()
+                : MemberHandle.Unsafe.getAutoComplete(getParameterNegotiationModel(), getMetaModel(), InteractionInitiatedBy.USER, searchArg);
     }
 
     @Override
