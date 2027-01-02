@@ -24,10 +24,13 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.catalina.Manager;
 import org.apache.catalina.startup.Tomcat;
 import org.apache.wicket.Page;
 import org.apache.wicket.Session;
@@ -44,35 +47,54 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.apache.causeway.applib.services.iactn.InteractionContext;
 import org.apache.causeway.applib.services.iactn.InteractionService;
+import org.apache.causeway.applib.services.session.SessionSubscriber;
 import org.apache.causeway.applib.services.user.UserMemento;
 import org.apache.causeway.applib.services.user.UserService;
+import org.apache.causeway.commons.collections.Can;
 import org.apache.causeway.core.metamodel.context.MetaModelContext;
 import org.apache.causeway.core.security.authentication.manager.AuthenticationManager;
 
 class WicketSessionContinuityTest {
 
+    private Manager sessions;
     private final Tomcat server = new Tomcat();
     private final HttpClient client = HttpClient.newHttpClient();
     private final CountDownLatch validated = new CountDownLatch(1);
     private final CountDownLatch release = new CountDownLatch(1);
     private final MetaModelContext mmc = mock(MetaModelContext.class);
     private final AuthenticationManager manager = mock(AuthenticationManager.class);
+    private final SessionSubscriber subscriber = mock(SessionSubscriber.class);
+    private final InteractionService interactions = mock(InteractionService.class);
     private final SessionAuthenticator authenticator =
-            new SessionAuthenticator(mock(InteractionService.class), mock(UserService.class));
+            new SessionAuthenticator(interactions, mock(UserService.class));
 
     @BeforeEach
     void start(@TempDir final Path base) throws Exception {
         when(mmc.getAuthenticationManager()).thenReturn(manager);
         when(manager.isSessionValid(any())).thenReturn(true);
+        when(manager.authenticate(any())).thenReturn(InteractionContext.ofUserWithSystemDefaults(UserMemento.ofName("alice")));
+        when(interactions.currentInteractionContext()).thenAnswer(invocation -> {
+            var op = RequestCycle.get().getRequest().getUrl().getQueryParameterValue("op").toString();
+            return switch (op) {
+                case "alice", "bob" -> Optional.of(InteractionContext.ofUserWithSystemDefaults(
+                        UserMemento.ofName(op).withAuthenticationSource(UserMemento.AuthenticationSource.EXTERNAL)));
+                default -> Optional.empty();
+            };
+        });
         server.setBaseDir(base.toString());
         server.setPort(0);
         server.getConnector().setProperty("address", "127.0.0.1");
@@ -86,6 +108,7 @@ class WicketSessionContinuityTest {
         });
         context.addServletMappingDecoded("/*", "viewer");
         server.start();
+        sessions = context.getManager();
     }
 
     @AfterEach
@@ -112,6 +135,51 @@ class WicketSessionContinuityTest {
         }
         check(held.get(), "alice");
         request("read", cookie, "alice");
+    }
+
+    @Test
+    void rejectedContextCannotOpenAnInteraction() throws Exception {
+        var cookie = request("alice", request("start", null, "anonymous"), "alice");
+        when(manager.isSessionValid(any())).thenReturn(false);
+        request("read", cookie, "anonymous");
+    }
+
+    @Test
+    void freshExternalContextForSameUserContinuesSession() throws Exception {
+        var cookie = request("alice", request("start", null, "anonymous"), "alice");
+        assertEquals(cookie, request("alice", cookie, "alice"));
+        request("bob", cookie, "bob");
+    }
+
+    @Test
+    void credentialsRenewTheSessionEvenForTheSameUser() throws Exception {
+        var anonymous = request("start", null, "anonymous");
+        var first = request("credentials", anonymous, "alice");
+        assertNotEquals(anonymous, first);
+        var second = request("credentials", first, "alice");
+        assertNotEquals(first, second);
+        request("read", first, "anonymous");
+        request("read", second, "alice");
+    }
+
+    @Test
+    void logoutEndsTheSessionAndLogsTheUser() throws Exception {
+        var cookie = request("credentials", request("start", null, "anonymous"), "alice");
+        request("logout", cookie, "alice");
+        request("read", cookie, "anonymous");
+        var guid = ArgumentCaptor.forClass(UUID.class);
+        verify(subscriber).log(eq(SessionSubscriber.Type.LOGIN), eq("alice"), any(), isNull(), guid.capture(), any());
+        verify(subscriber).log(eq(SessionSubscriber.Type.LOGOUT), eq("alice"), any(),
+                eq(SessionSubscriber.CausedBy.USER), eq(guid.getValue()), any());
+    }
+
+    @Test
+    void containerExpiryLogsTheUserOutsideARequest() throws Exception {
+        var cookie = request("credentials", request("start", null, "anonymous"), "alice");
+        sessions.findSession(cookie.split("=", 2)[1]).expire();
+        request("read", cookie, "anonymous");
+        verify(subscriber).log(eq(SessionSubscriber.Type.LOGOUT), eq("alice"), any(),
+                eq(SessionSubscriber.CausedBy.SESSION_EXPIRATION), any(), any());
     }
 
     private CompletableFuture<HttpResponse<String>> send(final String op, final String cookie) {
@@ -142,6 +210,10 @@ class WicketSessionContinuityTest {
 
         @Override public Session newSession(final Request request, final Response response) {
             return new AuthenticatedWebSessionForCauseway(request) {
+                @Override protected Can<SessionSubscriber> getSessionLoggingServices() {
+                    return Can.of(subscriber);
+                }
+
                 @Override public MetaModelContext getMetaModelContext() {
                     return mmc;
                 }
@@ -156,14 +228,16 @@ class WicketSessionContinuityTest {
                     var op = cycle.getRequest().getUrl().getQueryParameterValue("op").toString();
                     if ("start".equals(op)) {
                         session.bind();
-                    } else if ("alice".equals(op)) {
-                        session.setPrimedInteractionContext(InteractionContext.ofUserWithSystemDefaults(
-                                UserMemento.ofName(op).withAuthenticationSource(UserMemento.AuthenticationSource.EXTERNAL)));
+                    } else if ("credentials".equals(op)) {
+                        session.signIn("alice", "test");
                     }
                     var user = authenticator.determineInteractionContext()
                             .map(ic -> ic.getUser().name()).orElse("anonymous");
                     var request = (jakarta.servlet.http.HttpServletRequest) cycle.getRequest().getContainerRequest();
                     request.setAttribute("user", user);
+                    if ("logout".equals(op)) {
+                        session.signOut();
+                    }
                 }
             });
             mountResource("/probe", ResourceReference.of("probe", () -> attributes -> {

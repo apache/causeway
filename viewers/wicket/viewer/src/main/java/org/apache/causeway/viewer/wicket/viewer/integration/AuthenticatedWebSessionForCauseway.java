@@ -114,7 +114,16 @@ public class AuthenticatedWebSessionForCauseway extends AuthenticatedWebSession 
      * <p>
      * Called by {@link WebRequestCycleForCauseway}.
      */
-    public void setPrimedInteractionContext(final @NonNull InteractionContext authentication) {
+    public synchronized void setPrimedInteractionContext(final @NonNull InteractionContext authentication) {
+        if (isSignedIn() && interactionContext != null) {
+            var previous = interactionContext.getUser();
+            var next = authentication.getUser();
+            if (!previous.name().equals(next.name())
+                    || previous.authenticationSource() != next.authenticationSource()) {
+                // The new identity must establish its own sign-in after validation.
+                signIn(false);
+            }
+        }
         this.interactionContext = authentication;
     }
 
@@ -189,11 +198,8 @@ public class AuthenticatedWebSessionForCauseway extends AuthenticatedWebSession 
     @Override
     public synchronized void onInvalidate() {
 
-        String userName = null;
-        var authentication = getInteractionContext();
-        if (authentication != null) {
-            userName = authentication.getUser().name();
-        }
+        // Invalidation can run outside a request, after the authentication has been closed.
+        var userName = interactionContext != null ? interactionContext.getUser().name() : null;
 
         super.onInvalidate();
 
@@ -204,7 +210,7 @@ public class AuthenticatedWebSessionForCauseway extends AuthenticatedWebSession 
     }
 
     @Override
-    public void amendInteractionContext(final UnaryOperator<InteractionContext> updater) {
+    public synchronized void amendInteractionContext(final UnaryOperator<InteractionContext> updater) {
         setInteractionContext(updater.apply(interactionContext));
     }
 
@@ -224,7 +230,10 @@ public class AuthenticatedWebSessionForCauseway extends AuthenticatedWebSession 
         if (Optional.ofNullable(getMetaModelContext()).map(MetaModelContext::getAuthenticationManager)
                 .filter(x -> x.isSessionValid(interactionContext)).isEmpty())
             return null;
-        signIn(true);
+        // Wicket 11.1 renews the HTTP session ID on every signIn(true).
+        if (!isSignedIn()) {
+            signIn(true);
+        }
 
         return interactionContext;
     }
