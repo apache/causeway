@@ -287,7 +287,7 @@ Check that `supplemental-model` remains at `1.0`.
 [source,bash]
 ----
 git submodule update --init -- viewers/webcomponents
-mvn -Pviewer-webcomponents versions:set '-DgroupId=org.apache.causeway*' '-DartifactId=*' \
+mvn -Pviewer-webcomponents versions:set -DgenerateBackupPoms=false '-DgroupId=org.apache.causeway*' '-DartifactId=*' \
     -DoldVersion="$CAUSEWAYSNAPSHOT" -DnewVersion="$CAUSEWAYREL"
 ----
 
@@ -529,7 +529,7 @@ Restore the development version saved in `CAUSEWAYSNAPSHOT` before the release.
 
 [source,bash]
 ----
-mvn -Pviewer-webcomponents versions:set '-DgroupId=org.apache.causeway*' '-DartifactId=*' \
+mvn -Pviewer-webcomponents versions:set -DgenerateBackupPoms=false '-DgroupId=org.apache.causeway*' '-DartifactId=*' \
     -DoldVersion="$CAUSEWAYREL" -DnewVersion="$CAUSEWAYSNAPSHOT"
 mvnd install -DskipTests -o -Dgithub -Pviewer-webcomponents
 pushd viewers/webcomponents/vue
@@ -541,6 +541,9 @@ git commit -m "$CAUSEWAYJIRA: resetting version"
 ----
 
 === Push branch & tag
+
+Publish the viewer release and snapshot commits first.
+Verify that a fresh checkout can retrieve both viewer revisions before publishing the corresponding framework branch and tag.
 
 Push the release branch to origin:
 
