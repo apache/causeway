@@ -1,7 +1,7 @@
 # Verification for CAUSEWAY-4096
 
-The local integration uses framework revision `c3275c156c188b92ba62ab81cb615fc934b3a57b`, viewer `5738ce2b7df54aa45b6dc5fac72829b439861366` and parent pin `69d20f3de64`.
-The viewer CI pin is unchanged.
+The current integration uses framework revision `0cf5fe8eaa6aa59bf8b478456a53f9f38b3baf6b`, viewer `e80cc3936b75b094ec7eb8f6f0302340dd6b3025` and parent pin `be0e424470e`.
+Earlier verification and review entries retain the revisions tested at the time.
 Make the framework extension reachable before the viewer revision, then make the viewer revision reachable before publishing the parent pin.
 Preserve those commit IDs or update and retest the dependent pins.
 
@@ -89,3 +89,11 @@ All 32 host security tests passed, including the four generic failure cases for 
 The secured Petclinic selections passed six integration tests and two Chromium tests without skips.
 The generated SecMan guide displayed both provider exception types and the custom handler guidance.
 The local Antora build matched the previous 79 errors and 18 warnings by level, source path and message.
+
+## Rebase onto the Wicket MOTD archive
+
+The framework pin moved from `c3275c156c1` to `0cf5fe8eaa6` after the rebase onto `40a00521ec4`.
+Only OpenSpec files differ between those framework revisions.
+Viewer `e80cc39` selects that revision for both standalone CI and the migration guide link.
+The first run stopped when the sandbox blocked embedded Tomcat from opening a port.
+With local socket access, `MAVEN_ARGS=-o bash .github/verify.sh "$CAUSEWAY" "$repo"` passed installation, validation and clean verification across all ten viewer projects.
