@@ -61,15 +61,11 @@ jobs:
         distribution: 'zulu'
         java-version: 27
 
-    - name: Set up Maven (4.0.0-rc-7)
-      if: matrix.language == 'java' && env.BRANCH_NAME == 'main'
+    - name: Set up Maven 4
+      if: matrix.language == 'java'
       uses: stCarolas/setup-maven@v5.1
       with:
         maven-version: 4.0.0-rc-7
-
-    - name: Print Maven Version
-      if: matrix.language == 'java'
-      run: mvn --version
 
     - name: Activate Cache for Maven Downloads
       if: matrix.language == 'java'
@@ -83,6 +79,21 @@ jobs:
         key: ${{ runner.os }}-maven-${{ env.cache-name }}
         restore-keys: |
           ${{ runner.os }}-maven-
+
+    # Catch model errors that Maven 3 only warns about before the full PR build.
+    - name: Validate the reactor with Maven 4
+      if: matrix.language == 'java' && github.event_name == 'pull_request'
+      run: mvn -B -V -Dmodule-all validate
+
+    - name: Set up Maven 3 for the pull request build
+      if: matrix.language == 'java' && github.event_name == 'pull_request'
+      uses: stCarolas/setup-maven@v5.1
+      with:
+        maven-version: 3.9.13
+
+    - name: Print Maven Version
+      if: matrix.language == 'java'
+      run: mvn --version
 
     - name: Setup Script Environment
       if: matrix.language == 'java'

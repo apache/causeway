@@ -1501,12 +1501,6 @@ identified
                 </exclusions>
             </dependency>
 
-            <dependency>
-                <groupId>org.apache.wicket</groupId>
-                <artifactId>wicket-tester</artifactId>
-                <version>${wicket.version}</version>
-            </dependency>
-
             <!-- TODO: when used, move exclusions down -->
             <dependency>
                 <groupId>org.apache.wicket</groupId>
