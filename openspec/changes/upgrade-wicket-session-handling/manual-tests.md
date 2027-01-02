@@ -78,3 +78,21 @@ Covers validation, session termination and logging.
 The MT-3 fixture also verifies that rejecting a cached context prevents an interaction and that logout and container expiry produce the corresponding subscriber events.
 
 Result:
+
+## MT-5 Concurrent external requests retain their own identities
+
+Covers session continuity during a change of principal and [the concurrency review comment](https://github.com/apache/causeway/pull/4031#discussion_r5121511428).
+
+**Given** two requests with distinct external identities, alice and bob, sharing a Wicket session in the test fixture.
+
+**When** the following check runs, it pauses the first request after storing Alice's context and lets the second try to store Bob's context before Alice completes validation.
+
+```sh
+mvn -pl viewers/wicket/viewer -am -Dtest=SessionAuthenticatorConcurrencyTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+**Then** Alice's request returns alice and Bob's request returns bob.
+The fixture exercises the session authenticator on separate threads without a browser or database.
+This interleaving remains *unverified* with a live external provider.
+
+Result:
