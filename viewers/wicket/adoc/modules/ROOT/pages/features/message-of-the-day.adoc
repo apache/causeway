@@ -1,0 +1,50 @@
+[[message-of-the-day]]
+= Message of the day
+
+:Notice: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements. See the NOTICE file distributed with this work for additional information regarding copyright ownership. The ASF licenses this file to you under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at. http://www.apache.org/licenses/LICENSE-2.0 . Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+The Wicket viewer can display a time-limited operational notice in its footer.
+An active notice appears as a red banner with white text, and selecting it opens a dismissible dialog containing additional detail.
+
+== Application provider
+
+Register one xref:refguide:applib:index/services/motd/MessageOfTheDayProvider.adoc[MessageOfTheDayProvider] as an application service.
+The provider returns either one candidate xref:refguide:applib:index/services/motd/MessageOfTheDay.adoc[MessageOfTheDay] or an empty `Optional`.
+
+[source,java]
+----
+@Service
+public class OperationalMessageProvider implements MessageOfTheDayProvider {
+
+    @Override
+    public Optional<MessageOfTheDay> getMessageOfTheDay() {
+        return Optional.of(new MessageOfTheDay(
+                "Scheduled update at 19:00",
+                "<p>The application will be briefly unavailable.</p>",
+                Instant.parse("2026-08-26T18:30:00Z"),
+                Duration.ofHours(2)));
+    }
+}
+----
+
+The title is rendered as escaped plain text.
+The detail is rendered as trusted, unsanitized HTML and therefore must be application-authored rather than derived from untrusted end-user input.
+
+== Scheduling and refresh
+
+A message is active from its `displayFrom` instant, inclusive, until `displayFrom + displayDuration`, exclusive.
+The display duration must be positive, and construction fails if the derived end is outside the range supported by `Instant`.
+
+The Wicket footer asks the provider and evaluates the candidate against `ClockService` during each render.
+A message that changes, starts, or expires is therefore reflected after the next request that renders the existing page.
+An otherwise idle browser page is not updated by polling or a client-side timer.
+
+== Footer and dialog behavior
+
+The banner uses component-scoped CSS and requires no additions to the application's `application.css`.
+Long titles remain on one line and are truncated with an ellipsis so the other footer controls remain available.
+When no message is active, the credits, version, warning, and theme controls remain right-aligned.
+
+The detail dialog renders above its backdrop and supports its close control and configured keyboard dismissal.
+The history dropdown can be displayed alongside the MOTD by setting xref:refguide:config:sections/causeway.viewer.wicket.adoc#causeway.viewer.wicket.bookmarked-pages.show-drop-down-on-footer[causeway.viewer.wicket.bookmarked-pages.show-drop-down-on-footer] to `true`.
+That property now defaults to `false`, so applications upgrading from a configuration that relied on the old default must opt in explicitly to restore footer history.
