@@ -1,6 +1,6 @@
 # Verification for CAUSEWAY-4096
 
-The local integration uses framework revision `30b6ebed614164f16c6ecbca245a54011f6c947d`, viewer `4e1ea52cdecfd1ea2b98efd3d9c3fd778edb4c3d` and parent pin `5de32eaae86`.
+The local integration uses framework revision `c3275c156c188b92ba62ab81cb615fc934b3a57b`, viewer `f08a0c1eda67b1dc8157a88d5a8c829777b2a0d1` and parent pin `4b3eafe74f6`.
 The two pins remain local.
 Make the framework extension reachable before the viewer revision, then make the viewer revision reachable before publishing the parent pin.
 Preserve those commit IDs or update and retest the dependent pins.
@@ -33,7 +33,7 @@ The mock servlet checks do not establish live browser compatibility.
 
 ## Follow-up after independent review
 
-At `30b6ebed614` the framework excludes the transitive Spring Boot security starter and makes its own starter dependency optional.
+At `c3275c156c1` the framework excludes the transitive Spring Boot security starter and makes its own starter dependency optional.
 Existing HTMX and Vue hosts supply the starter explicitly.
 The rebased viewer CI pin includes the corrected dependency graph.
 
@@ -43,9 +43,9 @@ The external BOM consumer compiled again without spring-boot-starter-security.
 All nine bridge tests, 24 host security tests and both secured application mock servlet checks passed with the corrected dependency graph.
 The final scoped verify passed the bridge and bootstrapping suites with one existing skip in SpringServiceProvisioningTest.
 
-## Verification after rebase
+## First full-access run
 
-The framework baseline is `62fe460da91` and the viewer baseline is `de47a3d`.
+This run used the framework baseline `62fe460da91` and viewer baseline `de47a3d`.
 The framework and viewer branches are both named `CAUSEWAY-4096-secman-spring`.
 The viewer verification script used a separate checkout at its recorded framework revision and a Maven repository seeded with third-party dependencies only.
 The external BOM consumer compiled again against that installation.
@@ -62,3 +62,22 @@ The generated SecMan, HTMX and Vue links resolved in both directions and the 75 
 - Both ordinary browser selections passed.
   The first HTMX run reported two HTTP 404 responses for owner resources during the disposable owner deletion test.
   The complete HTMX selection passed on rerun without source changes.
+
+## Rebase onto the primer documentation merge
+
+The final framework baseline is `a4dea92d584` and the viewer baseline remains `de47a3d`.
+The viewer references the framework commit containing the opt-in correction, before the framework updates its viewer pin.
+The verification playbook produced the same 79 errors and 18 warnings as the new framework baseline.
+Links between the generated setup, authentication, HTMX and Vue pages resolved in both directions.
+
+The final run passed all of the following checks using Maven 3.9.13 and JDK 21.
+
+- Viewer CI `bash .github/verify.sh "$CAUSEWAY" "$repo"` installed the pinned framework and passed standalone validation and clean verification.
+- The external BOM consumer compiled with the versionless extension dependency.
+- The combined `-Pviewer-webcomponents` reactor passed `test-compile` and `verify` across 70 projects, including nine bridge tests, 24 host security tests and 413 Node tests.
+- The scoped `-Dmodule-all` bootstrapping verification passed across 78 projects, including the opt-in regression test, with one existing SpringServiceProvisioningTest skip.
+- Separate secured and ordinary Petclinic runs passed all 18 integration tests and 22 Chromium tests without skips.
+  The ordinary HTMX deletion test passed again.
+
+Maven reported duplicate wicket-tester declarations already present on the framework baseline.
+The combined build also emitted a profile activation warning despite including and verifying the complete ten-project viewer reactor.
