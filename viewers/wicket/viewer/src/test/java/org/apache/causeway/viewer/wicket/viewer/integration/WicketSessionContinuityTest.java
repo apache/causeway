@@ -148,7 +148,27 @@ class WicketSessionContinuityTest {
     void freshExternalContextForSameUserContinuesSession() throws Exception {
         var cookie = request("alice", request("start", null, "anonymous"), "alice");
         assertEquals(cookie, request("alice", cookie, "alice"));
-        request("bob", cookie, "bob");
+    }
+
+    @Test
+    void externalSignInAndPrincipalChangesRenewTheSession() throws Exception {
+        var anonymous = request("start", null, "anonymous");
+        var alice = request("alice", anonymous, "alice");
+        assertNotEquals(anonymous, alice);
+        request("read", anonymous, "anonymous");
+        var bob = request("bob", alice, "bob");
+        assertNotEquals(alice, bob);
+        request("read", alice, "anonymous");
+        request("read", bob, "bob");
+    }
+
+    @Test
+    void changingAuthenticationSourceRenewsTheSessionForTheSameName() throws Exception {
+        var local = request("credentials", request("start", null, "anonymous"), "alice");
+        var external = request("alice", local, "alice");
+        assertNotEquals(local, external);
+        request("read", local, "anonymous");
+        request("read", external, "alice");
     }
 
     @Test
@@ -156,6 +176,7 @@ class WicketSessionContinuityTest {
         var anonymous = request("start", null, "anonymous");
         var first = request("credentials", anonymous, "alice");
         assertNotEquals(anonymous, first);
+        request("read", anonymous, "anonymous");
         var second = request("credentials", first, "alice");
         assertNotEquals(first, second);
         request("read", first, "anonymous");
