@@ -17,6 +17,8 @@ Through such means the xref:background-context-and-theory.adoc#ubiquitous-langua
 
 TIP: This is the reason why Apache Causeway' default is xref:properties-collections-actions.adoc#editable-properties[non-editable properties]: to encourage this sort of "knowledge crunching".
 
+If an action needs related data for every item in a collection, an xref:application-priming-hooks.adoc[action primer] can preload it after validation and before the method runs.
+
 You can find further discussion on when and why you should write actions xref:overview.adoc#actions[earlier].
 
 

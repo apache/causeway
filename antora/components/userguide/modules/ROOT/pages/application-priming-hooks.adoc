@@ -1,13 +1,55 @@
-= Application Priming Hooks
+= Application Priming Hooks — Optimising Data Loading
 :Notice: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements. See the NOTICE file distributed with this work for additional information regarding copyright ownership. The ASF licenses this file to you under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0 . Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 
-Applications can register selected synchronous preloading callbacks before ordinary actions and authorized Wicket domain-object page preparation.
-These callbacks can load objects likely to be needed into the current ORM persistence context, reducing repeated lazy-loading queries during the following work.
-The framework does not choose a batch-fetching strategy or open a separate transaction for a primer.
+If an action or a Wicket page issues a separate query for each item in a collection, an application _primer_ can load the related data in advance.
+A primer is a synchronous callback that runs in the same persistence context as the work it prepares.
+
+[#n-plus-one]
+== Recognising an N+1 query problem
+
+Suppose that approving an invoice checks the price of every product on its lines.
+The Wicket page for the invoice also shows each product's name.
+With lazy loading, a single query for the lines can trigger another query for each distinct product as the application reads its price or name.
+For 20 lines with 20 different products, that can mean 21 queries if the products are uncached and the ORM fetches them individually.
+
+If you control the query that loads the lines, you can fetch the products with them.
+If Causeway already has the invoice and only certain operations need the products, register a primer for those operations.
+For example, the following method in `InvoiceRepository` uses the current JPA `EntityManager` to fetch the lines and their products together.
+
+[source,java]
+----
+public void loadRelated(Invoice invoice) {
+    entityManager.createQuery("""
+            select l from InvoiceLine l
+            left join fetch l.product
+            where l.invoice = :invoice
+            """, InvoiceLine.class)
+        .setParameter("invoice", invoice)
+        .getResultList();
+}
+----
+
+The method discards the result list because the persistence context retains the managed lines and their products.
+Accessing `invoice.getLines()` may still issue a collection query.
+The saving comes from avoiding individual product lookups.
+
+Enable SQL logging and compare the same action or page with and without the primer, starting each run with a fresh persistence context and equivalent cache state.
+Look for repeated product selects and include the primer's own query in the comparison.
+
+[#choosing]
+== Choosing where to load data
+
+* Use a fetch join or an ORM batch fetch setting when callers routinely need the same related data.
+* Use an action or view primer when the extra data is specific to an operation or page.
+This lets other callers keep lazy loading.
+* Use an xref:events.adoc[event subscriber] to react to a business event, such as sending a notification after approval.
+Keep business effects out of primers because the framework can call them again on a later request.
 
 == Registering primers
 
-Implement `org.apache.causeway.applib.services.priming.PrimingRegistrar` as an application service:
+Implement `PrimingRegistrar` as an application service.
+Here, approval, recalculation and display share the query above.
+Sending an invoice uses a separate repository method that takes the selected delivery mode.
 
 [source,java]
 ----
@@ -32,7 +74,7 @@ public class InvoicePrimers implements PrimingRegistrar {
             var mode = arguments.get(0, DeliveryMode.class);
             invoices.loadForDelivery(invoice, mode);
         });
-        registry.view(Invoice.class, invoices::loadForDisplay);
+        registry.view(Invoice.class, invoices::loadRelated);
     }
 }
 ----
