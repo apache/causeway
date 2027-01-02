@@ -9,7 +9,7 @@ It is also possible to use _SecMan_ in conjunction to use an alternative impleme
 
 * xref:security:spring:about.adoc[Spring]
 +
-for more details, see xref:setting-up-with-spring-oauth2.adoc[]
+See xref:authentication-spring.adoc[local SecMan accounts] or xref:setting-up-with-spring-oauth2.adoc[].
 
 * xref:security:keycloak:about.adoc[Keycloak].
 +

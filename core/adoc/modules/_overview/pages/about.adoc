@@ -2423,12 +2423,6 @@ skinparam rectangle<<Viewer.ApacheCausewayViewerWebComponentsHTMXSecManSecurity>
   BorderColor #2e6295
   shadowing false
 }
-skinparam rectangle<<Viewer.ApacheCausewayViewerWebComponentsSecManSpringSecurityBridge>> {
-  BackgroundColor #438dd5
-  FontColor #fffffe
-  BorderColor #2e6295
-  shadowing false
-}
 skinparam rectangle<<Viewer.ApacheCausewayViewerWebComponentsSharedPetclinicDomain>> {
   BackgroundColor #438dd5
   FontColor #fffffe
@@ -2466,7 +2460,6 @@ skinparam rectangle<<Viewer>> {
 }
 
 rectangle "Viewer\n<size:10>[Software System]</size>" <<Viewer>> {
-  rectangle "==Apache Causeway Viewer - Web Components (SecMan Spring Security Bridge)\n<size:10>[Container: packaging: jar]</size>" <<Viewer.ApacheCausewayViewerWebComponentsSecManSpringSecurityBridge>> as Viewer.ApacheCausewayViewerWebComponentsSecManSpringSecurityBridge
   rectangle "==Apache Causeway Viewer - Web Components (Vue Integration)\n<size:10>[Container: packaging: jar]</size>" <<Viewer.ApacheCausewayViewerWebComponentsVueIntegration>> as Viewer.ApacheCausewayViewerWebComponentsVueIntegration
   rectangle "==Apache Causeway Viewer - Web Components (Vue SecMan Security)\n<size:10>[Container: packaging: jar]</size>" <<Viewer.ApacheCausewayViewerWebComponentsVueSecManSecurity>> as Viewer.ApacheCausewayViewerWebComponentsVueSecManSecurity
   rectangle "==Apache Causeway Viewer - Web Components\n<size:10>[Container: packaging: pom]</size>" <<Viewer.ApacheCausewayViewerWebComponents>> as Viewer.ApacheCausewayViewerWebComponents
@@ -2486,7 +2479,6 @@ Viewer.ApacheCausewayViewerWebComponents .[#707070,thickness=2].> Viewer.ApacheC
 Viewer.ApacheCausewayViewerWebComponents .[#707070,thickness=2].> Viewer.ApacheCausewayViewerWebComponentsHTMXPetclinicSample : "<color:#707070>"
 Viewer.ApacheCausewayViewerWebComponents .[#707070,thickness=2].> Viewer.ApacheCausewayViewerWebComponentsSharedPetclinicDomain : "<color:#707070>"
 Viewer.ApacheCausewayViewerWebComponents .[#707070,thickness=2].> Viewer.ApacheCausewayViewerWebComponentsVuePetclinicSample : "<color:#707070>"
-Viewer.ApacheCausewayViewerWebComponents .[#707070,thickness=2].> Viewer.ApacheCausewayViewerWebComponentsSecManSpringSecurityBridge : "<color:#707070>"
 Viewer.ApacheCausewayViewerWebComponents .[#707070,thickness=2].> Viewer.ApacheCausewayViewerWebComponentsVueIntegration : "<color:#707070>"
 Viewer.ApacheCausewayViewerWebComponents .[#707070,thickness=2].> Viewer.ApacheCausewayViewerWebComponentsVueSecManSecurity : "<color:#707070>"
 @enduml
@@ -2557,7 +2549,7 @@ Directory: /viewers/webcomponents/htmx-security-secman
 org.apache.causeway.core:causeway-core-config:jar:<managed> +
 org.apache.causeway.extensions:causeway-extensions-secman-applib:jar:<managed> +
 org.apache.causeway.viewer:causeway-viewer-webcomponents-htmx:jar:${project.version} +
-org.apache.causeway.viewer:causeway-viewer-webcomponents-security-secman:jar:${project.version} +
+org.apache.causeway.extensions:causeway-extensions-secman-authentication-spring:jar:<managed> +
 org.assertj:assertj-core:jar:<managed> +
 org.hamcrest:hamcrest:jar:<managed> +
 org.junit.jupiter:junit-jupiter-api:jar:<managed> +
@@ -2685,25 +2677,6 @@ org.springframework.boot:spring-boot-test:jar:<managed> +
 org.webjars:font-awesome:jar:7.3.0 +
 ****
 
-|Apache Causeway Viewer - Web Components (SecMan Spring Security Bridge)
-[source,yaml]
-----
-Group: org.apache.causeway.viewer
-Artifact: causeway-viewer-webcomponents-security-secman
-Type: jar
-Directory: /viewers/webcomponents/security-secman
-----
-|.Dependencies
-****
-org.apache.causeway.extensions:causeway-extensions-secman-applib:jar:<managed> +
-org.apache.causeway.extensions:causeway-extensions-secman-integration:jar:<managed> +
-org.apache.causeway.security:causeway-security-spring:jar:<managed> +
-org.assertj:assertj-core:jar:<managed> +
-org.junit.jupiter:junit-jupiter-api:jar:<managed> +
-org.mockito:mockito-core:jar:<managed> +
-org.springframework.boot:spring-boot-starter-security:jar:<managed> +
-****
-
 |Apache Causeway Viewer - Web Components (Vue Integration)
 [source,yaml]
 ----
@@ -2725,7 +2698,7 @@ Directory: /viewers/webcomponents/vue-security-secman
 |.Dependencies
 ****
 org.apache.causeway.core:causeway-core-config:jar:<managed> +
-org.apache.causeway.viewer:causeway-viewer-webcomponents-security-secman:jar:${project.version} +
+org.apache.causeway.extensions:causeway-extensions-secman-authentication-spring:jar:<managed> +
 org.assertj:assertj-core:jar:<managed> +
 org.hamcrest:hamcrest:jar:<managed> +
 org.junit.jupiter:junit-jupiter-api:jar:<managed> +
@@ -4470,6 +4443,12 @@ skinparam rectangle<<Extensions.ApacheCausewayExtSecManDelegatedusingSpringOauth
   BorderColor #2e6295
   shadowing false
 }
+skinparam rectangle<<Extensions.ApacheCausewayExtSecManSpringAuthentication>> {
+  BackgroundColor #438dd5
+  FontColor #fffffe
+  BorderColor #2e6295
+  shadowing false
+}
 skinparam rectangle<<Extensions.ApacheCausewayExtSecManEncryptionUsingSpring>> {
   BackgroundColor #438dd5
   FontColor #fffffe
@@ -4625,6 +4604,7 @@ rectangle "Extensions\n<size:10>[Software System]</size>" <<Extensions>> {
   rectangle "==Apache Causeway Ext - Sec Man Applib\n<size:10>[Container: packaging: jar]</size>" <<Extensions.ApacheCausewayExtSecManApplib>> as Extensions.ApacheCausewayExtSecManApplib
   rectangle "==Apache Causeway Ext - Sec Man Delegated (using Spring Oauth2)\n<size:10>[Container: packaging: jar]</size>" <<Extensions.ApacheCausewayExtSecManDelegatedusingSpringOauth2>> as Extensions.ApacheCausewayExtSecManDelegatedusingSpringOauth2
   rectangle "==Apache Causeway Ext - Sec Man Encryption (Using jbcrypt)\n<size:10>[Container: packaging: jar]</size>" <<Extensions.ApacheCausewayExtSecManEncryptionUsingjbcrypt>> as Extensions.ApacheCausewayExtSecManEncryptionUsingjbcrypt
+  rectangle "==Apache Causeway Ext - Sec Man Spring Authentication\n<size:10>[Container: packaging: jar]</size>" <<Extensions.ApacheCausewayExtSecManSpringAuthentication>> as Extensions.ApacheCausewayExtSecManSpringAuthentication
   rectangle "==Apache Causeway Ext - Sec Man Encryption (Using Spring)\n<size:10>[Container: packaging: jar]</size>" <<Extensions.ApacheCausewayExtSecManEncryptionUsingSpring>> as Extensions.ApacheCausewayExtSecManEncryptionUsingSpring
   rectangle "==Apache Causeway Ext - Sec Man Integration\n<size:10>[Container: packaging: jar]</size>" <<Extensions.ApacheCausewayExtSecManIntegration>> as Extensions.ApacheCausewayExtSecManIntegration
   rectangle "==Apache Causeway Ext - Sec Man Persistence (Using JPA)\n<size:10>[Container: packaging: jar]</size>" <<Extensions.ApacheCausewayExtSecManPersistenceUsingJPA>> as Extensions.ApacheCausewayExtSecManPersistenceUsingJPA
@@ -4674,6 +4654,7 @@ Extensions.ApacheCausewayExtpdfjsWicket .[#707070,thickness=2].> Extensions.Apac
 Extensions.ApacheCausewayExtSecMan .[#707070,thickness=2].> Extensions.ApacheCausewayExtSecManApplib : "<color:#707070>"
 Extensions.ApacheCausewayExtSecMan .[#707070,thickness=2].> Extensions.ApacheCausewayExtSecManDelegatedusingSpringOauth2 : "<color:#707070>"
 Extensions.ApacheCausewayExtSecMan .[#707070,thickness=2].> Extensions.ApacheCausewayExtSecManEncryptionUsingjbcrypt : "<color:#707070>"
+Extensions.ApacheCausewayExtSecMan .[#707070,thickness=2].> Extensions.ApacheCausewayExtSecManSpringAuthentication : "<color:#707070>"
 Extensions.ApacheCausewayExtSecMan .[#707070,thickness=2].> Extensions.ApacheCausewayExtSecManEncryptionUsingSpring : "<color:#707070>"
 Extensions.ApacheCausewayExtSecMan .[#707070,thickness=2].> Extensions.ApacheCausewayExtSecManIntegration : "<color:#707070>"
 Extensions.ApacheCausewayExtSecMan .[#707070,thickness=2].> Extensions.ApacheCausewayExtSecManPersistenceUsingJPA : "<color:#707070>"
@@ -5138,6 +5119,25 @@ org.mindrot:jbcrypt:jar:<managed> +
 .Document Index Entries
 ****
 xref:refguide:extensions:index/secman/encryption/jbcrypt/CausewayModuleExtSecmanEncryptionJbcrypt.adoc[CausewayModuleExtSecmanEncryptionJbcrypt], xref:refguide:extensions:index/secman/encryption/jbcrypt/services/PasswordEncoderUsingJBcrypt.adoc[PasswordEncoderUsingJBcrypt]
+****
+
+|Apache Causeway Ext - Sec Man Spring Authentication
+[source,yaml]
+----
+Group: org.apache.causeway.extensions
+Artifact: causeway-extensions-secman-authentication-spring
+Type: jar
+Directory: /extensions/security/secman/authentication-spring
+----
+|.Dependencies
+****
+org.apache.causeway.extensions:causeway-extensions-secman-applib:jar:<managed> +
+org.apache.causeway.extensions:causeway-extensions-secman-integration:jar:<managed> +
+org.apache.causeway.security:causeway-security-spring:jar:<managed> +
+org.assertj:assertj-core:jar:<managed> +
+org.junit.jupiter:junit-jupiter-api:jar:<managed> +
+org.mockito:mockito-core:jar:<managed> +
+org.springframework.boot:spring-boot-starter-security:jar:<managed> +
 ****
 
 |Apache Causeway Ext - Sec Man Encryption (Using Spring)
