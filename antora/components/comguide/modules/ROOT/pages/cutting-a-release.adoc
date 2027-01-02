@@ -98,7 +98,13 @@ However, the website should be generated referencing all appropriate releases.
 The Apache Release Audit Tool `RAT` (from the http://creadur.apache.org[Apache Creadur] project) checks for missing license header files.
 The parent `pom.xml` of each releasable module specifies the RAT Maven plugin, with a number of custom exclusions.
 
-We run the tool runs over all submodules, including non-released modules.
+For a release started in link:https://github.com/apache/causeway-workspace/blob/main/README.adoc[causeway-workspace] with procedure schema 5, run `./build.sh release run candidate.licences` when prompted.
+The pinned container runs RAT and the missing licence check below on archived Core and Web Components sources.
+Review `rat-errors.txt`, `licences.txt` and `run.log` in the reported local directory.
+Correct findings in the owning repositories, select the reviewed commits and follow the workspace recovery and candidate refresh instructions before retrying.
+Changes to a working tree alone do not affect a pinned check.
+
+For the manual path run RAT over all submodules, including non-released modules.
 To run the RAT tool, use:
 
 [source,bash,subs="attributes+"]
@@ -110,7 +116,7 @@ mvnd -Dapache-release org.apache.rat:apache-rat-plugin:check -D rat.numUnapprove
 /usr/bin/find . -name rat.xml -exec sh -c '
   for f do
     xmlstarlet sel -t \
-      -m "//resource[license-approval[@name=\"false\"]]" \
+      -m "//resource[license[@approval=\"false\"]]" \
       -v "@name" -n "$f"
   done
 ' sh {} + >/tmp/rat-errors.txt  # <.>
@@ -118,8 +124,8 @@ mvnd -Dapache-release org.apache.rat:apache-rat-plugin:check -D rat.numUnapprove
 cat /tmp/rat-errors.txt
 ----
 
-<.> The command writes out a `target\rat.xml` for each submodule.
-Invalida licenses are flagged.
+<.> The command writes out a `target/rat.xml` for each submodule.
+RAT 0.18 flags unapproved licences on the `license` element.
 
 <.> Collates all the errors.
 
@@ -187,6 +193,15 @@ Update if there has been a new version of this parent.
 
 === Update and preview website
 
+For the schema 5 workspace path run `./build.sh release run candidate.website` when ready, then `./build.sh release preview`.
+Open http://127.0.0.1:5000/docs/latest/about.html and inspect the generated configuration pages.
+Review the build log for AsciiDoc errors and broken links.
+The preview uses pinned sources and UI with checked-in examples and project indexes.
+It does not refresh the causewaystuff indexes or publish to staging.
+Use the manual path to regenerate examples and project indexes before release.
+
+.Manual preview
+
 The next step is to generate the website, ensuring that the config, examples, projdoc (system overview and global index) are all updated.
 
 * Make sure doc-tooling is set up, as per xref:release-process-prereqs.adoc#doc-tooling[these procedures]
@@ -198,7 +213,7 @@ The next step is to generate the website, ensuring that the config, examples, pr
 ./preview.sh
 ----
 +
-NOTE: this now runs `mvnd clean install -pl core/config` automatically.
+NOTE: The preview script builds `core/config` automatically.
 
 
 Check for any AsciiDoc errors, and fix.
