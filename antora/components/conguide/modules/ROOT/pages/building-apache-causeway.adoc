@@ -353,13 +353,12 @@ The viewer handles its own POMs, npm manifests and lockfiles, and Actions.
 Check each repository's Dependabot update logs for skipped directories and unresolved parents.
 Treat version updates, vulnerability alerts and automated security fixes as three separate controls.
 
-The viewer records a compatible Causeway commit in `.github/framework-revision`.
-Its pull request build installs the supplemental model and core from that commit in a fresh Maven repository before verifying against the resulting local snapshot.
-A separate build checks core main daily, on viewer main pushes and on manual dispatch.
-On success it can refresh one viewer baseline PR and request auto-merge subject to repository rules.
-A failed check leaves the recorded baseline available for other viewer PRs.
+Causeway and the viewer share a release lifecycle.
+On pushes, pull requests, daily checks and manual runs, viewer CI checks out Causeway `main` once and logs both revisions.
+It installs the supplemental model and core without the viewer into a fresh Maven repository, then verifies the viewer against those artifacts.
+If a core change breaks a viewer PR, use the logged pair to reproduce the failure.
 
-Neither viewer dependencies nor baseline changes advance the Causeway pin.
+Viewer CI leaves the Causeway gitlink unchanged.
 Group compatible viewer updates by selecting a reviewed descendant as described above.
 Include the child PRs, both SHAs and the following check results in the parent review.
 In a fresh Causeway clone, set `reviewed_sha` to the full published viewer commit SHA.

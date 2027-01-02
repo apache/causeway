@@ -45,7 +45,6 @@ ${bold}Commands${reset}
 ${bold}Reading the table${reset}
   Expected         Submodule commit recorded in Core HEAD.
   Actual           Commit checked out in the submodule.
-  Core baseline    Core revision each of those viewer commits tests against.
 
 ${bold}Review an update${reset}
   ./submodules.sh update           # Review the proposed revisions
@@ -75,18 +74,6 @@ row() {
     printf '%-21s  %-12s  %-12s  %-10s  %-7s  %-14s  %-12s  %8s  %s\n' "$@"
 }
 
-baseline() {
-    local sha
-    if [[ $2 =~ ^[0-9a-f]{40}$ ]] && sha=$(git -C "$1" show "$2:.github/framework-revision" 2>/dev/null); then
-        [[ $sha =~ ^[0-9a-f]{40}$ ]] || die "Invalid viewer framework revision at $2"
-        echo "$sha"
-    else
-        echo -
-    fi
-}
-
-# Return behind and age to the caller. Baseline comparisons use local copies
-# so they cannot affect the fast-forward check for the viewer.
 comparison() {
     local path=$1 pin=$2 tip=$3 stamp seconds counts ahead
     age=- behind=-
@@ -113,23 +100,6 @@ fetch_tip() {
     git -C "$1" fetch --quiet --no-tags --no-prune --no-recurse-submodules \
         --no-write-fetch-head --refmap= origin "+refs/heads/$2:refs/remotes/origin/$2" ||
         die "$1: fetch failed for origin/$2"
-}
-
-report_baseline() {
-    local expected checked_out proposed core_tip behind age
-    expected=$(baseline "$1" "$2")
-    checked_out=$(baseline "$1" "$3")
-    proposed=$(baseline "$1" "$4")
-    if [[ $option == --fetch ]] && git remote get-url origin >/dev/null 2>&1; then
-        fetch_tip . main
-    fi
-    core_tip=$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || echo -)
-    comparison . "$expected" "$core_tip"
-    row '  Core baseline' "${expected:0:12}" "${checked_out:0:12}" - - \
-        origin/main "${core_tip:0:12}" "$behind" "$age"
-    if [[ $4 != - && $proposed != "$expected" ]]; then
-        echo "  Viewer upstream uses Core baseline ${proposed:0:12}"
-    fi
 }
 
 check_position() {
@@ -191,9 +161,6 @@ while IFS= read -r key; do
         "origin/$target" "${tip:0:12}" "$behind" "$age"
     if [[ $actual != "$staged" ]]; then
         echo "  Staged pin: ${staged:0:12} differs from checkout"
-    fi
-    if [[ $path == viewers/webcomponents ]]; then
-        report_baseline "$path" "$pin" "$actual" "$tip"
     fi
     if [[ $mode == update ]]; then
         [[ $behind =~ ^[0-9]+$ ]] || die "$path: cannot fast-forward ($behind)"
