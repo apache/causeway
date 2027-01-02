@@ -12,7 +12,7 @@
 - [x] 2.1 Select a compatible framework revision for standalone viewer CI and replace the two host dependencies, module imports and provider qualifiers.
 - [x] 2.2 Remove the shared viewer module and its reactor entry and adjust viewer test inventories and library counts.
 - [x] 2.3 Retain the viewer-specific contracts and point the viewer ownership index and superseded bridge draft to the framework capability.
-- [ ] 2.4 Run standalone verification against clean framework artifacts and check that neither host resolves the old bridge.
+- [x] 2.4 Run standalone verification against clean framework artifacts and check that neither host resolves the old bridge.
 - [x] 2.5 Select the verified viewer revision in Causeway and adjust scripts/ci/viewer-tests.list and related reactor checks to reflect test ownership.
 
 ## 3. Document and verify integration
@@ -20,5 +20,5 @@
 - [x] 3.1 Add SecMan guide and navigation entries with Maven coordinates, imports, persistence and encoder prerequisites and an example without a viewer.
 - [x] 3.2 Update both viewer guides and migration instructions for direct consumers, including qualifier changes, custom providers and session compatibility.
 - [x] 3.3 Build the integrated documentation and verify links between the extension and host guides.
-- [ ] 3.4 Verify the combined reactor with the viewer profile and an isolated repository and confirm the framework and host test reports include all expected suites.
-- [ ] 3.5 Run secured HTMX and Vue Petclinic integration and Chromium suites and check login failures, protected routes, session migration, CSRF, GraphQL identity and logout.
+- [x] 3.4 Verify the combined reactor with the viewer profile and an isolated repository and confirm the framework and host test reports include all expected suites.
+- [x] 3.5 Run secured HTMX and Vue Petclinic integration and Chromium suites and check login failures, protected routes, session migration, CSRF, GraphQL identity and logout.

@@ -67,7 +67,7 @@ mvn -Dmaven.repo.local="$repo" -Prun-sample-vue-petclinic-secured -pl sample-vue
 
 **Then** confirm the framework bridge suite and every named viewer suite ran without skips.
 Check that the five viewer libraries exclude the old bridge and both hosts use the framework extension.
-The full browser journeys remain *unverified* in the restricted environment.
+The secured integration and Playwright suites passed on both hosts after loopback access was enabled.
 
 Result:
 
@@ -81,7 +81,7 @@ Open a pet, inspect authenticated GraphQL requests and sign out from the menu.
 **Then** login restores the protected route with a new session identifier, the user menu reflects the authenticated identity and GraphQL requests carry CSRF tokens.
 Logout invalidates the session and the protected page requires login again.
 Stop each server and remove the disposable clone after testing.
-These browser outcomes remain *unverified* here.
+The automated browser journeys cover these outcomes on both hosts.
 
 Result:
 
