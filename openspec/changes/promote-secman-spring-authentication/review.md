@@ -1,11 +1,11 @@
 # Independent review of promote-secman-spring-authentication
 
-I reviewed the framework from `a4dea92d584` through `754a5a31c20` in tree4.
-The implementation comprises proposal `810062ae409`, extension `a9f6ab7b411`, Boot opt-in correction `c3275c156c1` and viewer selection `4b3eafe74f6`.
-I excluded the unrelated CAUSEWAY-4056 planning commits `cb3dcaca84d` and `e73aa317b52`.
-I compared viewer baseline `de47a3d` with `5738ce2` and verified that its standalone CI selects the corrected framework revision.
-For the CodeAnt follow-up I reviewed framework `2360df95a4b..754a5a31c20` and viewer `f08a0c1..5738ce2`.
-Both working trees were clean at the start of this refresh.
+I reviewed framework merge `6df701c3e94` against its first parent `40a00521ec4` in tree4.
+The framework changes include proposal `29c51f59021`, extension `25abb93b3eb`, Boot opt-in fix `0cf5fe8eaa6`, initial viewer selection `43454acb6a5`, login failure clarification `c25db1978c3` and final viewer selection `be0e424470e`.
+I excluded the unrelated CAUSEWAY-4056 planning commits `b324ed9cb36` and `d199bd93f6c`.
+I compared viewer baseline `de47a3d` with the final gitlink `e80cc39` and its merge `cb7b312`.
+The local viewer checkout was at the merge when review began and contained no edits.
+I inspected the previous report and verification notes, including the incremental changes since the CodeAnt review.
 
 ## Regressions introduced by this change
 
@@ -25,9 +25,9 @@ Consider a separate idempotence test and append only missing role names.
 
 ### Resolved P1 Prevent implicit Spring Boot authentication on the new dependency path
 
-At `a9f6ab7b411` the extension brought in Boot servlet security directly and through `security/spring/pom.xml:59`.
+At `25abb93b3eb` the extension brought in Boot servlet security directly and through `security/spring/pom.xml:59`.
 The mock Vue Petclinic bypass smoke test detected an unwanted `springSecurityFilterChain` before the fix.
-Commit `c3275c156c1` excludes the transitive starter and marks the direct one optional in `extensions/security/secman/authentication-spring/pom.xml:39-62`.
+Commit `0cf5fe8eaa6` excludes the transitive starter and marks the direct one optional in `extensions/security/secman/authentication-spring/pom.xml:39-62`.
 The prerequisite is documented in `extensions/security/secman/adoc/modules/secman/pages/authentication-spring.adoc:12-14`.
 The updated external consumer classpath contains the extension and excludes both the Boot security starter and Boot security auto-configuration artifact.
 The bypass smoke test passed after the change.
@@ -78,6 +78,21 @@ I reran strict change validation and whitespace checks for the incremental range
 I checked that the rendered guide includes both exception types and the custom handler advice at `extensions/security/secman/adoc/modules/secman/pages/authentication-spring.adoc:54-61`.
 The 79 Antora errors and 18 warnings matched the previous run by level, source path and message.
 
-The viewer CI pin at `viewers/webcomponents/.github/framework-revision:1` remains `c3275c156c1`.
-At review time the local viewer branch was one commit ahead of its remote-tracking branch.
-Confirm that `5738ce2` is remotely retrievable before publishing the updated parent gitlink.
+### Final merged pins and archive readiness
+
+No new findings.
+I compared the prior review revision `754a5a31c20` with the framework merge and found only OpenSpec records and the viewer gitlink changed.
+The viewer delta from `5738ce2` to `e80cc39` updates its framework selection and the historical specification link.
+I confirmed that `viewers/webcomponents/.github/framework-revision:1` selects `0cf5fe8eaa6` and the specification referenced by `viewers/webcomponents/migration/ownership.md:12` exists at that revision.
+Both selected commits are ancestors of their respective remote-tracking `origin/main` refs.
+This resolves the previous availability question.
+
+I checked the standalone retry log against both exact pins.
+The retry passed framework installation, viewer validation and clean verification of all ten viewer projects, including 32 host security tests and 413 Node tests.
+The broader combined and browser results above are from the preceding runs.
+The upstream duplicate Wicket tester declarations at `bom/pom.xml:1501,1549` in `40a00521ec4` predate this change.
+I reran strict change validation and whitespace checks for both merged ranges and the framework working tree and index.
+
+The viewer merge and its selected parent have identical Git trees.
+Integrated documentation checks in `scripts/ci/_adoc-antora.sh:42-46` compare commit identifiers, so use the exact gitlink for that build.
+No outstanding authentication requirement blocks archive.
