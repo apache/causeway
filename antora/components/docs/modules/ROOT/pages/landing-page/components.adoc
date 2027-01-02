@@ -15,11 +15,18 @@ The xref:security:ROOT:about.adoc[Security Guide] describes the security archite
 
 == Viewers
 
-The framework provides three viewers that will automatically render the domain objects in your application into the presentation layer:
+Choose how to present your domain objects to users or expose them to other applications.
 
 * xref:vw:ROOT:about.adoc[Web UI (Wicket)]
 +
 Provides a human-usable UI, implemented using https://wicket.apache.org[Apache Wicket], and styled using Bootstrap.
+
+ifdef::with-webcomponents[]
+* xref:webcomponents:ROOT:about.adoc[Web Component Viewers]
++
+Use xref:webcomponents:ROOT:htmx/getting-started.adoc[HTMX] for server-rendered navigation or xref:webcomponents:ROOT:vue/getting-started.adoc[Vue] for a client-side router.
+Both use the rich GraphQL schema for object views and actions.
+endif::[]
 
 * xref:gqlv:ROOT:about.adoc[GraphQL API]
 +
