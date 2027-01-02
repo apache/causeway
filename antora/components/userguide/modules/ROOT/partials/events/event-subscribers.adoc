@@ -6,7 +6,9 @@
 
 Domain services acting as xref:events.adoc[event] subscribers can subscribe to xref:userguide:ROOT:events.adoc#lifecycle-events[lifecycle] events, influencing the rendering and behaviour of other objects.
 
-Behind the scenes this uses Spring's (in-memory) link:https://docs.spring.io/spring-framework/docs/current/spring-framework-reference/core.html#context-functionality-events-annotation[event bus], and so the way to subscribe is using Spring's `@EventListener` annotation.
+If you only need to preload data for an action or a Wicket page, see xref:application-priming-hooks.adoc#choosing[when to use a primer].
+
+Event subscribers use Spring's (in-memory) link:https://docs.spring.io/spring-framework/docs/current/spring-framework-reference/core.html#context-functionality-events-annotation[event bus], and so the way to subscribe is using Spring's `@EventListener` annotation.
 
 [source,java]
 ----

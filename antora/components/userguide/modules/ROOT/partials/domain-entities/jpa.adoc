@@ -10,6 +10,9 @@ This section shows a simple example.
 See the xref:pjpa:ROOT:about.adoc[JPA/Eclipselink object store] documentation for further information on annotating domain entities.
 
 
+If following lazy associations issues a query per row, see xref:application-priming-hooks.adoc#n-plus-one[how to recognise and reduce N+1 queries].
+
+
 == Class definition
 
 For the domain class itself, this will be the `@jakarta.persistence.Entity` annotation and probably the `@jakarta.persistence.Table` annotation, as well as others to define indices and queries.

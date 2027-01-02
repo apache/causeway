@@ -32,6 +32,10 @@ An example might be `InvoiceCalculationServices`.
 Properties and collections are the state that is maintained by domain entities (above), while actions can reside on either a domain entity or domain service.
 The framework automatically exposes this state and behaviour in the user interface (unless you otherwise suppress it).
 
+* xref:userguide:ROOT:application-priming-hooks.adoc[Application Priming Hooks — Optimising Data Loading]
++
+If an action or a Wicket page triggers a query for every row, a primer can preload related data before the action runs or the page renders.
+
 * xref:userguide:ROOT:ui-layout-and-hints.adoc[UI Layout & Hints]
 +
 As noted above, Apache Causeway applications do not require you to write code to render your domain objects in the UI; the framework provides a generic UI.
