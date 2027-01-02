@@ -32,11 +32,11 @@ Verify package metadata and contents independently of Maven version substitution
 A registry command is convenient but requires evidence that the matching package is available.
 This proposal does not authorise publication.
 
-### Use a single conditional menu entry
+### Link each viewer and the shared security extension
 
-Place Web Component Viewers beside Wicket under Components → Viewers.
-Link through `siteRootPath` to the generated Web Component Viewers overview, where readers choose HTMX or Vue.
-One overview link keeps the host comparison visible.
+Place Web UI (HTMX) and Web UI (Vue) beside Wicket under Components → Viewers.
+Link through `siteRootPath` to each getting-started guide and retain the shared overview on the framework pages.
+Link SecMan Spring Authentication under Extensions → Security even when both viewers are absent.
 Use the presence of the webcomponents component in the Antora site model to guard the header across all pages.
 Use the existing `with-webcomponents` guard for optional AsciiDoc cross-references.
 Use a temporary playbook override to preview the locally rebuilt bundle.

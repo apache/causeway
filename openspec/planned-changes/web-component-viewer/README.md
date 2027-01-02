@@ -12,6 +12,5 @@ Causeway retains the following framework proposals.
 - [analyze-rich-graphql-collection-query-pushdown](analyze-rich-graphql-collection-query-pushdown/proposal.md)
 - [analyze-rich-graphql-parallel-execution](analyze-rich-graphql-parallel-execution/proposal.md)
 - [enable-csrf-safe-wicket-htmx-coexistence](enable-csrf-safe-wicket-htmx-coexistence/proposal.md)
-- [prepare-webcomponents-for-m3](prepare-webcomponents-for-m3/proposal.md)
-  This plan covers the five viewer libraries remaining after [CAUSEWAY-4096](https://issues.apache.org/jira/browse/CAUSEWAY-4096) moved the shared authentication bridge into the framework.
 - [stabilize-secman-delegated-user-identities](stabilize-secman-delegated-user-identities/proposal.md)
+- [M3 viewer release verification](m3-verification.md)

@@ -7,8 +7,13 @@ The framework site SHALL expose the pinned Web Component Viewers guide from glob
 #### Scenario: Reader selects a viewer
 
 - **WHEN** a reader opens Components → Viewers from the home page or a nested guide page
-- **THEN** Web Component Viewers appears alongside Wicket, GraphQL and REST and opens the overview
+- **THEN** Web UI (HTMX) and Web UI (Vue) open their respective getting-started guides alongside Wicket, GraphQL and REST
 - **AND** the overview leads to both HTMX and Vue getting-started guides
+
+#### Scenario: Reader configures local authentication
+
+- **WHEN** a reader opens Extensions → Security with or without viewer content
+- **THEN** SecMan Spring Authentication opens the framework guide for local accounts
 
 #### Scenario: Reader evaluates deployment choices
 
