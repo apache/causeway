@@ -2,7 +2,8 @@
 
 The baseline is `40a00521ec4`, the parent of proposal `a8c841f599c`.
 I reviewed the changes through `c5641efe09c`, including the BOM, viewer, tests and OpenSpec artifacts.
-There were no additional tracked or untracked changes at the start of review.
+I refreshed this review through `8c8ca2810e9`, checking the concurrency test and MT-5 added after `56fe19b2ec2` for PR #4031.
+There were no additional tracked or untracked changes at the start of either review.
 
 ## Regressions introduced by this change
 
@@ -11,6 +12,12 @@ No findings.
 I traced context priming and validation through `viewers/wicket/viewer/src/main/java/org/apache/causeway/viewer/wicket/viewer/integration/SessionAuthenticator.java:41-55` and the session class in the same directory.
 The viewer validates each request, keeps the same ID for a continuing authentication, and requires a new sign-in when the principal or authentication source changes.
 The invalidation callback no longer attempts sign-in.
+
+The follow-up resolves the missing coverage of the interval between priming and validating a context.
+At `viewers/wicket/viewer/src/test/java/org/apache/causeway/viewer/wicket/viewer/integration/SessionAuthenticatorConcurrencyTest.java:57-115`, Alice pauses after the synchronized setter returns while Bob attempts to prime the same Wicket session.
+The test waits for lock contention or completion before resuming Alice and checks both returned identities.
+This exercises the outer lock in `SessionAuthenticator.java:47-51` directly.
+The earlier HTTP overlap test starts its second request after validation and covers a different interval.
 
 ## Pre-existing defects
 
@@ -35,7 +42,11 @@ All passed.
 
 I inspected the implementation run's local logs.
 The overlap fixture passed on 11.0.0 and observed an anonymous parallel request on uncorrected 11.1.0.
-The final scoped Maven verification passed, including eight session tests and six original-destination tests.
+The initial scoped Maven verification passed, including eight session tests and six original-destination tests.
+The follow-up focused test and scoped verification both passed, including the new concurrency test.
+I compared the isolated viewer source tree against the reviewed source and confirmed the only difference was removal of the outer session lock.
+The isolated test failed as expected at line 83, where Alice’s request returned Bob’s identity.
+This confirms that the regression test detects the missing lock even with synchronization retained in the session methods.
 The Hello World startup log confirms Wicket 11.1.0.
 I did not independently rerun Maven or the browser checks.
 The external sign-in checks used a test filter, so behaviour with a live identity provider remains unverified.
