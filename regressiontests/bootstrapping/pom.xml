@@ -46,5 +46,10 @@
 			<artifactId>causeway-regressiontests-base</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>org.apache.causeway.extensions</groupId>
+			<artifactId>causeway-extensions-secman-authentication-spring</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 </project>

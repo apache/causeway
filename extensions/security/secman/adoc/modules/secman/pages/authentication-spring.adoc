@@ -9,7 +9,9 @@ SecMan remains responsible for authorization.
 
 == Install
 
-With the Causeway BOM imported, add the following dependency.
+With the Causeway BOM imported, add the extension to an application that already uses Spring Security.
+If the host does not already provide it, declare `org.springframework.boot:spring-boot-starter-security` explicitly when enabling local authentication.
+The starter can activate Spring Boot servlet security even without an extension import.
 
 [source,xml]
 ----
