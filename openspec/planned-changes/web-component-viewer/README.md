@@ -12,4 +12,6 @@ Causeway retains the following framework proposals.
 - [analyze-rich-graphql-collection-query-pushdown](analyze-rich-graphql-collection-query-pushdown/proposal.md)
 - [analyze-rich-graphql-parallel-execution](analyze-rich-graphql-parallel-execution/proposal.md)
 - [enable-csrf-safe-wicket-htmx-coexistence](enable-csrf-safe-wicket-htmx-coexistence/proposal.md)
+- [prepare-webcomponents-for-m3](prepare-webcomponents-for-m3/proposal.md)
+  Before resuming, revisit the six-library inventory and BOM coordinates after moving the shared SecMan authentication bridge into Causeway.
 - [stabilize-secman-delegated-user-identities](stabilize-secman-delegated-user-identities/proposal.md)
