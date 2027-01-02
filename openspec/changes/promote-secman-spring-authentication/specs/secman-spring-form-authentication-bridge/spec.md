@@ -25,10 +25,20 @@ The extension SHALL load local users in a controlled anonymous interaction and a
 - **WHEN** an unlocked local user supplies the matching password
 - **THEN** the Spring provider authenticates the user and captures the required profile within the interaction
 
-#### Scenario: Invalid credentials or account status
+#### Scenario: Provider rejects invalid credentials
 
-- **WHEN** the username is absent, the password is incorrect or the account is locked or passwordless
-- **THEN** authentication fails and the host exposes the same invalid-credentials outcome for each case
+- **WHEN** the username is absent, the password is incorrect for an unlocked account or the account has no local password
+- **THEN** the Spring DAO provider rejects authentication with `BadCredentialsException`
+
+#### Scenario: Provider rejects a locked account
+
+- **WHEN** a locked local account with a stored password submits the correct password
+- **THEN** the Spring DAO provider rejects authentication with `LockedException`
+
+#### Scenario: Host conceals the reason for login failure
+
+- **WHEN** a login fails due to an unknown username, an incorrect password, a locked account or a missing local password
+- **THEN** the host SHALL return the same public failure response for all four cases without exposing the exception or its message
 
 #### Scenario: Interaction or repository failure
 

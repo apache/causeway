@@ -1,7 +1,7 @@
 # Verification for CAUSEWAY-4096
 
-The local integration uses framework revision `c3275c156c188b92ba62ab81cb615fc934b3a57b`, viewer `f08a0c1eda67b1dc8157a88d5a8c829777b2a0d1` and parent pin `4b3eafe74f6`.
-The two pins remain local.
+The local integration uses framework revision `c3275c156c188b92ba62ab81cb615fc934b3a57b`, viewer `5738ce2b7df54aa45b6dc5fac72829b439861366` and parent pin `69d20f3de64`.
+The viewer CI pin is unchanged.
 Make the framework extension reachable before the viewer revision, then make the viewer revision reachable before publishing the parent pin.
 Preserve those commit IDs or update and retest the dependent pins.
 
@@ -81,3 +81,11 @@ The final run passed all of the following checks using Maven 3.9.13 and JDK 21.
 
 Maven reported duplicate wicket-tester declarations already present on the framework baseline.
 The combined build also emitted a profile activation warning despite including and verifying the complete ten-project viewer reactor.
+
+## Follow-up to PR 4030
+
+The viewer passed `mvn -pl htmx-security-secman,vue-security-secman -am test-compile` and the corresponding `verify` run against the unchanged framework CI pin.
+All 32 host security tests passed, including the four generic failure cases for each host.
+The secured Petclinic selections passed six integration tests and two Chromium tests without skips.
+The generated SecMan guide displayed both provider exception types and the custom handler guidance.
+The local Antora build matched the previous 79 errors and 18 warnings by level, source path and message.

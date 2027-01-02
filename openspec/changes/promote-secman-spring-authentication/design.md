@@ -26,6 +26,7 @@ Reuse the SecMan-qualified password encoder, Spring DAO provider and bounded ano
 Copy the needed profile while the interaction is open and convert the authenticated principal with the existing converter precedence.
 Check the generic Spring converter and SecMan user refinement together to prevent duplicate lookups or loss of roles and locales.
 Use a shared public qualifier constant for the extension provider so both hosts select the intended bean alongside custom providers.
+The provider distinguishes a locked account internally and each host maps all four rejected login cases to the same public response.
 Keep HTTP failure presentation, request restoration, security chains, session migration, CSRF and logout with each host.
 Document the old and new imports and qualifiers without shipping a duplicate provider.
 
